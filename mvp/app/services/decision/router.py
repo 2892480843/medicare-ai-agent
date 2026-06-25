@@ -9,6 +9,7 @@ layer that the command side depends on instead of reaching for `make_auditor`.
 """
 from __future__ import annotations
 
+import asyncio
 import time
 
 from app.config import settings
@@ -45,7 +46,21 @@ class DecisionRouter:
         # the orchestrator itself handles LLM-fault → rule degradation + merge.
         from app.services.agent.factory import make_auditor
 
-        return await make_auditor(self.knows).audit(rx)
+        auditor = make_auditor(self.knows)
+        budget = settings.audit_timeout_seconds
+        try:
+            # 超时预算 (PRD P95 ≤15s): if the Agent path blows the budget, stop
+            # waiting and degrade to the deterministic rule engine.
+            return await asyncio.wait_for(auditor.audit(rx), timeout=budget)
+        except asyncio.TimeoutError:
+            logger.warning(
+                f"[router] {rx.case_id} exceeded {budget}s budget → degrade to rules"
+            )
+            from app.services.agent.rule_engine import RuleBasedAuditor
+
+            report = await RuleBasedAuditor().audit(rx)
+            report.metadata = {**report.metadata, "engine": "rule_timeout"}
+            return report
 
     async def _rule_first(self, rx: Prescription) -> AuditReport:
         from app.services.agent.rule_engine import RuleBasedAuditor

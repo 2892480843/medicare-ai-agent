@@ -16,6 +16,7 @@ from app.core.exceptions import (
     KnowsTimeoutError,
 )
 from app.core.logger import logger
+from app.core.resilience import CircuitOpenError, knows_breaker
 from app.models.evidence import Evidence, EvidenceSource
 
 from .cache import EvidenceCache
@@ -124,12 +125,17 @@ class KnowsClient:
             logger.warning(f"unknown KnowS kind: {kind}")
             return []
         try:
-            data = await self._post(endpoint, {"query": query})
+            # circuit breaker: once KnowS has failed fail_max times, skip the
+            # call entirely (fast-fail) — the Judge then marks needs_review.
+            data = await knows_breaker.call(self._post, endpoint, {"query": query})
+        except CircuitOpenError as e:
+            logger.warning(f"[knows] circuit open, skip {kind}: {e}")
+            return []
         except KnowsAPIError as e:
             logger.warning(
                 f"KnowS unavailable for {kind} ({e}); returning empty list"
             )
-            return {"evidences": []}
+            return []
         return self._to_evidences(data, kind, limit=limit)
 
     async def search_drug_label(

@@ -65,6 +65,7 @@ class Settings(BaseSettings):
     breaker_reset_timeout: int = 30    # 熔断后半开探测间隔(秒)
     audit_timeout_seconds: int = 15    # 单笔稽核总超时预算 (PRD P95)
     rate_limit_per_minute: int = 120   # API 限流 (slowapi)
+    rate_limit_enabled: bool = True    # 可关掉以便压测/调试
 
     log_level: str = "INFO"
 

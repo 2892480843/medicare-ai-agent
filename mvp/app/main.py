@@ -1,8 +1,13 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.util import get_remote_address
 
 from app.api import audit, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports, ws
+from app.config import settings
 from app.core.logger import logger, setup_logging
 from app.services.events import (
     WebSocketHub,
@@ -52,6 +57,16 @@ app = FastAPI(
     description="医保用药合规智能稽核 Agent",
     lifespan=lifespan,
 )
+
+# Rate limiting (P2): per-client-IP token bucket, protects the API + downstream.
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[f"{settings.rate_limit_per_minute}/minute"],
+    enabled=settings.rate_limit_enabled,
+)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
 
 app.include_router(audit.router, prefix="/api/v1")
 app.include_router(prescriptions.router, prefix="/api/v1")

@@ -5,6 +5,7 @@ import anthropic
 from app.config import settings
 from app.core.exceptions import LLMError
 from app.core.logger import logger
+from app.core.resilience import CircuitOpenError, llm_breaker
 
 _client: anthropic.AsyncAnthropic | None = None
 
@@ -39,17 +40,25 @@ async def llm_complete(prompt: str, response_format: str = "text") -> str:
             "You MUST respond with a single valid JSON object only. "
             "No prose, no markdown fences."
         )
-    try:
-        message = await _get_client().messages.create(
+    async def _create():
+        return await _get_client().messages.create(
             model=settings.llm_model,
             max_tokens=settings.llm_max_tokens,
             system=system,
             messages=[{"role": "user", "content": prompt}],
         )
+
+    try:
+        # circuit breaker: after N consecutive failures, fast-fail instead of
+        # hanging on a dead endpoint — the orchestrator then degrades to rules.
+        message = await llm_breaker.call(_create)
         text = message.content[0].text.strip()
         if response_format == "json":
             text = _strip_code_fences(text)
         return text
+    except CircuitOpenError as e:
+        logger.warning(f"[llm] circuit open, fast-fail: {e}")
+        raise LLMError(f"llm circuit open: {e}")
     except Exception as e:
         logger.error(f"LLM call failed: {e}")
         raise LLMError(str(e))
