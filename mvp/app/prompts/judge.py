@@ -10,16 +10,27 @@ JUDGE_PROMPT = """你是循证医学专家。请基于**已检索到的证据**�
 {evidences}
 
 【判定铁律】（必须严格遵守，违反即作废）
-1. 结论必须可在证据原文 snippet 中找到支撑，禁止编造
-2. 若证据明确支持违规：is_violation=true, verdict="violation"
-3. 若证据存疑、矛盾、不充分：is_violation=true, verdict="needs_review"
-4. 若证据明确支持合规：is_violation=false
-5. used_evidence_indices 必须只引用确实参考过的证据 index
+1. 结论必须可在证据原文 snippet 中找到支撑，禁止编造。
+2. **"信息缺失" ≠ "存在违规"**：处方默认合规，只有当证据**明确显示**违规时才 is_violation=true。
+   以下情形一律 is_violation=false（不是违规）：
+   - 缺少化验/肾功能/体重/INR/监测记录/病程信息等——信息不全不等于用药错误；
+   - 仅有"理论风险""可能""无法排除""需进一步评估"，而无具体证据；
+   - 只是"指南有更优选择"，但所用药物本身仍属可接受方案。
+3. **危重/特定情境的标准治疗不得判为违规**，例如：
+   - 耐药脓毒症经验性使用广谱碳青霉烯（美罗培南/亚胺培南）；
+   - MRSA 感染使用万古霉素；房颤长期抗凝使用华法林（含老年）；
+   - 哮喘使用 ICS/LABA 吸入剂；重症感染的长疗程静脉抗菌。
+   不得因"未提供药敏/未写监测/未说明经济原因"等而判违规。
+4. 若证据明确支持违规，但**真正的违规类型与假设的 type 不同**，
+   在 corrected_type 填写正确类型（取值同假设可选类型）；类型相符则填 null。
+5. 证据等级排序：说明书/禁忌项 > 权威指南 > 大型 RCT > 队列/回顾性研究。
+6. used_evidence_indices 必须只引用确实参考过的证据 index。
 
 【输出 JSON】
 {{
   "is_violation": true,
   "verdict": "violation",
+  "corrected_type": null,
   "severity": "high",
   "description": "病毒性感冒使用阿奇霉素，超出药品说明书适应症",
   "reasoning_chain": [

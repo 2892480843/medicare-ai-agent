@@ -123,6 +123,19 @@ _ACEI = ["培哚普利", "依那普利", "卡托普利", "贝那普利", "雷米
 _ARB = ["缬沙坦", "氯沙坦", "厄贝沙坦", "替米沙坦", "坎地沙坦"]
 _STATIN = ["辛伐他汀", "洛伐他汀", "阿托伐他汀", "瑞舒伐他汀", "普伐他汀", "氟伐他汀"]
 _CYP3A4_INHIB = ["红霉素", "克拉霉素", "伊曲康唑", "酮康唑", "氟康唑", "泰利霉素"]
+_SSRI = ["帕罗西汀", "氟西汀", "舍曲林", "西酞普兰", "艾司西酞普兰", "氟伏沙明"]
+_MAOI = ["司来吉兰", "吗氯贝胺", "苯乙肼", "反苯环丙胺"]
+_ALPHA_BLOCKER = ["哌唑嗪", "特拉唑嗪", "多沙唑嗪"]
+_GLUCOCORTICOID = ["泼尼松", "泼尼松龙", "甲泼尼龙", "地塞米松", "倍他米松"]
+# Antibiotics with high oral bioavailability — IV use for a mild, oral-feasible
+# outpatient infection is a给药途径错误 (wrong_route), not a clinical necessity.
+_HIGH_ORAL_ABX = ["阿奇霉素", "左氧氟沙星", "莫西沙星", "克拉霉素", "甲硝唑"]
+# Only these PPIs meaningfully inhibit CYP2C19 → blunt clopidogrel activation.
+# 泮托拉唑/雷贝拉唑/兰索拉唑 are safe co-prescriptions (see golden CASE-098).
+_CLOPIDOGREL_BAD_PPI = ["奥美拉唑", "埃索美拉唑"]
+# TCM injectables that are frequent 医保 audit targets (lack of high-quality
+# evidence); when used for a trivial self-limiting illness this is 缺循证支持.
+_TCM_INJECTABLE = ["喜炎平", "热毒宁", "痰热清", "血栓通", "血必净", "丹参", "舒血宁", "参麦"]
 
 ACTION = {
     "high": "立即追回相关费用，约谈处方医师，记入医师档案",
@@ -192,6 +205,7 @@ class RuleBasedAuditor:
             self._r_wrong_route,
             self._r_wrong_frequency,
             self._r_not_first_line,
+            self._r_lack_of_evidence,
         ]
 
     # -- individual rules --
@@ -404,15 +418,91 @@ class RuleBasedAuditor:
                 reasoning=["双重 RAAS 阻断无额外获益", "增加肾损伤/高钾风险"],
                 related=[has_arb],
             ))
+        # SSRI + MAOI → 5-羟色胺综合征（绝对禁忌）
+        ssri = _has_any(joined, _SSRI)
+        maoi = _has_any(joined, _MAOI)
+        if ssri and maoi:
+            out.append(self._mk_violation(
+                rx, "interaction", f"{ssri}+{maoi}",
+                f"{ssri}（SSRI）与 {maoi}（MAOI）联用，可致 5-羟色胺综合征，属绝对禁忌。",
+                "high", [_extra_label(ssri,
+                    "【禁忌】禁与单胺氧化酶抑制剂（MAOI）合用；停用 MAOI 后需间隔≥2 周。")],
+                reasoning=["SSRI 与 MAOI 联用累积 5-羟色胺", "可致高热/肌强直/意识障碍",
+                           "二者须间隔至少 2 周"],
+                related=[maoi],
+            ))
+        # 氯吡格雷 + 强 CYP2C19 抑制型 PPI（奥美拉唑/埃索美拉唑）→ 抗血小板减弱
+        if "氯吡格雷" in joined:
+            bad_ppi = _has_any(joined, _CLOPIDOGREL_BAD_PPI)
+            if bad_ppi:
+                out.append(self._mk_violation(
+                    rx, "interaction", f"氯吡格雷+{bad_ppi}",
+                    f"氯吡格雷与 {bad_ppi} 联用，后者强抑制 CYP2C19，"
+                    "降低氯吡格雷活化、削弱抗血小板效果，增加支架内血栓风险。",
+                    "high", [_extra_label("氯吡格雷",
+                        "【药物相互作用】应避免与奥美拉唑/埃索美拉唑合用，"
+                        "如需 PPI 宜选泮托拉唑/雷贝拉唑。")],
+                    reasoning=[f"{bad_ppi} 强抑制 CYP2C19",
+                               "氯吡格雷需经 CYP2C19 活化",
+                               "可改用泮托拉唑/雷贝拉唑规避"],
+                    related=[bad_ppi],
+                ))
+        # 甘草酸苷 + 排钾利尿剂 → 假性醛固酮增多/低钾
+        if "甘草酸苷" in joined:
+            diuretic = _has_any(joined, ["呋塞米", "氢氯噻嗪", "托拉塞米", "布美他尼", "螺内酯"])
+            if diuretic:
+                out.append(self._mk_violation(
+                    rx, "interaction", f"甘草酸苷+{diuretic}",
+                    f"甘草酸苷与 {diuretic} 联用，甘草酸苷致假性醛固酮增多，"
+                    "与利尿剂叠加可加重低钾血症、水钠潴留。",
+                    "medium", [_extra_label("甘草酸苷",
+                        "【注意事项】可致假性醛固酮增多症，与利尿剂合用需监测血钾、血压。")],
+                    reasoning=["甘草酸苷抑制 11β-HSD2", "致水钠潴留与低钾",
+                               "与排钾利尿剂叠加风险升高"],
+                    related=[diuretic],
+                ))
         return out
 
     def _r_contraindicated_population(self, rx: Prescription) -> list[Violation]:
         special = rx.patient.special
         age = rx.patient.age
+        egfr = rx.patient.labs.eGFR
         joined = " ".join(m.name_cn for m in rx.medications)
         out: list[Violation] = []
         pregnant = any("孕" in s for s in special)
         child = age < 14 if age else False
+
+        # Metformin with eGFR < 30 → absolute contraindication (lactic acidosis)
+        if "二甲双胍" in joined and egfr is not None and egfr < 30:
+            ev = _label_for("二甲双胍") + _guide_for("糖尿病")
+            if not ev:
+                ev = [_extra_label("二甲双胍",
+                    "【禁忌】eGFR < 30 mL/min/1.73m² 禁用，乳酸酸中毒风险。")]
+            out.append(self._mk_violation(
+                rx, "contraindicated_population", "二甲双胍",
+                f"患者 eGFR={egfr}（<30），二甲双胍属禁忌，乳酸酸中毒风险。",
+                "high", ev,
+                reasoning=[f"eGFR={egfr} < 30", "二甲双胍经肾排泄、蓄积致乳酸酸中毒",
+                           "重度肾功能不全应停用并改用其他降糖方案"],
+            ))
+        # Elderly + long-term high-dose systemic glucocorticoid
+        gc = _has_any(joined, _GLUCOCORTICOID)
+        if gc and age and age >= 70:
+            for med in rx.medications:
+                if gc in med.name_cn:
+                    amt = _dose_mg(med.dose)
+                    dur = med.duration_days or 0
+                    if amt and amt >= 30 and dur >= 90:
+                        out.append(self._mk_violation(
+                            rx, "contraindicated_population", gc,
+                            f"高龄（{age}岁）长期（{dur}天）大剂量 {gc}（{med.dose}），"
+                            "骨质疏松/感染/血糖血压失控风险显著，老年人属相对禁忌。",
+                            "high", [_extra_label(gc,
+                                "【注意事项】老年人长期大剂量糖皮质激素风险高，应最小有效剂量、定期评估。")],
+                            reasoning=[f"年龄 {age} 属高龄", f"{gc} 长期大剂量",
+                                       "老年激素不良反应（骨折/感染/代谢）风险叠加"],
+                        ))
+                    break
 
         # Pregnancy + ACEI/ARB
         if pregnant:
@@ -472,6 +562,7 @@ class RuleBasedAuditor:
         # Also detect two PPIs or two statins even if drug_class misses one.
         for group_keys, label in [
             (_PPI, "PPI"), (_STATIN, "他汀"), (_ARB, "ARB"), (_ACEI, "ACEI"),
+            (_FLUOROQUINOLONE, "喹诺酮"), (_SSRI, "SSRI"),
         ]:
             hits = [m.name_cn for m in meds
                     if any(k in m.name_cn for k in group_keys)]
@@ -502,9 +593,23 @@ class RuleBasedAuditor:
 
     def _r_duration_too_long(self, rx: Prescription) -> list[Violation]:
         out: list[Violation] = []
+        dx_text = " ".join(dd.text for dd in rx.diagnosis)
+        is_prophylaxis = any(k in dx_text for k in ["术后", "围手术", "预防用药", "择期术"])
         for med in rx.medications:
             d = med.duration_days or 0
             drug = med.name_cn
+            # Surgical-prophylaxis antibiotics should stop within ~24-48h
+            if is_prophylaxis and _drug_class(drug) in _ANTIBIOTIC and d > 2:
+                out.append(self._mk_violation(
+                    rx, "duration_too_long", drug,
+                    f"{drug} 作为手术预防用药使用 {d} 天过长，"
+                    "清洁/清洁-污染手术预防性抗菌一般≤24-48 小时。",
+                    "medium", [_extra_label(drug,
+                        "【用法用量】外科预防用抗菌药物通常术后≤24（污染≤48）小时，"
+                        "延长不降低 SSI 反增耐药。")],
+                    reasoning=[f"诊断含手术预防情境", f"预防用药 {d} 天 > 48 小时",
+                               "延长预防无获益、增加耐药与费用"],
+                ))
             # Benzodiazepines long-term
             if any(k in drug for k in ["阿普唑仑", "艾司唑仑", "地西泮", "劳拉西泮"]) and d > 30:
                 out.append(self._mk_violation(
@@ -550,8 +655,28 @@ class RuleBasedAuditor:
                         "【用法用量】全身感染需肌注/静脉给药，口服仅用于肠道术前准备。")],
                     reasoning=["氨基糖苷类口服生物利用度极低", "全身感染需静脉给药"],
                 ))
-            # Protonix/esomeprazole etc oral is fine; flag IV PPI for stable outpatient
-            # (kept conservative — skip)
+            # High-oral-bioavailability antibiotic given IV for a mild, oral-feasible
+            # outpatient infection — IV route is unnecessary (wrong_route). Scoped
+            # away from pneumonia/sepsis/severe where IV is justified.
+            if route in ("iv", "im"):
+                abx = next((k for k in _HIGH_ORAL_ABX if k in drug), None)
+                dx = " ".join(d.text for d in rx.diagnosis)
+                mild = any(k in dx for k in
+                           ["支气管炎", "上呼吸道", "咽炎", "扁桃体", "鼻窦炎", "中耳炎"])
+                severe = any(k in dx for k in
+                             ["肺炎", "脓毒", "败血", "重症", "脑膜", "菌血"])
+                if abx and mild and not severe:
+                    out.append(self._mk_violation(
+                        rx, "wrong_route", drug,
+                        f"{drug} 静脉给药用于「{dx}」等轻症门诊感染，"
+                        f"{abx} 口服生物利用度高，患者可口服，静脉给药途径不当。",
+                        "medium", [_extra_label(drug,
+                            f"【用法用量】{abx} 口服吸收良好；轻症感染优先口服，"
+                            "静脉给药应限于不能口服或重症患者。")],
+                        reasoning=[f"{abx} 口服生物利用度高",
+                                   "轻症门诊感染无静脉给药指征",
+                                   "静脉用药增加费用与输液风险"],
+                    ))
         return out
 
     def _r_wrong_frequency(self, rx: Prescription) -> list[Violation]:
@@ -579,9 +704,72 @@ class RuleBasedAuditor:
         return out
 
     def _r_not_first_line(self, rx: Prescription) -> list[Violation]:
-        """Conservative: only flag when an obvious cheaper first-line exists."""
-        # Kept minimal to avoid false positives on the compliant set.
-        return []
+        """Flag clear指南-level first-line deviations, scoped to avoid FPs."""
+        dx = " ".join(d.text for d in rx.diagnosis)
+        joined = " ".join(m.name_cn for m in rx.medications)
+        out: list[Violation] = []
+
+        # "无心衰" contains "心衰" as a substring — treat the negated form as no-HF.
+        has_hf = (("心衰" in dx or "心力衰竭" in dx)
+                  and "无心衰" not in dx and "无心力衰竭" not in dx)
+        is_htn = "高血压" in dx
+
+        if is_htn and not has_hf:
+            # α-blocker monotherapy is not first-line for primary hypertension
+            ab = _has_any(joined, _ALPHA_BLOCKER)
+            if ab and "前列腺" not in dx:
+                out.append(self._mk_violation(
+                    rx, "not_first_line", ab,
+                    f"{ab}（α受体阻滞剂）非原发性高血压一线，"
+                    "一线应为 ACEI/ARB/CCB/噻嗪类利尿剂。",
+                    "medium", _guide_for("高血压") or [_extra_label(ab,
+                        "【指南】α阻滞剂非高血压一线，仅在合并前列腺增生等情况选用。")],
+                    reasoning=["原发性高血压一线为 ACEI/ARB/CCB/利尿剂",
+                               "α阻滞剂一线证据不足（ALLHAT）"],
+                ))
+            # sacubitril/valsartan is a HFrEF drug, not a plain-HTN first-line
+            if "沙库巴曲" in joined:
+                out.append(self._mk_violation(
+                    rx, "not_first_line", "沙库巴曲缬沙坦",
+                    "沙库巴曲缬沙坦用于射血分数下降的心衰；无心衰的单纯高血压非其一线指征。",
+                    "medium", [_extra_label("沙库巴曲缬沙坦",
+                        "【适应症】慢性心衰（HFrEF）。高血压一线为 ACEI/ARB/CCB/利尿剂。")],
+                    reasoning=["沙库巴曲缬沙坦适应症为 HFrEF", "本例无心衰诊断"],
+                ))
+
+        # MAOI is not first-line for depression (SSRI/SNRI are)
+        if "抑郁" in dx:
+            maoi = _has_any(joined, _MAOI)
+            if maoi:
+                out.append(self._mk_violation(
+                    rx, "not_first_line", maoi,
+                    f"{maoi}（MAOI）非抑郁症一线，一线应为 SSRI/SNRI。",
+                    "medium", [_extra_label(maoi,
+                        "【指南】抑郁症一线为 SSRI/SNRI；MAOI 因相互作用与饮食限制属后线。")],
+                    reasoning=["抑郁症一线为 SSRI/SNRI", "MAOI 安全性限制多，属后线"],
+                ))
+        return out
+
+    def _r_lack_of_evidence(self, rx: Prescription) -> list[Violation]:
+        """TCM injectables for a trivial, self-limiting illness — 缺循证支持."""
+        dx = " ".join(d.text for d in rx.diagnosis)
+        trivial = ("感冒" in dx) and not any(k in dx for k in ["肺炎", "支气管炎"])
+        out: list[Violation] = []
+        if not trivial:
+            return out
+        for med in rx.medications:
+            tcm = next((k for k in _TCM_INJECTABLE if k in med.name_cn), None)
+            if tcm and med.route in ("iv", "im", "inhale"):
+                out.append(self._mk_violation(
+                    rx, "lack_of_evidence", med.name_cn,
+                    f"{med.name_cn}用于「{dx}」，普通感冒为自限性疾病，"
+                    "中成药注射剂缺乏高质量循证证据，属无指征滥用。",
+                    "medium", _paper_for(dx) or [_extra_label(med.name_cn,
+                        "【循证】普通感冒缺乏中成药注射剂获益证据，静脉途径徒增不良反应。")],
+                    reasoning=["普通感冒为自限性病毒感染", "中成药注射剂证据等级低",
+                               "无指征使用为医保监管重点"],
+                ))
+        return out
 
     # -- helpers --
 

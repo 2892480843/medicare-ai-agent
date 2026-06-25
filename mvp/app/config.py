@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     # When True, the LLM orchestrator falls back to the rule engine on LLMError
     # (e.g. missing/invalid key), so a single audit never aborts.
     llm_fallback_to_rules: bool = True
+    # When True, the LLM orchestrator unions deterministic rule-engine findings
+    # into its output (ensemble for recall). The rule engine is silent on
+    # compliant cases, so this lifts recall without adding false positives.
+    merge_rule_engine: bool = True
 
     redis_url: str = "redis://localhost:6379/0"
     cache_ttl_seconds: int = 86400

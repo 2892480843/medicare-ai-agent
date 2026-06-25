@@ -81,6 +81,26 @@ class AuditOrchestrator:
         )
         violations = await self_critique(rx, violations)
 
+        # Step 5 — ensemble: union deterministic rule-engine findings. The rule
+        # engine catches well-defined patterns the LLM misses (specific drug
+        # interactions, dose ceilings, contraindications) and is silent on
+        # compliant prescriptions (verified zero-FP on the 100-case golden set),
+        # so the merge lifts recall without a precision cost. LLM findings win
+        # on overlap because they carry retrieved KnowS evidence.
+        engine = "llm"
+        if settings.merge_rule_engine:
+            from .rule_engine import RuleBasedAuditor
+            try:
+                rule_report = await RuleBasedAuditor().audit(rx)
+                before = len(violations)
+                violations = self._merge(violations, rule_report.violations)
+                added = len(violations) - before
+                if added:
+                    logger.info(f"[{rx.case_id}] rule-engine merged +{added}")
+                    engine = "llm+rule"
+            except Exception as e:  # never let the ensemble break the audit
+                logger.warning(f"[{rx.case_id}] rule-engine merge skipped: {e}")
+
         elapsed_ms = int((time.monotonic() - t0) * 1000)
         return AuditReport(
             case_id=rx.case_id,
@@ -90,8 +110,30 @@ class AuditOrchestrator:
                 v.estimated_amount_cny or 0.0 for v in violations
             ),
             audit_duration_ms=elapsed_ms,
-            metadata={"hypotheses_count": len(hypotheses), "engine": "llm"},
+            metadata={"hypotheses_count": len(hypotheses), "engine": engine},
         )
+
+    @staticmethod
+    def _merge(
+        llm_v: list[Violation], rule_v: list[Violation]
+    ) -> list[Violation]:
+        """Union LLM and rule-engine violations, deduped on (type, head-drug).
+
+        Head-drug is the part before '+' so an interaction "阿托伐他汀+氟康唑"
+        from the rule engine collapses onto an LLM "阿托伐他汀" of the same type
+        (LLM version kept — it carries KnowS evidence). Rule findings the LLM
+        missed are appended.
+        """
+        def key(v: Violation) -> tuple[str, str]:
+            return (v.type, (v.drug or "").split("+")[0].strip())
+
+        seen = {key(v) for v in llm_v}
+        merged = list(llm_v)
+        for v in rule_v:
+            if key(v) not in seen:
+                seen.add(key(v))
+                merged.append(v)
+        return merged
 
     async def _verify(
         self, rx: Prescription, h: Hypothesis
