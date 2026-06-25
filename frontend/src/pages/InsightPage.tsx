@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Alert, Button, Card, Col, Empty, Row, Space, Spin, Table, Tag, message,
+  Alert, Button, Card, Col, Empty, Row, Select, Space, Spin, Table, Tag, message,
 } from 'antd'
 import {
   AlertOutlined, ApartmentOutlined, BankOutlined, DatabaseOutlined, DollarOutlined,
   RadarChartOutlined, ReloadOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
-import { PageHeader, StatCard } from '../ui'
+import { HeroCard, PageHeader, StatCard } from '../ui'
 import {
   Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer,
   Tooltip as RTooltip, XAxis, YAxis,
@@ -42,6 +42,7 @@ export default function InsightPage() {
   const [flags, setFlags] = useState<RiskFlag[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [fundView, setFundView] = useState('6')
 
   const load = async () => {
     setLoading(true)
@@ -95,6 +96,10 @@ export default function InsightPage() {
 
   const topLeads = useMemo(() =>
     leads.slice().sort((a, b) => b.risk_score - a.risk_score).slice(0, 8), [leads])
+  const fundSeries = useMemo(() => {
+    const s = fund?.monthly_series || []
+    return fundView === '12' ? s.slice(-12) : s.slice(-6)
+  }, [fund, fundView])
 
   if (loading) {
     return <div style={{ textAlign: 'center', padding: 80 }}><Spin size="large" tip="加载监管态势…" /></div>
@@ -126,6 +131,21 @@ export default function InsightPage() {
         <Alert type="info" showIcon style={{ marginBottom: -4 }}
           message="已生成结算数据，但尚未运行分析。点击右上角『运行全流程分析』以填充态势看板。" />
       )}
+      {fund && (
+        <HeroCard
+          title="区域基金运行概览"
+          value={fund.solvency_months.toFixed(1)}
+          unit="个月可支付"
+          delta={`支出环比 ${fund.mom_growth >= 0 ? '▲' : '▼'} ${Math.abs(fund.mom_growth * 100).toFixed(1)}%`}
+          sub={`按当前月均支出 ¥${Math.round(fund.avg_monthly_spend_cny).toLocaleString()} 测算 · 统筹基金额度 ¥${Math.round(fund.fund_endowment_cny).toLocaleString()}`}
+          items={[
+            { label: '风险敞口估算', value: `¥${Math.round(stats.suspect_exposure_cny).toLocaleString()}` },
+            { label: '已挖线索', value: stats.leads_total },
+            { label: '红黄牌机构', value: stats.red_yellow_orgs },
+            { label: '结算记录', value: stats.claims_total },
+          ]}
+        />
+      )}
       <div className="grid grid-5">
         <StatCard color="blue" label="结算总数" value={stats.claims_total} icon={<DatabaseOutlined />} />
         <StatCard color="red" label="风险敞口估算" value={`¥${Math.round(stats.suspect_exposure_cny).toLocaleString()}`} icon={<DollarOutlined />} />
@@ -136,10 +156,12 @@ export default function InsightPage() {
 
       <Row gutter={16}>
         <Col span={12}>
-          <Card size="small" title={<Space><DollarOutlined />基金月度支出趋势</Space>}>
-            {fund && fund.monthly_series.length ? (
+          <Card size="small" title={<Space><DollarOutlined />基金月度支出趋势</Space>}
+            extra={<Select size="small" value={fundView} onChange={setFundView} style={{ width: 96 }}
+              options={[{ value: '6', label: '近6月' }, { value: '12', label: '近12月' }]} />}>
+            {fund && fundSeries.length ? (
               <ResponsiveContainer width="100%" height={240}>
-                <LineChart data={fund.monthly_series}>
+                <LineChart data={fundSeries}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />

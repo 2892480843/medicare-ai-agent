@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Input, Button, Card, Space, Tag, Empty } from 'antd'
+import { Input, Button, Card, Space, Tag } from 'antd'
 import { SendOutlined, RobotOutlined, UserOutlined } from '@ant-design/icons'
-import { PageHeader } from '../ui'
+import { NoteCard, PageHeader } from '../ui'
 
 const { TextArea } = Input
 
@@ -120,18 +120,23 @@ export default function CopilotPage() {
 
       <div style={{ flex: 1, overflow: 'auto', padding: '8px 4px' }}>
         {messages.length === 0 ? (
-          <Empty description={
-            <Space direction="vertical" align="center">
-              <span>向稽核助手提问，它会基于真实监管数据回答</span>
-              <span style={{ color: '#94a3b8', fontSize: 12 }}>试试这些问题：</span>
-            </Space>
-          }>
-            <Space wrap>
-              {SUGGESTIONS.map((s) => (
-                <Button key={s} size="small" onClick={() => send(s)}>{s}</Button>
+          <div style={{ padding: '8px 4px' }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#1b1e2b' }}>向稽核助手提问</div>
+            <div style={{ color: '#9aa3b2', fontSize: 13, margin: '4px 0 16px' }}>
+              基于真实监管数据回答 · 点选下方常见问法快速开始
+            </div>
+            <div className="grid grid-3">
+              {SUGGESTIONS.map((s, i) => (
+                <NoteCard
+                  key={s}
+                  tone={(['mint', 'lav', 'sky', 'lemon'] as const)[i % 4]}
+                  title={s}
+                  foot="点击提问 →"
+                  onClick={() => send(s)}
+                />
               ))}
-            </Space>
-          </Empty>
+            </div>
+          </div>
         ) : (
           messages.map((m, i) => (
             <div key={i} style={{

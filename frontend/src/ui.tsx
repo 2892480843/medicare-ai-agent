@@ -49,16 +49,71 @@ export function Panel({
 
 /** 指标卡 */
 export function StatCard({
-  label, value, unit, foot, icon, color = 'blue',
-}: { label: ReactNode; value: ReactNode; unit?: string; foot?: ReactNode; icon?: ReactNode; color?: Tone }) {
+  label, value, unit, foot, icon, color = 'blue', delta,
+}: {
+  label: ReactNode; value: ReactNode; unit?: string; foot?: ReactNode
+  icon?: ReactNode; color?: Tone; delta?: { text: string; up?: boolean }
+}) {
   return (
     <div className={`stat c-${color}`}>
       <div className="stat-top">
         <span className="stat-label">{label}</span>
         {icon && <span className="stat-ic">{icon}</span>}
       </div>
-      <div className="stat-value">{value}{unit && <span className="unit">{unit}</span>}</div>
+      <div className="stat-valline">
+        <div className="stat-value">{value}{unit && <span className="unit">{unit}</span>}</div>
+        {delta && (
+          <span className={`stat-delta ${delta.up ? 'up' : 'down'}`}>
+            {delta.up ? '▲' : '▼'} {delta.text}
+          </span>
+        )}
+      </div>
       {foot && <div className="stat-foot">{foot}</div>}
+    </div>
+  )
+}
+
+/** 渐变概览横幅 */
+export function HeroCard({
+  title, value, unit, delta, sub, items,
+}: {
+  title: ReactNode; value: ReactNode; unit?: string; delta?: ReactNode; sub?: ReactNode
+  items?: { label: ReactNode; value: ReactNode }[]
+}) {
+  return (
+    <div className="hero">
+      <div className="h-t">{title}</div>
+      <div className="hero-top">
+        <div className="h-v">{value}{unit && <span style={{ fontSize: 16, fontWeight: 600, opacity: 0.9, marginLeft: 4 }}>{unit}</span>}</div>
+        {delta && <span className="hero-delta">{delta}</span>}
+      </div>
+      {sub && <div className="h-d">{sub}</div>}
+      {items && items.length > 0 && (
+        <div className="hero-row">
+          {items.map((it, i) => (
+            <div className="hero-chip" key={i}>
+              <div className="l">{it.label}</div>
+              <div className="v">{it.value}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 粉彩便签卡 */
+export function NoteCard({
+  tone = 'mint', title, body, foot, onClick,
+}: {
+  tone?: 'mint' | 'lav' | 'sky' | 'lemon'; title: ReactNode
+  body?: ReactNode; foot?: ReactNode; onClick?: () => void
+}) {
+  return (
+    <div className={`note ${tone}`} onClick={onClick}>
+      <div className="nt">{title}</div>
+      {body && <div className="nb">{body}</div>}
+      {foot && <div className="nf">{foot}</div>}
     </div>
   )
 }

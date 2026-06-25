@@ -303,3 +303,46 @@ textarea.ant-input { font-family: 'SF Mono', Menlo, Consolas, 'PingFang SC', mon
 .stat-card-orange .stat-icon { color: var(--amber); }
 .stat-card-green  { background: var(--surface) !important; border-color: var(--border) !important; }
 .stat-card-green .stat-icon { color: var(--green); }
+
+/* =====================================================================
+   增补：渐变 hero / 便签卡 / 指标卡环比徽章
+   ===================================================================== */
+
+/* —— Hero 扩展 —— */
+.hero-top { display: flex; align-items: center; gap: 12px; }
+.hero .h-v { margin-top: 8px; }
+.hero-delta {
+  display: inline-flex; align-items: center; gap: 4px; height: 25px; padding: 0 11px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.22); color: #fff; backdrop-filter: blur(4px);
+}
+.hero-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.hero-chip {
+  background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 13px; padding: 10px 15px; min-width: 132px;
+}
+.hero-chip .l { font-size: 12px; opacity: .86; }
+.hero-chip .v { font-size: 18px; font-weight: 750; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+/* —— StatCard 环比徽章 —— */
+.stat-valline { display: flex; align-items: baseline; }
+.stat-delta {
+  display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 8px;
+  border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 9px;
+}
+.stat-delta.up { color: #128a52; background: var(--green-soft); }
+.stat-delta.down { color: var(--red); background: var(--red-soft); }
+
+/* —— 便签卡 —— */
+.note {
+  border-radius: 16px; padding: 16px 18px; position: relative; box-shadow: var(--shadow-card);
+  cursor: pointer; transition: transform .15s, box-shadow .15s;
+}
+.note:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+.note.mint { background: var(--mint); }
+.note.lav { background: var(--lav); }
+.note.sky { background: var(--sky); }
+.note.lemon { background: var(--lemon); }
+.note .nt { font-size: 14px; font-weight: 700; color: var(--ink); }
+.note .nb { font-size: 13px; color: #3f4654; line-height: 1.65; margin-top: 8px; }
+.note .nf { font-size: 11.5px; color: var(--ink-3); margin-top: 12px; }
