@@ -21,6 +21,8 @@ dist/
 mvp/audit_store.json
 mvp/eval_raw*.json
 mvp/eval_report*.md
+mvp/object_store/
+object_store/
 
 # ── Local tooling ─────────────────────────────────────────
 .claude/settings.local.json

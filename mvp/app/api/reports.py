@@ -15,6 +15,7 @@ from fastapi.responses import HTMLResponse, Response
 from app.models.audit import AuditReport
 from app.services.report.html_render import render_html
 from app.services.report.pdf_render import render_pdf_bytes
+from app.services.storage.object_store import get_object_store
 from app.services.storage.store import get_store
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -59,3 +60,17 @@ async def render_audit_by_id(
     if not audit:
         raise HTTPException(404, f"audit not found: {case_id}")
     return _dispatch(audit, format, filename_stem=case_id)
+
+
+@router.post("/audit/{case_id}/archive")
+async def archive_audit_pdf(case_id: str) -> dict:
+    """Render the audit PDF and persist it to the object store (P9 §2.1⑥).
+
+    Returns the object key + retrieval URL (GET /api/v1/files/{key})."""
+    audit = await get_store().get_audit(case_id)
+    if not audit:
+        raise HTTPException(404, f"audit not found: {case_id}")
+    pdf = render_pdf_bytes(audit)
+    key = f"reports/{case_id}.pdf"
+    uri = get_object_store().put(key, pdf, content_type="application/pdf")
+    return {"case_id": case_id, "key": key, "url": uri, "bytes": len(pdf)}

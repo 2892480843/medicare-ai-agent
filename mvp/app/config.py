@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     # manage schema with Alembic (`alembic upgrade head`) — P9.
     auto_create_tables: bool = True
 
+    # ── Object storage (P9) — report PDFs / 病历 大文件 ──────────
+    object_store_backend: str = "local"   # local | s3
+    object_store_path: str = "object_store"
+    s3_bucket: str = "evidence-lens"
+    s3_endpoint: str = ""                  # 留空=AWS；MinIO 填 http://minio:9000
+    s3_region: str = ""
+
     # ── Event bus (P0/P1) ─────────────────────────────────────
     # "memory" (default, in-process) | "redis" (Redis Streams, cross-process)
     event_bus_backend: str = "memory"

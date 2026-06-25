@@ -7,7 +7,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
-from app.api import audit, auth, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports, ws
+from app.api import audit, auth, batch, chat, dashboard, feedback, files, ocr, prescriptions, regulation, reports, ws
 from app.config import settings
 from app.core.logger import logger, setup_logging
 from app.core.metrics import metrics_payload, record_http
@@ -109,8 +109,17 @@ app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(regulation.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
 app.include_router(ws.router, prefix="/api/v1")
+app.include_router(files.router, prefix="/api/v1")
 
 
 @app.get("/health")
 async def health():
     return {"status": "ok", "service": "evidence-lens"}
+
+
+@app.get("/api/v1/agents")
+async def list_agents_endpoint():
+    """The four functional agents (架构 §2.1④ / P9 registry)."""
+    from app.services.agent.registry import list_agents
+
+    return {"agents": list_agents()}
