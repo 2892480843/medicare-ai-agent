@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
-  AppstoreOutlined, DashboardOutlined, FileSearchOutlined, MessageOutlined,
-  RadarChartOutlined, RobotOutlined, SafetyCertificateOutlined, TeamOutlined,
+  AppstoreOutlined, BellOutlined, DashboardOutlined, FileSearchOutlined,
+  MessageOutlined, RadarChartOutlined, RobotOutlined, SafetyCertificateOutlined,
+  SearchOutlined, TeamOutlined,
 } from '@ant-design/icons'
 import SingleAuditPage from './pages/SingleAuditPage'
 import BatchAuditPage from './pages/BatchAuditPage'
@@ -12,29 +13,29 @@ import CopilotPage from './pages/CopilotPage'
 import ProfilesPage from './pages/ProfilesPage'
 import InsightPage from './pages/InsightPage'
 
-type NavItem = { key: string; label: string; icon: JSX.Element; f: string }
+type NavItem = { key: string; label: string; icon: JSX.Element }
 const GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: '循证稽核',
     items: [
-      { key: 'single', label: '单笔稽核', icon: <FileSearchOutlined />, f: 'F2' },
-      { key: 'batch', label: '批量审核', icon: <AppstoreOutlined />, f: 'F6' },
+      { key: 'single', label: '单笔稽核', icon: <FileSearchOutlined /> },
+      { key: 'batch', label: '批量审核', icon: <AppstoreOutlined /> },
     ],
   },
   {
     label: '基金监管',
     items: [
-      { key: 'regulation', label: '基金监管', icon: <SafetyCertificateOutlined />, f: 'F9–F14' },
-      { key: 'profiles', label: '风险画像', icon: <TeamOutlined />, f: 'F9' },
-      { key: 'insight', label: '态势洞察', icon: <RadarChartOutlined />, f: 'F8' },
-      { key: 'dashboard', label: '监管看板', icon: <DashboardOutlined />, f: 'F8' },
+      { key: 'regulation', label: '基金监管', icon: <SafetyCertificateOutlined /> },
+      { key: 'profiles', label: '风险画像', icon: <TeamOutlined /> },
+      { key: 'insight', label: '态势洞察', icon: <RadarChartOutlined /> },
+      { key: 'dashboard', label: '监管看板', icon: <DashboardOutlined /> },
     ],
   },
   {
     label: '智能协同',
     items: [
-      { key: 'copilot', label: '稽核助手', icon: <RobotOutlined />, f: 'F3' },
-      { key: 'cases', label: '案例反馈', icon: <MessageOutlined />, f: 'F7' },
+      { key: 'copilot', label: '稽核助手', icon: <RobotOutlined /> },
+      { key: 'cases', label: '案例反馈', icon: <MessageOutlined /> },
     ],
   },
 ]
@@ -49,52 +50,74 @@ const PAGES: Record<string, JSX.Element> = {
   copilot: <CopilotPage />,
   cases: <CasesPage />,
 }
+const LABELS: Record<string, string> = Object.fromEntries(
+  GROUPS.flatMap((g) => g.items.map((it) => [it.key, it.label])),
+)
 
 export default function App() {
   const [page, setPage] = useState('single')
+  const [q, setQ] = useState('')
+
+  const groups = useMemo(() => {
+    if (!q.trim()) return GROUPS
+    return GROUPS
+      .map((g) => ({ ...g, items: g.items.filter((it) => it.label.includes(q.trim())) }))
+      .filter((g) => g.items.length)
+  }, [q])
 
   return (
-    <div className="app-shell" style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <header className="app-header">
-        <span className="brand">
-          <span className="brand-mark"><SafetyCertificateOutlined style={{ fontSize: 18 }} /></span>
-          <span className="brand-name">循证明鉴</span>
-          <span className="brand-sub">医保基金监管智能体</span>
-        </span>
-        <span className="header-spacer" />
-        <span className="header-meta">演示环境</span>
-        <span className="header-user"><span className="av">稽</span>稽核员</span>
-      </header>
+    <div className="app-shell">
+      <aside className="app-sider">
+        <div className="sider-brand">
+          <span className="brand-mark"><SafetyCertificateOutlined /></span>
+          <div>
+            <div className="brand-name">循证明鉴</div>
+            <div className="brand-sub">医保基金监管</div>
+          </div>
+        </div>
+        <div className="sider-search">
+          <div className="box">
+            <SearchOutlined />
+            <input placeholder="搜索功能…" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+        </div>
+        <nav className="nav">
+          {groups.length ? groups.map((g) => (
+            <div className="nav-group" key={g.label}>
+              <div className="nav-group-label">{g.label}</div>
+              {g.items.map((it) => (
+                <div
+                  key={it.key}
+                  className={`nav-item${page === it.key ? ' active' : ''}`}
+                  onClick={() => setPage(it.key)}
+                >
+                  <span className="nav-ic">{it.icon}</span>
+                  {it.label}
+                </div>
+              ))}
+            </div>
+          )) : <div className="nav-empty">无匹配功能</div>}
+        </nav>
+        <div className="sider-foot">循证医学判定链驱动 · v1.0</div>
+      </aside>
 
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
-        <aside
-          className="app-sider"
-          style={{ width: 'var(--sider-w)', flexShrink: 0, display: 'flex', flexDirection: 'column' }}
-        >
-          <nav className="nav">
-            {GROUPS.map((g) => (
-              <div className="nav-group" key={g.label}>
-                <div className="nav-group-label">{g.label}</div>
-                {g.items.map((it) => (
-                  <div
-                    key={it.key}
-                    className={`nav-item${page === it.key ? ' active' : ''}`}
-                    onClick={() => setPage(it.key)}
-                  >
-                    <span className="nav-ic">{it.icon}</span>
-                    {it.label}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </nav>
-          <div className="sider-foot">医保基金监管平台 · v1.0</div>
-        </aside>
-
-        <main className="app-content" style={{ flex: 1, minWidth: 0 }}>
+      <main className="app-main">
+        <header className="app-topbar">
+          <span className="topbar-title">{LABELS[page]}</span>
+          <span className="topbar-spacer" />
+          <span className="icon-btn" title="通知"><BellOutlined /><span className="badge-dot" /></span>
+          <span className="topbar-user">
+            <span className="avatar">稽</span>
+            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+              <span className="u-name">稽核员</span>
+              <span className="u-role">监管中心</span>
+            </span>
+          </span>
+        </header>
+        <div className="app-content">
           <div className="page">{PAGES[page]}</div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   )
 }

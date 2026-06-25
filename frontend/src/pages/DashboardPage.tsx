@@ -16,8 +16,8 @@ import { clearAllData, getRegulationStats, getStats, initDemo } from '../api'
 import type { RegulationStats } from '../api'
 import type { Stats } from '../types'
 
-const COLORS = ['#1352a3', '#c0392b', '#2f7d52', '#b9770e', '#5a6e8c',
-                '#3b73b9', '#7a6a4f', '#6b7280', '#487a9e', '#8a6d9b']
+const COLORS = ['#7c6cf6', '#18bfc4', '#f3a32a', '#1fb673', '#ec5e9e',
+                '#5b8def', '#a78bfa', '#f0476a', '#34d399', '#fbbf24']
 
 const TYPE_LABEL: Record<string, string> = {
   off_label_use: '超适应症',
@@ -210,7 +210,7 @@ export default function DashboardPage() {
                   />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#1352a3" radius={[2, 2, 0, 0]} />
+                  <Bar dataKey="count" fill="#6d5ef0" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -284,8 +284,8 @@ export default function DashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="violations"
-                    stroke="#c0392b"
-                    strokeWidth={2}
+                    stroke="#ec5e9e"
+                    strokeWidth={2.5}
                     dot={{ r: 3 }}
                   />
                 </LineChart>
