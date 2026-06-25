@@ -1,6 +1,6 @@
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
-from app.core.exceptions import EvidenceSentinelError
+from app.core.exceptions import EvidenceLensError
 from app.services.ocr.vision_ocr import ocr_image
 
 router = APIRouter(prefix="/ocr", tags=["ocr"])
@@ -18,7 +18,7 @@ async def extract(file: UploadFile = File(...)) -> dict:
         raise HTTPException(413, f"image exceeds {_MAX_BYTES // (1024 * 1024)} MB")
     try:
         text = await ocr_image(data, mime=file.content_type)
-    except EvidenceSentinelError as e:
+    except EvidenceLensError as e:
         # Most often: the configured LLM (e.g. DeepSeek text models) does not
         # support image inputs. Surface a clear, actionable error.
         raise HTTPException(

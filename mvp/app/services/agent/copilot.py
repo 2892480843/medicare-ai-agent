@@ -22,7 +22,7 @@ from app.services.storage.store import get_store
 from app.utils.llm import _get_client
 from app.config import settings
 
-_SYSTEM = """你是「循证哨兵」的医保基金监管稽核助手。基于下方提供的【监管数据】回答用户问题。
+_SYSTEM = """你是「循证明鉴」的医保基金监管稽核助手。基于下方提供的【监管数据】回答用户问题。
 
 要求：
 1. 只依据【监管数据】作答，数字必须来自其中，禁止编造

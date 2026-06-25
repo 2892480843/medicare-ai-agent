@@ -120,8 +120,8 @@ def render_pdf_bytes(audit: Any) -> bytes:
     ev_total = sum(len(v.get("evidences") or []) for v in violations)
 
     lines: list[tuple[float, str]] = []
-    lines.append((16, "EvidenceSentinel - Medical Insurance Audit Report"))
-    lines.append((10, "(xun zheng shao bing / 循证哨兵)"))
+    lines.append((16, "EvidenceLens - Medical Insurance Audit Report"))
+    lines.append((10, "(xun zheng ming jian / 循证明鉴)"))
     lines.append((8, "=" * 70))
     lines.append((12, f"Case ID: {case_id}"))
     lines.append((9, f"Generated: {_asciiify(datetime.now().strftime('%Y-%m-%d %H:%M'))}"))

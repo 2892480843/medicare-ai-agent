@@ -22,7 +22,7 @@ TYPE_LABEL_CN = {
 
 def render(m: Metrics, ts: str) -> str:
     lines: list[str] = []
-    lines.append(f"# 循证哨兵 黄金集评测报告\n\n")
+    lines.append(f"# 循证明鉴 黄金集评测报告\n\n")
     lines.append(f"运行时间: {ts}\n\n")
 
     lines.append("## 一、整体指标\n\n")

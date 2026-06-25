@@ -13,7 +13,7 @@ import base64
 import anthropic
 
 from app.config import settings
-from app.core.exceptions import EvidenceSentinelError
+from app.core.exceptions import EvidenceLensError
 from app.core.logger import logger
 
 _OCR_PROMPT = """请把图中的处方/病历内容**逐字**提取为纯文本，要求：
@@ -39,7 +39,7 @@ def _get_client() -> anthropic.AsyncAnthropic:
 
 async def ocr_image(image_bytes: bytes, mime: str = "image/jpeg") -> str:
     if not image_bytes:
-        raise EvidenceSentinelError("empty image")
+        raise EvidenceLensError("empty image")
     b64 = base64.b64encode(image_bytes).decode()
     try:
         message = await _get_client().messages.create(
@@ -65,4 +65,4 @@ async def ocr_image(image_bytes: bytes, mime: str = "image/jpeg") -> str:
         return text
     except Exception as e:
         logger.error(f"OCR failed: {e}")
-        raise EvidenceSentinelError(f"OCR failed: {e}")
+        raise EvidenceLensError(f"OCR failed: {e}")

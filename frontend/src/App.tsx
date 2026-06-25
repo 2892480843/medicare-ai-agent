@@ -34,7 +34,7 @@ export default function App() {
           <span className="brand-mark">
             <SafetyCertificateOutlined style={{ fontSize: 18 }} />
           </span>
-          循证哨兵
+          循证明鉴
         </span>
         <span className="brand-subtitle">医保用药合规智能稽核 Agent</span>
         <span style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>

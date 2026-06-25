@@ -12,7 +12,7 @@ class TestHtmlRender(unittest.TestCase):
 
     def test_contains_key_sections(self):
         h = render_html(self.audit)
-        self.assertIn("循证哨兵", h)
+        self.assertIn("循证明鉴", h)
         self.assertIn("CASE-RPT", h)
         self.assertIn("稽核报告", h)
         self.assertIn("违规判定汇总", h)

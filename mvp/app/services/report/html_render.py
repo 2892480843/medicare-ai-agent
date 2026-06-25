@@ -200,8 +200,8 @@ def render_html(audit: Any, *, auditor_name: str = "") -> str:
 </style></head>
 <body>
   <div class='cover'>
-    <h1>循证哨兵 · 医保用药合规稽核报告</h1>
-    <div class='sub'>EvidenceSentinel — 处方循证合规稽核与证据链举证</div>
+    <h1>循证明鉴 · 医保用药合规稽核报告</h1>
+    <div class='sub'>EvidenceLens — 处方循证合规稽核与证据链举证</div>
     <div class='meta'>
       <div>病例编号 <b>{_esc(a.get('case_id'))}</b></div>
       <div>稽核时间 <b>{_esc(audited_at)}</b></div>
@@ -238,7 +238,7 @@ def render_html(audit: Any, *, auditor_name: str = "") -> str:
   </div>
 
   <div class='footer'>
-    本报告由「循证哨兵」智能稽核 Agent 自动生成，所有违规判定均附循证证据出处，仅作辅助参考，
-    最终扣款判定须由医保稽核员复核签字。· EvidenceSentinel v1.0
+    本报告由「循证明鉴」智能稽核 Agent 自动生成，所有违规判定均附循证证据出处，仅作辅助参考，
+    最终扣款判定须由医保稽核员复核签字。· EvidenceLens v1.0
   </div>
 </body></html>"""

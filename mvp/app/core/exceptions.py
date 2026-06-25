@@ -1,8 +1,8 @@
-class EvidenceSentinelError(Exception):
+class EvidenceLensError(Exception):
     pass
 
 
-class KnowsAPIError(EvidenceSentinelError):
+class KnowsAPIError(EvidenceLensError):
     pass
 
 
@@ -14,9 +14,9 @@ class KnowsTimeoutError(KnowsAPIError):
     pass
 
 
-class LLMError(EvidenceSentinelError):
+class LLMError(EvidenceLensError):
     pass
 
 
-class ParsingError(EvidenceSentinelError):
+class ParsingError(EvidenceLensError):
     pass

@@ -3,7 +3,7 @@ import sys
 
 from app.config import settings
 
-logger = logging.getLogger("evidence_sentinel")
+logger = logging.getLogger("evidence_lens")
 
 
 def setup_logging():
