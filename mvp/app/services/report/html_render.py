@@ -43,7 +43,6 @@ SOURCE_LABEL = {
     "paper_en": "英文论文",
     "paper_cn": "中文论文",
     "trial": "临床试验",
-    "meeting": "会议",
     "fallback_nmpa": "NMPA 兜底",
     "cache": "本地缓存",
 }

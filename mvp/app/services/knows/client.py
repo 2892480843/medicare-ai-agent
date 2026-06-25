@@ -29,7 +29,6 @@ _ENDPOINTS: dict[str, str] = {
     "paper_en": "/evidences/ai_search_paper_en",
     "paper_cn": "/evidences/ai_search_paper_cn",
     "trial": "/evidences/ai_search_trial",
-    "meeting": "/evidences/ai_search_meeting",
 }
 
 
@@ -156,9 +155,6 @@ class KnowsClient:
 
     async def search_trial(self, query: str, limit: int = 5) -> list[Evidence]:
         return await self._safe_search("trial", query, limit=limit)
-
-    async def search_meeting(self, query: str, limit: int = 5) -> list[Evidence]:
-        return await self._safe_search("meeting", query, limit=limit)
 
     @staticmethod
     def _to_evidences(

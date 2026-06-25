@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # into its output (ensemble for recall). The rule engine is silent on
     # compliant cases, so this lifts recall without adding false positives.
     merge_rule_engine: bool = True
+    # When True, RCT/clinical-trial evidence (KnowS search_trial) is pulled for
+    # off_label_use / lack_of_evidence hypotheses. Evidence-source ablation toggle
+    # for A/B testing trial evidence's effect on precision.
+    enable_trial_evidence: bool = True
 
     redis_url: str = "redis://localhost:6380/0"
     cache_ttl_seconds: int = 86400
@@ -65,6 +69,11 @@ class Settings(BaseSettings):
     # "ensemble" (default, proven recall: LLM ∪ rule-engine) |
     # "rule_first" (规则命中即短路返回, 未命中才上 Agent — 演进方案 §3.0)
     decision_mode: str = "ensemble"
+
+    # ── Auth / RBAC (P6) ──────────────────────────────────────
+    auth_enabled: bool = False         # 默认关：demo / 测试无需登录；生产置 true
+    jwt_secret: str = "dev-insecure-change-me"
+    jwt_expire_minutes: int = 480
 
     # ── Resilience (P2) ───────────────────────────────────────
     breaker_fail_max: int = 5          # 连续失败 N 次后熔断

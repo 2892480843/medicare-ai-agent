@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 EvidenceSource = Literal[
     "drug_label", "guide", "paper_en", "paper_cn",
-    "trial", "meeting", "fallback_nmpa", "cache",
+    "trial", "fallback_nmpa", "cache",
 ]
 
 
