@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
+from app.config import settings
 from app.core.logger import logger
 from app.models.prescription import (
     Diagnosis, Medication, Patient, PatientLabs, Prescription,
@@ -134,12 +135,23 @@ async def _enqueue(
 ) -> dict:
     store = get_store()
     batch_id = await store.create_batch(total=len(cases), source=source)
+
+    # P1: offload to Celery workers (shared PG + Redis), else in-process asyncio.
+    if (settings.batch_backend or "inprocess").lower() == "celery":
+        from app.worker.tasks import audit_case_task
+
+        for rx in cases:
+            audit_case_task.delay(rx.model_dump(), batch_id)
+        return {"batch_id": batch_id, "total": len(cases),
+                "status": "queued", "backend": "celery"}
+
     cmd = CommandService(
         knows=getattr(request.app.state, "knows", None),
         bus=getattr(request.app.state, "event_bus", None),
     )
     asyncio.create_task(_run_batch(batch_id, cases, cmd, concurrency))
-    return {"batch_id": batch_id, "total": len(cases), "status": "queued"}
+    return {"batch_id": batch_id, "total": len(cases),
+            "status": "queued", "backend": "inprocess"}
 
 
 @router.post("/run-golden")

@@ -68,3 +68,21 @@ class BatchCompleted(DomainEvent):
     batch_id: str
     total: int
     failed: int
+
+
+# name → class, so wire transports (Redis Streams) can rebuild the typed event
+EVENT_TYPES: dict[str, type[DomainEvent]] = {
+    c.__name__: c
+    for c in (PrescriptionAudited, RiskFlagRaised, FeedbackSubmitted, BatchCompleted)
+}
+
+
+def event_from_envelope(event_type: str, payload: dict) -> DomainEvent | None:
+    """Rebuild a typed event from a wire envelope; None if the type is unknown."""
+    cls = EVENT_TYPES.get(event_type)
+    if cls is None:
+        return None
+    try:
+        return cls(**payload)
+    except Exception:
+        return None

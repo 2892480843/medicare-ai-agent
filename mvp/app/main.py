@@ -2,9 +2,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import audit, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports
+from app.api import audit, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports, ws
 from app.core.logger import logger, setup_logging
-from app.services.events import feed, make_event_bus, register_default_subscribers
+from app.services.events import (
+    WebSocketHub,
+    feed,
+    make_event_bus,
+    register_default_subscribers,
+)
 from app.services.knows.factory import make_knows_client
 from app.services.storage.store import init_store, shutdown_store
 
@@ -23,8 +28,12 @@ async def lifespan(app: FastAPI):
 
     # event bus (memory | redis) + default async subscribers
     bus = make_event_bus()
-    await bus.start()
     register_default_subscribers(bus)
+    # WebSocket fan-out hub: bridges events → live态势看板 clients
+    hub = WebSocketHub()
+    hub.register(bus)
+    app.state.ws_hub = hub
+    await bus.start()
     app.state.event_bus = bus
     app.state.feed = feed
 
@@ -53,6 +62,7 @@ app.include_router(feedback.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
 app.include_router(regulation.router, prefix="/api/v1")
 app.include_router(chat.router, prefix="/api/v1")
+app.include_router(ws.router, prefix="/api/v1")
 
 
 @app.get("/health")

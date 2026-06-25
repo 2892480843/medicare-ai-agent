@@ -11,6 +11,7 @@ from .events import (
 )
 from .factory import make_event_bus
 from .subscribers import RecentEventsFeed, feed, register_default_subscribers
+from .ws_hub import WebSocketHub
 
 __all__ = [
     "EventBus",
@@ -25,4 +26,5 @@ __all__ = [
     "RecentEventsFeed",
     "feed",
     "register_default_subscribers",
+    "WebSocketHub",
 ]

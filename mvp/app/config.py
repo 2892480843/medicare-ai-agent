@@ -50,6 +50,11 @@ class Settings(BaseSettings):
     # "memory" (default, in-process) | "redis" (Redis Streams, cross-process)
     event_bus_backend: str = "memory"
 
+    # ── Batch execution (P1) ──────────────────────────────────
+    # "inprocess" (default, asyncio task) | "celery" (Redis broker workers;
+    # requires STORE_BACKEND=postgres + EVENT_BUS_BACKEND=redis for shared state)
+    batch_backend: str = "inprocess"
+
     # ── Decision routing (P0) ─────────────────────────────────
     # "ensemble" (default, proven recall: LLM ∪ rule-engine) |
     # "rule_first" (规则命中即短路返回, 未命中才上 Agent — 演进方案 §3.0)
