@@ -45,6 +45,37 @@ async def detect_all():
     }
 
 
+@router.get("/graph/referral")
+async def graph_referral(org: str, hops: int = 3):
+    """转诊/回流网络 (P5 §3.6)：从某机构出发，N 跳内经「共享医生」可达的机构链。
+
+    Postgres 后端走递归 CTE（DB 内多跳）；JSON 后端走等价的内存 BFS。
+    """
+    from app.config import settings as _s
+    from app.services.regulation.graph import build_edges, referral_chains_memory
+
+    store = get_store()
+    claims = await store.list_settlements(limit=100000)
+    if not claims:
+        raise HTTPException(400, "暂无结算数据，请先 POST /regulation/seed")
+    edges = build_edges(claims)
+    if (_s.store_backend or "").lower() == "postgres":
+        from app.services.regulation.graph import GraphStore, ensure_schema
+
+        await ensure_schema()
+        gs = GraphStore()
+        await gs.materialize(edges)
+        chains = await gs.referral_chains(org, hops)
+        engine = "pg_recursive_cte"
+    else:
+        chains = referral_chains_memory(edges, org, hops)
+        engine = "in_memory_bfs"
+    return {
+        "start": org, "max_hops": hops, "engine": engine,
+        "edges_total": len(edges), "reachable": chains,
+    }
+
+
 def _ensure_settlements() -> list[dict]:
     store = get_store()
     claims = store.settlements
