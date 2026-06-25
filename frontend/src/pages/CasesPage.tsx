@@ -7,6 +7,7 @@ import ViolationsPanel from '../components/ViolationsPanel'
 import EvidencePanel from '../components/EvidencePanel'
 import { listAudits, reportUrl } from '../api'
 import type { AuditRecord } from '../types'
+import { PageHeader } from '../ui'
 
 const PAGE_SIZE = 10
 
@@ -40,6 +41,12 @@ export default function CasesPage() {
 
   return (
     <>
+      <PageHeader
+        eyebrow={<><FileTextOutlined /> 案例库与反馈学习</>}
+        module="F7 案例反馈"
+        title="案例反馈"
+        desc="历史稽核案例可按违规类型 / 严重度检索，点开查看完整判定与循证依据，标注准确或误判反哺模型迭代。"
+      />
       <Card
         title={`案例列表（共 ${total}）`}
         extra={

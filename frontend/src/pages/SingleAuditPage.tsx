@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Row, Col, message, Dropdown, Button, Space } from 'antd'
-import { DownOutlined, FilePdfOutlined, FileTextOutlined } from '@ant-design/icons'
+import {
+  DownOutlined, FilePdfOutlined, FileSearchOutlined, FileTextOutlined,
+} from '@ant-design/icons'
+import { PageHeader } from '../ui'
 import InputPanel from '../components/InputPanel'
 import ViolationsPanel from '../components/ViolationsPanel'
 import EvidencePanel from '../components/EvidencePanel'
@@ -84,9 +87,16 @@ export default function SingleAuditPage() {
   }
 
   return (
-    <Row gutter={16}>
-      <Col span={8}>
-        <InputPanel
+    <>
+      <PageHeader
+        eyebrow={<><FileSearchOutlined /> 循证稽核内核</>}
+        module="F2 单笔实时稽核"
+        title="单笔实时稽核"
+        desc="粘贴处方文本或上传处方图片，循证判定链实时核对适应症 / 剂量 / 相互作用 / 人群禁忌，每条违规附 KnowS 循证依据与处置建议。"
+      />
+      <Row gutter={16}>
+        <Col span={8}>
+          <InputPanel
           text={text}
           onChange={setText}
           loading={loading}
@@ -122,6 +132,7 @@ export default function SingleAuditPage() {
           }
         />
       </Col>
-    </Row>
+      </Row>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Input, Button, Card, Space, Tag, Empty } from 'antd'
 import { SendOutlined, RobotOutlined, UserOutlined } from '@ant-design/icons'
+import { PageHeader } from '../ui'
 
 const { TextArea } = Input
 
@@ -98,12 +99,18 @@ export default function CopilotPage() {
   }
 
   return (
-    <Card
-      title={<Space><RobotOutlined style={{ color: '#2563eb' }} />稽核对话助手</Space>}
-      extra={<Tag color="blue">基于监管数据实时问答</Tag>}
-      style={{ minHeight: 600 }}
-      styles={{ body: { display: 'flex', flexDirection: 'column', height: 'calc(100vh - 200px)' } }}
-    >
+    <>
+      <PageHeader
+        eyebrow={<><RobotOutlined /> 智能协同</>}
+        module="F3 稽核对话助手"
+        title="稽核对话助手"
+        desc="基于实时监管数据的自然语言问答：机构风险、医生画像、基金态势、骗保线索一问即答。"
+      />
+      <Card
+        extra={<Tag color="blue">基于监管数据实时问答</Tag>}
+        style={{ minHeight: 560 }}
+        styles={{ body: { display: 'flex', flexDirection: 'column', height: 'calc(100vh - 252px)' } }}
+      >
       {contextReady === false && (
         <div style={{ marginBottom: 12 }}>
           <Tag color="orange">提示：监管数据为空，助手将无法回答具体问题</Tag>{' '}
@@ -179,6 +186,7 @@ export default function CopilotPage() {
           style={{ height: 'auto' }}
         >发送</Button>
       </Space.Compact>
-    </Card>
+      </Card>
+    </>
   )
 }

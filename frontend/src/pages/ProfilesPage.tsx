@@ -4,7 +4,8 @@ import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   ResponsiveContainer, Tooltip,
 } from 'recharts'
-import { UserOutlined, BankOutlined } from '@ant-design/icons'
+import { UserOutlined, BankOutlined, TeamOutlined } from '@ant-design/icons'
+import { PageHeader } from '../ui'
 
 interface RadarItem { dim: string; score: number }
 interface OrgProfile {
@@ -41,7 +42,13 @@ export default function ProfilesPage() {
 
   return (
     <>
-      <Card title={<Space><BankOutlined style={{ color: '#2563eb' }} />机构风险画像</Space>} style={{ marginBottom: 16 }}>
+      <PageHeader
+        eyebrow={<><TeamOutlined /> 违规线索挖掘</>}
+        module="F9 机构 / 医生风险画像"
+        title="风险画像"
+        desc="按统计画像刻画机构与医生的违规风险：多维风险雷达、机构横向对比、医生开药画像与涉案风险排序。"
+      />
+      <Card title={<Space><BankOutlined style={{ color: 'var(--primary)' }} />机构风险画像</Space>} style={{ marginBottom: 16 }}>
         {orgs.length === 0 ? (
           <Empty description="暂无数据，请先到「基金监管」生成数据并运行全流程" />
         ) : (

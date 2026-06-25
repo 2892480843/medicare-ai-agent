@@ -24,6 +24,7 @@ mvp/eval_report*.md
 
 # ── Local tooling ─────────────────────────────────────────
 .claude/settings.local.json
+.claude/launch.json
 
 # ── OS ────────────────────────────────────────────────────
 .DS_Store

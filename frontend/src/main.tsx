@@ -11,39 +11,31 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       locale={zhCN}
       theme={{
         token: {
-          colorPrimary: '#2563eb',
-          colorBgLayout: '#f1f5f9',
-          colorBorder: '#e2e8f0',
-          colorBorderSecondary: '#f1f5f9',
-          colorText: '#0f172a',
+          colorPrimary: '#1d4ed8',
+          colorInfo: '#1d4ed8',
+          colorBgLayout: '#f5f7fb',
+          colorBorder: '#e5e9f0',
+          colorBorderSecondary: '#eef1f6',
+          colorText: '#0f1b2d',
           colorTextSecondary: '#475569',
-          colorTextTertiary: '#94a3b8',
+          colorTextTertiary: '#8a98a9',
           colorSuccess: '#059669',
           colorWarning: '#d97706',
           colorError: '#dc2626',
-          colorInfo: '#0891b2',
-          borderRadius: 8,
-          borderRadiusLG: 12,
+          borderRadius: 10,
+          borderRadiusLG: 14,
           fontSize: 14,
+          controlHeight: 36,
           fontFamily:
             "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Microsoft YaHei', sans-serif",
         },
         components: {
-          Layout: {
-            headerBg: 'transparent',
-            siderBg: '#ffffff',
-            bodyBg: '#f1f5f9',
-            headerPadding: '0 24px',
-          },
-          Menu: {
-            itemSelectedBg: '#eff6ff',
-            itemSelectedColor: '#1e40af',
-            itemHoverBg: '#f8fafc',
-            iconSize: 16,
-          },
+          Layout: { headerBg: 'transparent', siderBg: '#ffffff', bodyBg: '#f5f7fb' },
           Card: { paddingLG: 20 },
-          Table: { headerBg: '#f8fafc' },
+          Table: { headerBg: '#f8fafc', rowHoverBg: '#eef3fe' },
+          Tabs: { inkBarColor: '#1d4ed8', itemActiveColor: '#1d4ed8', itemSelectedColor: '#1d4ed8' },
           Statistic: { titleFontSize: 13 },
+          Button: { primaryShadow: 'none', fontWeight: 600 },
         },
       }}
     >

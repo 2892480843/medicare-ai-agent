@@ -18,6 +18,7 @@ import {
   runLeadMining, runRiskAssess, seedRegulation,
 } from '../api'
 import type { FundRisk, Lead, OrgCard, PipelineSummary } from '../types'
+import { PageHeader } from '../ui'
 
 const LEVEL_COLOR: Record<string, string> = { red: 'red', yellow: 'orange', blue: 'blue' }
 const LEVEL_TEXT: Record<string, string> = { red: '红牌', yellow: '黄牌', blue: '蓝牌（正常）' }
@@ -123,10 +124,15 @@ export default function RegulationPage() {
   }
 
   return (
-    <Card
-      title={<Space><SafetyCertificateOutlined style={{ color: '#2563eb' }} />基金监管中心（F9-F14）</Space>}
-      extra={<Button icon={<ReloadOutlined />} onClick={refreshOverview} size="small">刷新</Button>}
-    >
+    <>
+      <PageHeader
+        eyebrow={<><SafetyCertificateOutlined /> 全流程监管闭环</>}
+        module="F9–F14 基金监管中心"
+        title="基金监管中心"
+        desc="对结算数据做违规线索挖掘、骗保筛查、DRG/DIP 监管、基金风险研判与异常自进化，串成事前—事中—事后监管闭环。"
+        actions={<Button icon={<ReloadOutlined />} onClick={refreshOverview}>刷新</Button>}
+      />
+      <Card>
       {needSeed ? (
         <Empty description={<Space direction="vertical" align="center">
           <span>暂无结算数据。这是 F9-F13 的分析基础。</span>
@@ -246,7 +252,8 @@ export default function RegulationPage() {
           />
         </>
       )}
-    </Card>
+      </Card>
+    </>
   )
 }
 

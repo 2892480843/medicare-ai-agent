@@ -4,9 +4,10 @@ import {
   Table, message,
 } from 'antd'
 import {
-  AlertOutlined, AuditOutlined, DatabaseOutlined, DeleteOutlined,
+  AlertOutlined, AuditOutlined, DashboardOutlined, DeleteOutlined,
   DollarOutlined, ReloadOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
+import { PageHeader } from '../ui'
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -119,35 +120,26 @@ export default function DashboardPage() {
 
   return (
     <>
-      <div style={{ marginBottom: 12, textAlign: 'right' }}>
-        <Space>
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={refreshStats}
-            size="small"
-          >
-            刷新
-          </Button>
-          <Button
-            icon={<ThunderboltOutlined />}
-            onClick={handleSeed}
-            loading={seeding}
-            size="small"
-          >
-            一键初始化数据
-          </Button>
-          <Popconfirm
-            title="清空所有数据（稽核/结算/线索/风险）？"
-            onConfirm={handleClear}
-            okText="确定"
-            cancelText="取消"
-          >
-            <Button icon={<DeleteOutlined />} danger size="small">
-              清空数据
-            </Button>
-          </Popconfirm>
-        </Space>
-      </div>
+      <PageHeader
+        eyebrow={<><DashboardOutlined /> 监管态势</>}
+        module="F8 监管运行看板"
+        title="监管运行看板"
+        desc="稽核与基金监管的实时态势总览：违规类型与金额、严重程度、TOP 违规药品与高风险机构一屏掌握。"
+        actions={
+          <Space>
+            <Button icon={<ReloadOutlined />} onClick={refreshStats}>刷新</Button>
+            <Button icon={<ThunderboltOutlined />} onClick={handleSeed} loading={seeding}>一键初始化</Button>
+            <Popconfirm
+              title="清空所有数据（稽核/结算/线索/风险）？"
+              onConfirm={handleClear}
+              okText="确定"
+              cancelText="取消"
+            >
+              <Button icon={<DeleteOutlined />} danger>清空数据</Button>
+            </Popconfirm>
+          </Space>
+        }
+      />
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={6}>
           <Card className="stat-card stat-card-blue">

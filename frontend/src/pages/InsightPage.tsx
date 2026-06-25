@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  Alert, Button, Card, Col, Empty, Row, Space, Spin, Statistic, Table, Tag, message,
+  Alert, Button, Card, Col, Empty, Row, Space, Spin, Table, Tag, message,
 } from 'antd'
 import {
-  AlertOutlined, ApartmentOutlined, BankOutlined, DollarOutlined,
+  AlertOutlined, ApartmentOutlined, BankOutlined, DatabaseOutlined, DollarOutlined,
   RadarChartOutlined, ReloadOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
+import { PageHeader, StatCard } from '../ui'
 import {
   Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer,
   Tooltip as RTooltip, XAxis, YAxis,
@@ -109,28 +110,29 @@ export default function InsightPage() {
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card
-        title={<Space><RadarChartOutlined style={{ color: '#dc2626' }} />监管态势洞察</Space>}
-        extra={
+      <PageHeader
+        eyebrow={<><RadarChartOutlined /> 监管态势</>}
+        module="F8 监管态势洞察"
+        title="监管态势洞察"
+        desc="区域基金监管的一屏总览：违规线索类型与涉药分布、机构风险排名、基金支出趋势与骗保关系网络。"
+        actions={
           <Space>
             <Button icon={<ThunderboltOutlined />} type="primary" loading={busy} onClick={runAnalysis}>运行全流程分析</Button>
-            <Button icon={<ReloadOutlined />} onClick={load} size="small">刷新</Button>
+            <Button icon={<ReloadOutlined />} onClick={load}>刷新</Button>
           </Space>
         }
-      >
-        {needRun && (
-          <Alert type="info" showIcon style={{ marginBottom: 16 }}
-            message="已生成结算数据，但尚未运行分析。点击右上角『运行全流程分析』以填充态势看板。" />
-        )}
-        <Row gutter={12}>
-          <Col span={5}><Card size="small"><Statistic title="结算总数" value={stats.claims_total} /></Card></Col>
-          <Col span={5}><Card size="small"><Statistic title="风险敞口估算" value={stats.suspect_exposure_cny} prefix="¥" precision={0} valueStyle={{ color: '#dc2626' }} /></Card></Col>
-          <Col span={5}><Card size="small"><Statistic title="已挖线索" value={stats.leads_total} valueStyle={{ color: '#d97706' }} /></Card></Col>
-          <Col span={4}><Card size="small"><Statistic title="红黄牌机构" value={stats.red_yellow_orgs} valueStyle={{ color: '#dc2626' }} /></Card></Col>
-          <Col span={5}><Card size="small"><Statistic title="基金可支付月数" value={fund?.solvency_months ?? '—'} precision={1}
-            valueStyle={{ color: fund && fund.solvency_months < 6 ? '#dc2626' : '#059669' }} /></Card></Col>
-        </Row>
-      </Card>
+      />
+      {needRun && (
+        <Alert type="info" showIcon style={{ marginBottom: -4 }}
+          message="已生成结算数据，但尚未运行分析。点击右上角『运行全流程分析』以填充态势看板。" />
+      )}
+      <div className="grid grid-5">
+        <StatCard color="blue" label="结算总数" value={stats.claims_total} icon={<DatabaseOutlined />} />
+        <StatCard color="red" label="风险敞口估算" value={`¥${Math.round(stats.suspect_exposure_cny).toLocaleString()}`} icon={<DollarOutlined />} />
+        <StatCard color="amber" label="已挖线索" value={stats.leads_total} icon={<AlertOutlined />} />
+        <StatCard color="red" label="红黄牌机构" value={stats.red_yellow_orgs} icon={<BankOutlined />} />
+        <StatCard color="green" label="基金可支付月数" value={fund ? fund.solvency_months.toFixed(1) : '—'} unit="月" icon={<DollarOutlined />} />
+      </div>
 
       <Row gutter={16}>
         <Col span={12}>

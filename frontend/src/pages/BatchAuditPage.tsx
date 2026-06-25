@@ -12,6 +12,7 @@ import {
   runGolden, uploadBatch, listBatches, batchExportUrl,
 } from '../api'
 import type { Batch } from '../types'
+import { PageHeader } from '../ui'
 
 const STATUS_COLOR: Record<string, string> = {
   queued: 'default',
@@ -73,10 +74,16 @@ export default function BatchAuditPage() {
 
   return (
     <>
+      <PageHeader
+        eyebrow={<><ThunderboltOutlined /> 循证稽核内核</>}
+        module="F6 批量离线审核"
+        title="批量审核"
+        desc="对内置黄金集或上传的处方 CSV 跑全量离线稽核，任务化执行、进度可视，支持导出汇总与报告包。"
+      />
       <Card
         title={
           <Space>
-            <ThunderboltOutlined style={{ color: '#2563eb' }} />
+            <ThunderboltOutlined style={{ color: 'var(--primary)' }} />
             启动批量审核
           </Space>
         }
