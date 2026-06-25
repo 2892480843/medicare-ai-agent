@@ -411,7 +411,11 @@ async def init_store() -> None:
     if (settings.store_backend or "json").lower() == "postgres":
         from app.services.storage.postgres_store import init_postgres
 
-        await init_postgres(settings.database_url, echo=settings.db_echo)
+        await init_postgres(
+            settings.database_url,
+            echo=settings.db_echo,
+            create_tables=settings.auto_create_tables,
+        )
     # touch the singleton so failures surface at startup, not first request
     get_store()
 

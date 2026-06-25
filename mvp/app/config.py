@@ -49,6 +49,9 @@ class Settings(BaseSettings):
         "postgresql+asyncpg://eluser:elpass@localhost:5433/evidencelens"
     )
     db_echo: bool = False
+    # dev convenience: create tables on startup. Set false in production and
+    # manage schema with Alembic (`alembic upgrade head`) — P9.
+    auto_create_tables: bool = True
 
     # ── Event bus (P0/P1) ─────────────────────────────────────
     # "memory" (default, in-process) | "redis" (Redis Streams, cross-process)

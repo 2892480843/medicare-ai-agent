@@ -106,14 +106,20 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-async def init_postgres(url: str, echo: bool = False) -> None:
-    """Create the async engine + tables. Idempotent."""
+async def init_postgres(
+    url: str, echo: bool = False, create_tables: bool = True
+) -> None:
+    """Create the async engine. With create_tables, also create_all (dev). In
+    production set AUTO_CREATE_TABLES=false and run `alembic upgrade head`."""
     global _engine
     if _engine is None:
         _engine = create_async_engine(url, echo=echo, pool_pre_ping=True)
-    async with _engine.begin() as conn:
-        await conn.run_sync(metadata.create_all)
-    logger.info("[store:pg] engine ready, tables ensured")
+    if create_tables:
+        async with _engine.begin() as conn:
+            await conn.run_sync(metadata.create_all)
+        logger.info("[store:pg] engine ready, tables ensured (create_all)")
+    else:
+        logger.info("[store:pg] engine ready (schema managed by Alembic)")
 
 
 async def shutdown_postgres() -> None:

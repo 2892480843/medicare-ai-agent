@@ -26,6 +26,8 @@ slowapi>=0.1.9
 pyjwt>=2.8.0
 # P8 可观测性（Prometheus 指标；缺失时 /metrics 优雅降级，不影响启动）：
 prometheus-client>=0.20.0
+# P9 数据库迁移（生产用 alembic upgrade head 替代 create_all）：
+alembic>=1.13.0
 
 # ──────────────────────────────────────────────────────────────
 # 运行 / 测试说明
