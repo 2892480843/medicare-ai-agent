@@ -1,5 +1,5 @@
 """Aggregate statistics for the monitoring dashboard (F8)."""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.deps import get_query_service
 from app.services.cqrs.queries import QueryService
@@ -7,6 +7,26 @@ from app.services.seed import clear_all, seed_from_golden
 from app.services.storage.store import get_store
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+
+
+@router.get("/similar/{case_id}")
+async def similar_cases(case_id: str, request: Request, k: int = 3):
+    """Top-K 相似历史判例 (P3 监管飞轮)。需 RAG_ENABLED + STORE_BACKEND=postgres。"""
+    fw = getattr(request.app.state, "flywheel", None)
+    if fw is None:
+        raise HTTPException(
+            503, "RAG flywheel disabled (set RAG_ENABLED=true + STORE_BACKEND=postgres)"
+        )
+    audit = await get_store().get_audit(case_id)
+    if not audit:
+        raise HTTPException(404, "audit not found")
+    from app.services.knowledge.flywheel import case_text_from_audit
+
+    text = case_text_from_audit(audit)
+    return {
+        "case_id": case_id,
+        "similar": await fw.retrieve_similar(text, k=k, exclude=case_id),
+    }
 
 
 @router.get("/stats")

@@ -38,6 +38,19 @@ async def lifespan(app: FastAPI):
     hub = WebSocketHub()
     hub.register(bus)
     app.state.ws_hub = hub
+
+    # P3 监管飞轮: index each audit + label on feedback (needs postgres + pgvector)
+    app.state.flywheel = None
+    if settings.rag_enabled and (settings.store_backend or "").lower() == "postgres":
+        from app.services.knowledge.flywheel import Flywheel
+        from app.services.knowledge.vector_store import ensure_schema
+
+        await ensure_schema()
+        flywheel = Flywheel()
+        flywheel.register(bus)
+        app.state.flywheel = flywheel
+        logger.info("[flywheel] RAG semantic index enabled")
+
     await bus.start()
     app.state.event_bus = bus
     app.state.feed = feed

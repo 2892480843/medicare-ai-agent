@@ -55,6 +55,12 @@ class Settings(BaseSettings):
     # requires STORE_BACKEND=postgres + EVENT_BUS_BACKEND=redis for shared state)
     batch_backend: str = "inprocess"
 
+    # ── Semantic flywheel (P3, needs STORE_BACKEND=postgres + pgvector) ──
+    rag_enabled: bool = False          # 开启后新案例注入 Top-K 相似历史判例 few-shot
+    embedding_provider: str = "hashing"  # hashing(默认,无依赖) | (api/st 可扩展)
+    embedding_dim: int = 256
+    rag_top_k: int = 3
+
     # ── Decision routing (P0) ─────────────────────────────────
     # "ensemble" (default, proven recall: LLM ∪ rule-engine) |
     # "rule_first" (规则命中即短路返回, 未命中才上 Agent — 演进方案 §3.0)
