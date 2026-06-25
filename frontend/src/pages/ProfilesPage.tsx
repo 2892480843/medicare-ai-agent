@@ -18,7 +18,7 @@ interface DoctorRow {
   lead_risk_score: number; top_drugs: { drug: string; count: number }[]
 }
 
-const COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#8b5cf6', '#0891b2']
+const COLORS = ['#1352a3', '#c0392b', '#2f7d52', '#b9770e', '#5a6e8c', '#487a9e']
 
 export default function ProfilesPage() {
   const [orgs, setOrgs] = useState<OrgProfile[]>([])
@@ -71,7 +71,7 @@ export default function ProfilesPage() {
                         <PolarGrid stroke="#e2e8f0" />
                         <PolarAngleAxis dataKey="dim" tick={{ fontSize: 12 }} />
                         <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
-                        <Radar dataKey="score" stroke="#dc2626" fill="#dc2626" fillOpacity={0.4} />
+                        <Radar dataKey="score" stroke="#1352a3" fill="#1352a3" fillOpacity={0.22} />
                         <Tooltip />
                       </RadarChart>
                     </ResponsiveContainer>

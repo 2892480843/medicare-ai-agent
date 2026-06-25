@@ -29,8 +29,8 @@ const LEAD_TYPE_CN: Record<string, string> = {
   low_bar_admission: '低标入院', service_skimming: '服务推诿',
   novel_pattern: '新型异常(iForest)',
 }
-const PALETTE = ['#dc2626', '#ea580c', '#d97706', '#2563eb', '#7c3aed',
-  '#0891b2', '#db2777', '#059669', '#65a30d', '#9333ea']
+const PALETTE = ['#1352a3', '#c0392b', '#2f7d52', '#b9770e', '#5a6e8c',
+  '#3b73b9', '#7a6a4f', '#6b7280', '#487a9e', '#8a6d9b']
 const LEVEL_COLOR: Record<string, string> = { red: 'red', yellow: 'orange', blue: 'blue' }
 const LEVEL_TEXT: Record<string, string> = { red: '红牌', yellow: '黄牌', blue: '蓝牌' }
 
@@ -144,7 +144,7 @@ export default function InsightPage() {
                   <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <RTooltip formatter={(v: number) => `¥${v.toLocaleString()}`} />
-                  <Line type="monotone" dataKey="spend" stroke="#dc2626" strokeWidth={2} name="医保支出" dot={false} />
+                  <Line type="monotone" dataKey="spend" stroke="#1352a3" strokeWidth={2} name="医保支出" dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="运行分析后显示" />}
@@ -180,7 +180,7 @@ export default function InsightPage() {
                   <YAxis tick={{ fontSize: 11 }} />
                   <RTooltip />
                   <Bar dataKey="score" name="综合风险分" radius={[4, 4, 0, 0]}>
-                    {orgBar.map((o, i) => <Cell key={i} fill={o.level === 'red' ? '#dc2626' : o.level === 'yellow' ? '#d97706' : '#2563eb'} />)}
+                    {orgBar.map((o, i) => <Cell key={i} fill={o.level === 'red' ? '#c0392b' : o.level === 'yellow' ? '#b9770e' : '#1352a3'} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -196,7 +196,7 @@ export default function InsightPage() {
                   <XAxis type="number" tick={{ fontSize: 11 }} />
                   <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 10 }} />
                   <RTooltip />
-                  <Bar dataKey="count" name="涉及线索" fill="#7c3aed" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="count" name="涉及线索" fill="#3b73b9" radius={[0, 2, 2, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="无涉药线索" />}

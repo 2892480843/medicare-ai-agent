@@ -16,8 +16,8 @@ import { clearAllData, getRegulationStats, getStats, initDemo } from '../api'
 import type { RegulationStats } from '../api'
 import type { Stats } from '../types'
 
-const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6',
-                '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16']
+const COLORS = ['#1352a3', '#c0392b', '#2f7d52', '#b9770e', '#5a6e8c',
+                '#3b73b9', '#7a6a4f', '#6b7280', '#487a9e', '#8a6d9b']
 
 const TYPE_LABEL: Record<string, string> = {
   off_label_use: '超适应症',
@@ -210,7 +210,7 @@ export default function DashboardPage() {
                   />
                   <YAxis allowDecimals={false} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="#1352a3" radius={[2, 2, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -284,7 +284,7 @@ export default function DashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="violations"
-                    stroke="#ef4444"
+                    stroke="#c0392b"
                     strokeWidth={2}
                     dot={{ r: 3 }}
                   />
@@ -297,9 +297,7 @@ export default function DashboardPage() {
 
       {regStats && regStats.claims_total > 0 && (
         <>
-          <div style={{ marginTop: 8, marginBottom: 8, color: '#475569', fontSize: 13, fontWeight: 600 }}>
-            🛡️ 基金监管概览（F9-F13）
-          </div>
+          <div className="section-title" style={{ marginTop: 8 }}><span className="bar" />基金监管概览</div>
           <Row gutter={16} style={{ marginBottom: 16 }}>
             <Col span={4}><Card size="small"><Statistic title="结算记录" value={regStats.claims_total} /></Card></Col>
             <Col span={5}><Card size="small"><Statistic title="医保支付总额" value={regStats.insurance_paid_cny} prefix="¥" precision={0} /></Card></Col>
@@ -337,7 +335,7 @@ export default function DashboardPage() {
                       {
                         title: '涉案风险分', dataIndex: 'score', width: 120, align: 'right' as const,
                         sorter: (a: any, b: any) => a.score - b.score,
-                        render: (v: number) => <span style={{ color: v > 50 ? '#dc2626' : '#d97706', fontWeight: 600 }}>{v.toFixed(0)}</span>,
+                        render: (v: number) => <span style={{ color: v > 50 ? '#c0392b' : '#b9770e', fontWeight: 600 }}>{v.toFixed(0)}</span>,
                       },
                     ]}
                   />

@@ -62,9 +62,8 @@ export default function App() {
           <span className="brand-sub">医保基金监管智能体</span>
         </span>
         <span className="header-spacer" />
-        <span className="header-chip"><span className="dot" />演示数据</span>
-        <span className="header-chip">KnowS 循证</span>
-        <span className="header-chip">v1.0</span>
+        <span className="header-meta">演示环境</span>
+        <span className="header-user"><span className="av">稽</span>稽核员</span>
       </header>
 
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
@@ -84,20 +83,12 @@ export default function App() {
                   >
                     <span className="nav-ic">{it.icon}</span>
                     {it.label}
-                    <span
-                      className="pill gray"
-                      style={{ marginLeft: 'auto', height: 18, fontSize: 10.5, padding: '0 7px' }}
-                    >
-                      {it.f}
-                    </span>
                   </div>
                 ))}
               </div>
             ))}
           </nav>
-          <div className="sider-foot">
-            循证医学判定链驱动<br />用药合规 · 骗保筛查 · 基金研判
-          </div>
+          <div className="sider-foot">医保基金监管平台 · v1.0</div>
         </aside>
 
         <main className="app-content" style={{ flex: 1, minWidth: 0 }}>
