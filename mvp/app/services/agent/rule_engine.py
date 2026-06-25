@@ -350,6 +350,9 @@ class RuleBasedAuditor:
                 "头孢曲松": (4000, "细菌感染"),
                 "氨曲南": (8000, "细菌感染"),
                 "喹硫平": (750, "精神分裂"),
+                # vancomycin: typical max ~2g/d (q12h); 1g q12h=2g is fine
+                # (golden CASE-095), 2g q6h=8g is grossly excessive (CASE-021).
+                "万古霉素": (4000, "重症感染"),
             }
             for key, (cap, _) in ceilings.items():
                 # Metformin is handled by the eGFR-aware block above; skip the
@@ -461,6 +464,23 @@ class RuleBasedAuditor:
                                "与排钾利尿剂叠加风险升高"],
                     related=[diuretic],
                 ))
+        # 黄嘌呤氧化酶抑制剂（别嘌醇/非布司他）+ 硫嘌呤类（硫唑嘌呤/巯嘌呤）
+        # → XO 被抑制致硫嘌呤蓄积，骨髓抑制风险骤增（需减量 65-75% 或避免）
+        xo = _has_any(joined, ["别嘌醇", "非布司他"])
+        thiopurine = _has_any(joined, ["硫唑嘌呤", "巯嘌呤", "巯基嘌呤"])
+        if xo and thiopurine:
+            out.append(self._mk_violation(
+                rx, "interaction", f"{xo}+{thiopurine}",
+                f"{xo}（黄嘌呤氧化酶抑制剂）与 {thiopurine} 联用，"
+                "抑制硫嘌呤代谢致其蓄积，严重骨髓抑制风险。",
+                "high", [_extra_label(thiopurine,
+                    "【药物相互作用】与别嘌醇/非布司他合用须将本品减量至 1/4，"
+                    "或避免联用，否则致命性骨髓抑制风险。")],
+                reasoning=[f"{xo} 抑制黄嘌呤氧化酶",
+                           f"{thiopurine} 经该酶代谢、被抑制后蓄积",
+                           "可致严重骨髓抑制/全血细胞减少"],
+                related=[thiopurine],
+            ))
         return out
 
     def _r_contraindicated_population(self, rx: Prescription) -> list[Violation]:

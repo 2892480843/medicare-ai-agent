@@ -9,9 +9,25 @@ import unittest
 from pathlib import Path
 
 from app.models.audit import Violation
+from app.services.agent.judge import _norm_severity, _norm_verdict
 from app.services.agent.orchestrator import AuditOrchestrator
 from app.services.agent.rule_engine import RuleBasedAuditor
 from tests._helpers import make_rx
+
+
+class TestJudgeNormalization(unittest.TestCase):
+    def test_severity_aliases(self):
+        self.assertEqual(_norm_severity("critical"), "high")  # the live-run bug
+        self.assertEqual(_norm_severity("严重"), "high")
+        self.assertEqual(_norm_severity("moderate"), "medium")
+        self.assertEqual(_norm_severity("high"), "high")
+        self.assertEqual(_norm_severity(None), "medium")
+        self.assertEqual(_norm_severity("garbage"), "medium")
+
+    def test_verdict_normalization(self):
+        self.assertEqual(_norm_verdict("needs_review"), "needs_review")
+        self.assertEqual(_norm_verdict("违规"), "violation")  # invalid → safe default
+        self.assertEqual(_norm_verdict(None), "violation")
 
 
 def _run(rx):
@@ -47,6 +63,26 @@ class TestInteractionRules(unittest.TestCase):
                      meds=[("复方甘草酸苷注射液", "60ml", "qd", "iv", 14)],
                      co_meds=[("螺内酯片", "20mg", "bid", "po", 14)])
         self.assertIn("interaction", _types(_run(rx)))
+
+    def test_allopurinol_azathioprine_interaction(self):
+        rx = make_rx(age=55, dx="痛风合并类风湿",
+                     meds=[("别嘌醇片", "0.1g", "tid", "po", 30)],
+                     co_meds=[("硫唑嘌呤片", "50mg", "qd", "po", 30)])
+        self.assertIn("interaction", _types(_run(rx)))
+
+
+class TestOverdoseRules(unittest.TestCase):
+    def test_vancomycin_8g_per_day_overdose(self):
+        # CASE-021: 2g q6h = 8g/day, grossly excessive.
+        rx = make_rx(age=60, dx="葡萄球菌脓毒症",
+                     meds=[("注射用万古霉素", "2g", "q6h", "iv", 14)])
+        self.assertIn("overdose", _types(_run(rx)))
+
+    def test_vancomycin_2g_per_day_compliant(self):
+        # CASE-095: 1g q12h = 2g/day for MRSA sepsis — appropriate, no violation.
+        rx = make_rx(age=55, gender="F", dx="葡萄球菌脓毒症MRSA",
+                     meds=[("注射用万古霉素", "1g", "q12h", "iv", 14)])
+        self.assertEqual(_run(rx).violations, [])
 
 
 class TestContraindicationRules(unittest.TestCase):

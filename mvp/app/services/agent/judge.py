@@ -9,6 +9,25 @@ from app.utils.llm import llm_complete_json
 
 _VALID_TYPES = set(get_args(ViolationType))
 
+# LLMs (e.g. DeepSeek) sometimes emit out-of-enum severities like "critical" or
+# Chinese labels; normalise so a stray value never drops a real violation.
+_SEVERITY_ALIASES = {
+    "critical": "high", "severe": "high", "严重": "high", "高": "high",
+    "moderate": "medium", "中": "medium", "中度": "medium",
+    "mild": "low", "minor": "low", "低": "low", "轻": "low", "轻度": "low",
+}
+
+
+def _norm_severity(v) -> str:
+    s = str(v or "").strip().lower()
+    s = _SEVERITY_ALIASES.get(s, s)
+    return s if s in {"low", "medium", "high"} else "medium"
+
+
+def _norm_verdict(v) -> str:
+    s = str(v or "").strip().lower()
+    return s if s in {"violation", "suspicious", "compliant", "needs_review"} else "violation"
+
 
 async def judge_hypothesis(
     rx: Prescription,
@@ -46,8 +65,8 @@ async def judge_hypothesis(
         type=final_type,
         drug=hypothesis.drug,
         description=data.get("description", hypothesis.description),
-        severity=data.get("severity", "medium"),
-        verdict=data.get("verdict", "violation"),
+        severity=_norm_severity(data.get("severity")),
+        verdict=_norm_verdict(data.get("verdict")),
         reasoning_chain=data.get("reasoning_chain", []),
         evidences=cited,
         suggested_action=data.get("suggested_action", "复核处方"),

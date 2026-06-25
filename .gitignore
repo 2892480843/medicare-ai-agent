@@ -19,8 +19,8 @@ dist/
 
 # ── Runtime / generated artifacts ─────────────────────────
 mvp/audit_store.json
-mvp/eval_raw.json
-mvp/eval_report.md
+mvp/eval_raw*.json
+mvp/eval_report*.md
 
 # ── Local tooling ─────────────────────────────────────────
 .claude/settings.local.json
