@@ -1,0 +1,29 @@
+# ── Secrets ───────────────────────────────────────────────
+.env
+*.env.local
+mvp/.env
+
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# ── Node / frontend ───────────────────────────────────────
+node_modules/
+dist/
+.vite/
+*.log
+
+# ── Runtime / generated artifacts ─────────────────────────
+mvp/audit_store.json
+mvp/eval_raw.json
+mvp/eval_report.md
+
+# ── Local tooling ─────────────────────────────────────────
+.claude/settings.local.json
+
+# ── OS ────────────────────────────────────────────────────
+.DS_Store

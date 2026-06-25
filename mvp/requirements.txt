@@ -1,0 +1,26 @@
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+httpx>=0.27.0
+redis>=5.0.0
+anthropic>=0.40.0
+python-multipart>=0.0.9
+tenacity>=8.2.0
+
+# ──────────────────────────────────────────────────────────────
+# 运行 / 测试说明（无需额外安装任何包）
+#
+# 启动后端 API：
+#   cd mvp && uvicorn app.main:app --reload --port 8000
+#
+# 单元测试（标准库 unittest，不依赖 pytest）：
+#   cd mvp && python -m unittest discover tests
+#
+# 黄金集评测（需配 LLM_API_KEY；无 Key 可用 AGENT_MODE=mock）：
+#   cd mvp && KNOWS_MODE=mock python -m eval.run_eval ../测试数据/黄金集_100张处方.csv --limit 20
+#
+# 无 Key 演示（规则引擎兜底，命中路演第一幕 3 条违规）：
+#   cd mvp && AGENT_MODE=mock KNOWS_MODE=mock python -m examples.demo_5_cases
+# ──────────────────────────────────────────────────────────────
+

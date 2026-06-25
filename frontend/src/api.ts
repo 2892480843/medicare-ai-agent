@@ -1,0 +1,231 @@
+import axios from 'axios'
+import type {
+  AuditRecord, AuditReport, Batch, FeedbackRequest, FundRisk, Lead,
+  OrgCard, PipelineSummary, PromotedRule, RiskFlag, Stats,
+} from './types'
+
+const client = axios.create({
+  baseURL: '/api/v1',
+  timeout: 60000,
+})
+
+export async function auditFromText(
+  text: string,
+  caseId?: string,
+): Promise<AuditReport> {
+  const { data } = await client.post('/audit/from-text', { text, case_id: caseId })
+  return data as AuditReport
+}
+
+export async function extractFromImage(file: File): Promise<string> {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await client.post('/ocr/extract', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+  return data.text as string
+}
+
+export async function runGolden(limit = 10, concurrency = 4) {
+  const { data } = await client.post('/batch/run-golden', { limit, concurrency })
+  return data as { batch_id: string; total: number; status: string }
+}
+
+export async function uploadBatch(file: File, concurrency = 4) {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await client.post(
+    `/batch/upload?concurrency=${concurrency}`,
+    form,
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  )
+  return data as { batch_id: string; total: number; status: string }
+}
+
+export async function listBatches(limit = 20): Promise<Batch[]> {
+  const { data } = await client.get(`/batch?limit=${limit}`)
+  return data as Batch[]
+}
+
+export async function getStats(): Promise<Stats> {
+  const { data } = await client.get('/dashboard/stats')
+  return data as Stats
+}
+
+export interface RegulationStats {
+  claims_total: number
+  insurance_paid_cny: number
+  suspect_exposure_cny: number
+  leads_total: number
+  by_category: { category: string; count: number }[]
+  top_risky_orgs: { org: string; score: number }[]
+  risk_flags_total: number
+  red_yellow_orgs: number
+}
+
+export async function getRegulationStats(): Promise<RegulationStats> {
+  const { data } = await client.get('/dashboard/regulation-stats')
+  return data as RegulationStats
+}
+
+export async function initDemo() {
+  const { data } = await client.post('/dashboard/init-demo')
+  return data as { ok: boolean; steps: { step: string; ok: boolean; count?: number; leads?: number; error?: string }[] }
+}
+
+export async function listAudits(opts: {
+  limit?: number
+  offset?: number
+  violation_type?: string
+  severity?: string
+  batch_id?: string
+} = {}) {
+  const params = new URLSearchParams()
+  for (const [k, v] of Object.entries(opts)) {
+    if (v !== undefined && v !== null && v !== '') {
+      params.set(k, String(v))
+    }
+  }
+  const { data } = await client.get(
+    `/dashboard/audits?${params.toString()}`,
+  )
+  return data as {
+    items: AuditRecord[]
+    total: number
+    limit: number
+    offset: number
+  }
+}
+
+export async function sendFeedback(req: FeedbackRequest) {
+  const { data } = await client.post('/feedback', req)
+  return data
+}
+
+export async function seedDemoData(limit = 40) {
+  const { data } = await client.post(`/dashboard/seed?limit=${limit}`)
+  return data as { seeded: number; batch_id: string }
+}
+
+export async function clearAllData() {
+  const { data } = await client.delete('/dashboard/data')
+  return data as {
+    cleared: boolean
+    audits_removed: number
+    feedback_removed: number
+    batches_removed: number
+    settlements_removed: number
+  }
+}
+
+export function batchExportUrl(batchId: string, format: 'csv' | 'pdf' | 'html' | 'zip' = 'csv'): string {
+  return `/api/v1/batch/${batchId}/export?format=${format}`
+}
+
+// ===== Regulation (F9-F14) =====
+
+export async function seedRegulation() {
+  const { data } = await client.post('/regulation/seed')
+  return data as { seeded: boolean; summary: { total_claims: number; planted: Record<string, number> } }
+}
+
+export async function runLeadMining() {
+  const { data } = await client.post('/regulation/leads/mine')
+  return data as { mined: number; high: number; medium: number; leads: Lead[] }
+}
+
+export async function runFraudScan() {
+  const { data } = await client.post('/regulation/fraud/scan')
+  return data as { detected: number; high: number; patterns: string[]; leads: Lead[] }
+}
+
+export async function runDrgAudit() {
+  const { data } = await client.post('/regulation/drg/audit')
+  return data as { detected: number; high: number; issues: string[]; leads: Lead[] }
+}
+
+export async function runRiskAssess() {
+  const { data } = await client.post('/regulation/risk/assess')
+  return data as { fund: FundRisk; orgs: OrgCard[]; flags_total: number }
+}
+
+export async function runFullPipeline() {
+  const { data } = await client.post('/regulation/pipeline/run-all')
+  return data as PipelineSummary
+}
+
+export async function listLeads(module?: string, minScore = 0): Promise<Lead[]> {
+  const params = new URLSearchParams()
+  if (module) params.set('module', module)
+  if (minScore) params.set('min_score', String(minScore))
+  const { data } = await client.get(`/regulation/leads?${params}`)
+  return data.items as Lead[]
+}
+
+export async function getFundRisk(): Promise<FundRisk> {
+  const { data } = await client.get('/regulation/risk/fund')
+  return data as FundRisk
+}
+
+export async function getOrgRisk(): Promise<OrgCard[]> {
+  const { data } = await client.get('/regulation/risk/orgs')
+  return data.cards as OrgCard[]
+}
+
+export async function getRiskFlags(): Promise<RiskFlag[]> {
+  const { data } = await client.get('/regulation/risk/flags')
+  return data.items as RiskFlag[]
+}
+
+export async function getDrgHealth() {
+  const { data } = await client.get('/regulation/drg/health')
+  return data as { overall_cmi: number; orgs: { org_id: string; org_name: string; inpatient_cases: number; cmi: number; insurance_paid_cny: number; health_score: number }[] }
+}
+
+export async function getRegulationOverview() {
+  const { data } = await client.get('/regulation/overview')
+  return data as {
+    claims_total: number
+    planted_anomalies: Record<string, number>
+    top_orgs: [string, number][]
+    leads_total: number
+    risk_flags_total: number
+  }
+}
+
+export async function discoverAnomalies() {
+  const { data } = await client.post('/regulation/anomalies/discover')
+  return data as { discovered: number; leads: Lead[] }
+}
+
+export async function promoteRule(params: { lead_type: string; org_id?: string; drug?: string; description?: string; threshold?: number }) {
+  const p = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined) p.set(k, String(v))
+  }
+  const { data } = await client.post(`/regulation/rules/promote?${p}`)
+  return data as { promoted: boolean; rule: PromotedRule }
+}
+
+export async function listRules(): Promise<PromotedRule[]> {
+  const { data } = await client.get('/regulation/rules')
+  return data.items as PromotedRule[]
+}
+
+/** URL for the GET /reports/audit/{case_id} export (opens in new tab / direct download). */
+export function reportUrl(caseId: string, format: 'html' | 'pdf'): string {
+  return `/api/v1/reports/audit/${caseId}?format=${format}`
+}
+
+/** POST a live AuditReport body to /reports/render (use before the audit is saved). */
+export async function renderReport(
+  report: AuditReport,
+  format: 'html' | 'pdf',
+): Promise<Blob> {
+  const { data } = await client.post(
+    `/reports/render?format=${format}`,
+    report,
+    { responseType: 'blob' },
+  )
+  return data as Blob
+}

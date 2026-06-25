@@ -1,0 +1,61 @@
+"""F5 稽核报告 endpoints.
+
+Formats:
+  - json : raw AuditReport (default)
+  - html : self-contained HTML report (CJK, print-to-PDF) — primary human export
+  - pdf  : hand-built minimal PDF (ASCII summary) — machine-readable archive
+
+Two entry points:
+  - POST /reports/render        : render an AuditReport supplied in the body
+  - GET  /reports/audit/{id}    : render a previously-stored audit by case_id
+"""
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import HTMLResponse, Response
+
+from app.models.audit import AuditReport
+from app.services.report.html_render import render_html
+from app.services.report.pdf_render import render_pdf_bytes
+from app.services.storage.store import get_store
+
+router = APIRouter(prefix="/reports", tags=["reports"])
+
+_VALID_FORMATS = {"json", "html", "pdf"}
+
+
+def _dispatch(audit_dict_or_model, fmt: str, *, filename_stem: str) -> Response:
+    if fmt == "json":
+        return audit_dict_or_model  # FastAPI serializes the model
+    if fmt == "html":
+        return HTMLResponse(render_html(audit_dict_or_model))
+    if fmt == "pdf":
+        data = render_pdf_bytes(audit_dict_or_model)
+        return Response(
+            content=data,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename_stem}.pdf"',
+            },
+        )
+    raise HTTPException(400, f"unsupported format: {fmt}")
+
+
+@router.post("/render")
+async def render_report(
+    report: AuditReport,
+    format: str = Query("json", pattern="^(json|html|pdf)$"),
+):
+    if format == "json":
+        return report
+    return _dispatch(report, format, filename_stem=report.case_id)
+
+
+@router.get("/audit/{case_id}")
+async def render_audit_by_id(
+    case_id: str,
+    format: str = Query("html", pattern="^(json|html|pdf)$"),
+):
+    """Export a previously-stored audit as a report (路演 C 举证 主入口)."""
+    audit = await get_store().get_audit(case_id)
+    if not audit:
+        raise HTTPException(404, f"audit not found: {case_id}")
+    return _dispatch(audit, format, filename_stem=case_id)

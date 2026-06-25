@@ -1,0 +1,17 @@
+# Secrets — never commit
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Runtime data
+audit_store.json
+eval_raw.json
+eval_report.md
+
+# OS
+.DS_Store
