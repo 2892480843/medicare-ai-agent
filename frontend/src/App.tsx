@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  AppstoreOutlined, BellOutlined, DashboardOutlined, FileSearchOutlined,
+  AppstoreOutlined, DashboardOutlined, FileSearchOutlined,
   MessageOutlined, RadarChartOutlined, RobotOutlined, SafetyCertificateOutlined,
   SearchOutlined, TeamOutlined,
 } from '@ant-design/icons'
@@ -50,10 +50,6 @@ const PAGES: Record<string, JSX.Element> = {
   copilot: <CopilotPage />,
   cases: <CasesPage />,
 }
-const LABELS: Record<string, string> = Object.fromEntries(
-  GROUPS.flatMap((g) => g.items.map((it) => [it.key, it.label])),
-)
-
 export default function App() {
   const [page, setPage] = useState('single')
   const [q, setQ] = useState('')
@@ -102,18 +98,6 @@ export default function App() {
       </aside>
 
       <main className="app-main">
-        <header className="app-topbar">
-          <span className="topbar-title">{LABELS[page]}</span>
-          <span className="topbar-spacer" />
-          <span className="icon-btn" title="通知"><BellOutlined /><span className="badge-dot" /></span>
-          <span className="topbar-user">
-            <span className="avatar">稽</span>
-            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-              <span className="u-name">稽核员</span>
-              <span className="u-role">监管中心</span>
-            </span>
-          </span>
-        </header>
         <div className="app-content">
           <div className="page">{PAGES[page]}</div>
         </div>
