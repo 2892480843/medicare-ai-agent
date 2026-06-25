@@ -67,11 +67,24 @@ def _make_risk_escalation(bus: EventBus):
     return _handler
 
 
+async def _metrics_sub(event: DomainEvent) -> None:
+    # P8: feed Prometheus counters (no-op if prometheus_client absent)
+    from app.core.metrics import record_audit, record_event
+
+    record_event(event.event_type)
+    if isinstance(event, PrescriptionAudited):
+        record_audit(event.engine, event.violations_count)
+
+
 def register_default_subscribers(bus: EventBus) -> RecentEventsFeed:
     all_events = (PrescriptionAudited, RiskFlagRaised, FeedbackSubmitted, BatchCompleted)
     for et in all_events:
         bus.subscribe(et, _audit_trail)
         bus.subscribe(et, feed.record)
+        bus.subscribe(et, _metrics_sub)
     bus.subscribe(PrescriptionAudited, _make_risk_escalation(bus))
-    logger.info("[events] default subscribers registered (audit_trail, feed, risk_escalation)")
+    logger.info(
+        "[events] default subscribers registered "
+        "(audit_trail, feed, metrics, risk_escalation)"
+    )
     return feed

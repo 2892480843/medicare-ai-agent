@@ -1,6 +1,7 @@
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
@@ -9,6 +10,7 @@ from slowapi.util import get_remote_address
 from app.api import audit, auth, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports, ws
 from app.config import settings
 from app.core.logger import logger, setup_logging
+from app.core.metrics import metrics_payload, record_http
 from app.services.events import (
     WebSocketHub,
     feed,
@@ -80,6 +82,21 @@ limiter = Limiter(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
+
+
+@app.middleware("http")
+async def _metrics_middleware(request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    record_http(request.method, response.status_code, time.perf_counter() - start)
+    return response
+
+
+@app.get("/metrics")
+async def metrics() -> Response:
+    """Prometheus scrape endpoint (open, unauthenticated)."""
+    body, content_type = metrics_payload()
+    return Response(content=body, media_type=content_type)
 
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(audit.router, prefix="/api/v1")

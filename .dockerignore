@@ -1,0 +1,13 @@
+.git
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+frontend/node_modules
+frontend/dist
+mvp/audit_store.json
+mvp/eval_raw*.json
+mvp/.env
+**/.DS_Store
+.claude

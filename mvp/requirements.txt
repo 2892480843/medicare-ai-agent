@@ -24,6 +24,8 @@ slowapi>=0.1.9
 # sentence-transformers>=2.6.0   # 体积大(torch)，需要时再装
 # P6 认证 / RBAC（JWT；口令哈希用 stdlib pbkdf2，无 bcrypt 依赖）：
 pyjwt>=2.8.0
+# P8 可观测性（Prometheus 指标；缺失时 /metrics 优雅降级，不影响启动）：
+prometheus-client>=0.20.0
 
 # ──────────────────────────────────────────────────────────────
 # 运行 / 测试说明

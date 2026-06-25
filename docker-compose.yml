@@ -1,12 +1,12 @@
-# 循证明鉴 · 生产基础设施（本地开发）
+# 循证明鉴 · 容器编排
 #
-# 仅起依赖服务（PostgreSQL+pgvector / Redis），应用本身用 `uvicorn app.main:app`
-# 在宿主机跑，通过 localhost 连接——与演进方案 §3.1 / 架构设计 §9 一致。
+# 两种用法：
+#   1) 仅依赖（默认）：docker compose up -d
+#      只起 PG+Redis，应用在宿主机跑：STORE_BACKEND=postgres uvicorn app.main:app
+#   2) 一键全栈（P7，答辩演示）：docker compose --profile app up -d --build
+#      额外起 api(8000) + worker(Celery)，容器内连 postgres:5432 / redis:6379
 #
-#   docker compose up -d           # 启动 PG + Redis
-#   STORE_BACKEND=postgres uvicorn app.main:app --port 8000
-#
-# 关掉容器后，应用自动回落 JSON 存储（STORE_BACKEND 默认 json），demo 不依赖容器。
+# 关掉容器后应用自动回落 JSON 存储（STORE_BACKEND 默认 json），demo 不依赖容器。
 services:
   postgres:
     image: pgvector/pgvector:pg16        # 自带 pgvector 扩展（P3 语义检索）
@@ -41,6 +41,68 @@ services:
       timeout: 3s
       retries: 10
 
+  # ── Application (profile "app"，P7) ───────────────────────────
+  api:
+    profiles: ["app"]
+    build: { context: ., dockerfile: Dockerfile }
+    container_name: el-api
+    environment: &app_env
+      STORE_BACKEND: postgres
+      EVENT_BUS_BACKEND: redis
+      DATABASE_URL: postgresql+asyncpg://eluser:elpass@postgres:5432/evidencelens
+      REDIS_URL: redis://redis:6379/0
+      AGENT_MODE: ${AGENT_MODE:-mock}      # 默认 mock，配 LLM_API_KEY 后改 llm
+      KNOWS_MODE: ${KNOWS_MODE:-mock}
+      AUTH_ENABLED: ${AUTH_ENABLED:-false}
+      RAG_ENABLED: ${RAG_ENABLED:-true}
+      BATCH_BACKEND: ${BATCH_BACKEND:-celery}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      KNOWS_API_KEYS: ${KNOWS_API_KEYS:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    profiles: ["app"]
+    build: { context: ., dockerfile: Dockerfile }
+    container_name: el-worker
+    command: ["celery", "-A", "app.worker.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment: *app_env
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # ── Observability (profile "obs"，P8) ─────────────────────────
+  #   docker compose --profile app --profile obs up -d --build
+  #   Prometheus → http://localhost:9090   Grafana → http://localhost:3001 (admin/admin)
+  prometheus:
+    profiles: ["obs"]
+    image: prom/prometheus:latest
+    container_name: el-prometheus
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    profiles: ["obs"]
+    image: grafana/grafana:latest
+    container_name: el-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+    volumes:
+      - ./ops/grafana/provisioning:/etc/grafana/provisioning:ro
+      - el_grafanadata:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   el_pgdata:
   el_redisdata:
+  el_grafanadata:
