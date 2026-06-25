@@ -146,7 +146,7 @@ class PostgresStore:
     # ---------- audits ----------
 
     async def save_audit(self, report: AuditReport, batch_id: str | None = None) -> None:
-        data = {
+        await self.save_audit_record({
             "case_id": report.case_id,
             "audited_at": _now(),
             "violations_count": len(report.violations),
@@ -155,15 +155,17 @@ class PostgresStore:
             "batch_id": batch_id,
             "violations": [v.model_dump() for v in report.violations],
             "prescription": report.prescription.model_dump(),
-        }
+        })
+
+    async def save_audit_record(self, record: dict) -> None:
         stmt = pg_insert(audits).values(
-            case_id=report.case_id,
-            audited_at=data["audited_at"],
-            violations_count=data["violations_count"],
-            total_amount_cny=data["total_amount_cny"] or 0.0,
-            duration_ms=data["duration_ms"] or 0,
-            batch_id=batch_id,
-            data=data,
+            case_id=record["case_id"],
+            audited_at=record.get("audited_at", ""),
+            violations_count=record.get("violations_count", 0),
+            total_amount_cny=record.get("total_amount_cny", 0) or 0.0,
+            duration_ms=record.get("duration_ms", 0) or 0,
+            batch_id=record.get("batch_id"),
+            data=record,
         )
         stmt = stmt.on_conflict_do_update(
             index_elements=[audits.c.case_id],
@@ -321,21 +323,33 @@ class PostgresStore:
     # ---------- settlements ----------
 
     async def set_settlements(self, claims: list[dict]) -> None:
-        rows = [
-            {
-                "claim_id": c.get("claim_id") or uuid4().hex,
+        by_id: dict[str, dict] = {}
+        for c in claims:
+            cid = c.get("claim_id") or uuid4().hex
+            by_id[cid] = {
+                "claim_id": cid,
                 "org_id": c.get("org_id"),
                 "visit_type": c.get("visit_type"),
                 "visit_date": c.get("visit_date"),
                 "fraud_tag": c.get("fraud_tag"),
                 "data": c,
             }
-            for c in claims
-        ]
+        rows = list(by_id.values())
         async with self._eng.begin() as conn:
             await conn.execute(delete(settlements))
             if rows:
-                await conn.execute(settlements.insert(), rows)
+                stmt = pg_insert(settlements)
+                stmt = stmt.on_conflict_do_update(
+                    index_elements=[settlements.c.claim_id],
+                    set_={
+                        "org_id": stmt.excluded.org_id,
+                        "visit_type": stmt.excluded.visit_type,
+                        "visit_date": stmt.excluded.visit_date,
+                        "fraud_tag": stmt.excluded.fraud_tag,
+                        "data": stmt.excluded.data,
+                    },
+                )
+                await conn.execute(stmt, rows)
 
     async def list_settlements(
         self, org_id: str | None = None, visit_type: str | None = None,
@@ -357,21 +371,34 @@ class PostgresStore:
     # ---------- leads ----------
 
     async def replace_leads(self, leads_: list[dict], module: str | None = None) -> None:
-        rows = [
-            {
-                "id": l.get("id") or uuid4().hex,
+        # JSON store tolerates duplicate lead ids; the PG primary key does not,
+        # so dedup by id (last wins) before bulk insert.
+        by_id: dict[str, dict] = {}
+        for l in leads_:
+            lid = l.get("id") or uuid4().hex
+            by_id[lid] = {
+                "id": lid,
                 "module": l.get("module"),
                 "lead_type": l.get("lead_type"),
                 "risk_score": l.get("risk_score", 0.0) or 0.0,
                 "data": l,
             }
-            for l in leads_
-        ]
+        rows = list(by_id.values())
         async with self._eng.begin() as conn:
             if module:
                 await conn.execute(delete(leads).where(leads.c.module == module))
             if rows:
-                await conn.execute(leads.insert(), rows)
+                stmt = pg_insert(leads)
+                stmt = stmt.on_conflict_do_update(
+                    index_elements=[leads.c.id],
+                    set_={
+                        "module": stmt.excluded.module,
+                        "lead_type": stmt.excluded.lead_type,
+                        "risk_score": stmt.excluded.risk_score,
+                        "data": stmt.excluded.data,
+                    },
+                )
+                await conn.execute(stmt, rows)
 
     async def list_leads(
         self, module: str | None = None, lead_type: str | None = None,
@@ -389,18 +416,27 @@ class PostgresStore:
     # ---------- risk flags ----------
 
     async def replace_risk_flags(self, flags: list[dict]) -> None:
-        rows = [
-            {
-                "id": f.get("id") or uuid4().hex,
+        by_id: dict[str, dict] = {}
+        for f in flags:
+            fid = f.get("id") or uuid4().hex
+            by_id[fid] = {
+                "id": fid,
                 "risk_score": f.get("risk_score", 0.0) or 0.0,
                 "data": f,
             }
-            for f in flags
-        ]
+        rows = list(by_id.values())
         async with self._eng.begin() as conn:
             await conn.execute(delete(risk_flags))
             if rows:
-                await conn.execute(risk_flags.insert(), rows)
+                stmt = pg_insert(risk_flags)
+                stmt = stmt.on_conflict_do_update(
+                    index_elements=[risk_flags.c.id],
+                    set_={
+                        "risk_score": stmt.excluded.risk_score,
+                        "data": stmt.excluded.data,
+                    },
+                )
+                await conn.execute(stmt, rows)
 
     async def list_risk_flags(self, limit: int = 100) -> list[dict]:
         q = select(risk_flags.c.data).order_by(risk_flags.c.risk_score.desc()).limit(limit)
@@ -424,3 +460,16 @@ class PostgresStore:
             await conn.execute(delete(leads))
             await conn.execute(delete(risk_flags))
             await conn.execute(delete(promoted_rules))
+
+    async def clear_all(self) -> dict:
+        async with self._eng.begin() as conn:
+            counts = {}
+            for name, t in (("audits", audits), ("feedback", feedback),
+                            ("batches", batches), ("settlements", settlements)):
+                counts[name] = int(
+                    (await conn.execute(select(func.count()).select_from(t))).scalar() or 0
+                )
+            for t in (audits, feedback, batches, settlements,
+                      leads, risk_flags, promoted_rules):
+                await conn.execute(delete(t))
+            return counts

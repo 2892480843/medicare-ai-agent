@@ -86,6 +86,10 @@ class StoreProtocol(Protocol):
     async def list_promoted_rules(self, limit: int = 100) -> list[dict]: ...
     async def clear_regulation_data(self) -> None: ...
 
+    # ---------- maintenance (seed / migration) ----------
+    async def save_audit_record(self, record: dict) -> None: ...
+    async def clear_all(self) -> dict: ...
+
 
 class AuditStore:
     def __init__(self, path: str = "audit_store.json"):
@@ -143,17 +147,22 @@ class AuditStore:
         report: AuditReport,
         batch_id: str | None = None,
     ):
+        await self.save_audit_record({
+            "case_id": report.case_id,
+            "audited_at": _now(),
+            "violations_count": len(report.violations),
+            "total_amount_cny": report.total_estimated_amount_cny,
+            "duration_ms": report.audit_duration_ms,
+            "batch_id": batch_id,
+            "violations": [v.model_dump() for v in report.violations],
+            "prescription": report.prescription.model_dump(),
+        })
+
+    async def save_audit_record(self, record: dict) -> None:
+        """Upsert a pre-built audit dict (used by seed / migration to preserve
+        original timestamps + batch linkage)."""
         async with self._lock:
-            self.audits[report.case_id] = {
-                "case_id": report.case_id,
-                "audited_at": _now(),
-                "violations_count": len(report.violations),
-                "total_amount_cny": report.total_estimated_amount_cny,
-                "duration_ms": report.audit_duration_ms,
-                "batch_id": batch_id,
-                "violations": [v.model_dump() for v in report.violations],
-                "prescription": report.prescription.model_dump(),
-            }
+            self.audits[record["case_id"]] = record
             await self._persist()
 
     async def list_audits(
@@ -347,6 +356,24 @@ class AuditStore:
             self.risk_flags.clear()
             self.promoted_rules.clear()
             await self._persist()
+
+    async def clear_all(self) -> dict:
+        async with self._lock:
+            counts = {
+                "audits": len(self.audits),
+                "feedback": len(self.feedback),
+                "batches": len(self.batches),
+                "settlements": len(self.settlements),
+            }
+            self.audits.clear()
+            self.feedback.clear()
+            self.batches.clear()
+            self.settlements.clear()
+            self.leads.clear()
+            self.risk_flags.clear()
+            self.promoted_rules.clear()
+            await self._persist()
+            return counts
 
 
 _store: StoreProtocol | None = None

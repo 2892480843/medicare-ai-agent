@@ -82,94 +82,76 @@ async def seed_from_golden(limit: int = 40) -> dict:
     rng = random.Random(42)
     base_time = datetime.now(timezone.utc) - timedelta(days=14)
 
-    # Create a seed batch entry
-    batch_id = "seed-demo"
-    if batch_id not in store.batches:
-        await store.create_batch(total=len(cases), source="seed-demo")
-        # We created with random uuid, overwrite to fixed id
-        # Simpler: just construct directly:
-        async with store._lock:
-            # remove the random one we just created
-            for bid in list(store.batches.keys()):
-                if (store.batches[bid].get("source") == "seed-demo"
-                        and bid != batch_id):
-                    del store.batches[bid]
-            store.batches[batch_id] = {
-                "id": batch_id,
-                "total": len(cases),
-                "processed": 0,
-                "failed": 0,
-                "status": "running",
-                "source": "seed-demo",
-                "created_at": base_time.isoformat(),
-                "completed_at": None,
-            }
+    # Create a seed batch (protocol-correct, backend-agnostic)
+    batch_id = await store.create_batch(total=len(cases), source="seed-demo")
+    await store.update_batch(
+        batch_id, created_at=base_time.isoformat(), status="running",
+    )
 
     seeded = 0
-    async with store._lock:
-        for rx in cases:
-            meta = meta_by_id.get(rx.case_id, {})
-            outcome = meta.get("expected_outcome", "compliant")
-            dx = rx.diagnosis[0].text if rx.diagnosis else "未知"
-            drug = rx.medications[0].name_cn if rx.medications else "未知"
+    for rx in cases:
+        meta = meta_by_id.get(rx.case_id, {})
+        outcome = meta.get("expected_outcome", "compliant")
+        dx = rx.diagnosis[0].text if rx.diagnosis else "未知"
+        drug = rx.medications[0].name_cn if rx.medications else "未知"
 
-            audited_at = base_time + timedelta(
-                days=rng.randint(0, 14),
-                hours=rng.randint(0, 23),
-                minutes=rng.randint(0, 59),
-            )
-
-            violations: list[Violation] = []
-            total_amount = 0.0
-            if outcome == "violation":
-                vtype = meta.get("expected_violation_type") or "off_label_use"
-                severity = meta.get("expected_severity") or "medium"
-                if severity == "none":
-                    severity = "medium"
-                amount = round(rng.uniform(50, 800), 2)
-                total_amount = amount
-                violations = [Violation(
-                    type=vtype,
-                    drug=drug,
-                    description=(f"[seed] "
-                                 f"{TYPE_LABEL.get(vtype, ('违规',))[0]} — "
-                                 f"{drug}"),
-                    severity=severity,
-                    verdict=(
-                        "violation" if rng.random() > 0.15
-                        else "needs_review"
-                    ),
-                    reasoning_chain=[
-                        f"诊断为 {dx}",
-                        (f"处方 {drug} {rx.medications[0].dose} "
-                         f"{rx.medications[0].frequency}"),
-                        f"判定依据：{meta.get('notes', '违反相关规范')}",
-                    ],
-                    evidences=_evidence_for(vtype, drug, dx),
-                    suggested_action=ACTION.get(severity, ACTION["medium"]),
-                    estimated_amount_cny=amount,
-                )]
-
-            duration = rng.randint(4500, 16000)
-            store.audits[rx.case_id] = {
-                "case_id": rx.case_id,
-                "audited_at": audited_at.isoformat(),
-                "violations_count": len(violations),
-                "total_amount_cny": total_amount,
-                "duration_ms": duration,
-                "batch_id": batch_id,
-                "violations": [v.model_dump() for v in violations],
-                "prescription": rx.model_dump(),
-            }
-            seeded += 1
-
-        # finalize batch
-        store.batches[batch_id]["processed"] = seeded
-        store.batches[batch_id]["status"] = "done"
-        store.batches[batch_id]["completed_at"] = (
-            datetime.now(timezone.utc).isoformat()
+        audited_at = base_time + timedelta(
+            days=rng.randint(0, 14),
+            hours=rng.randint(0, 23),
+            minutes=rng.randint(0, 59),
         )
-        await store._persist()
+
+        violations: list[Violation] = []
+        total_amount = 0.0
+        if outcome == "violation":
+            vtype = meta.get("expected_violation_type") or "off_label_use"
+            severity = meta.get("expected_severity") or "medium"
+            if severity == "none":
+                severity = "medium"
+            amount = round(rng.uniform(50, 800), 2)
+            total_amount = amount
+            violations = [Violation(
+                type=vtype,
+                drug=drug,
+                description=(f"[seed] "
+                             f"{TYPE_LABEL.get(vtype, ('违规',))[0]} — "
+                             f"{drug}"),
+                severity=severity,
+                verdict=(
+                    "violation" if rng.random() > 0.15
+                    else "needs_review"
+                ),
+                reasoning_chain=[
+                    f"诊断为 {dx}",
+                    (f"处方 {drug} {rx.medications[0].dose} "
+                     f"{rx.medications[0].frequency}"),
+                    f"判定依据：{meta.get('notes', '违反相关规范')}",
+                ],
+                evidences=_evidence_for(vtype, drug, dx),
+                suggested_action=ACTION.get(severity, ACTION["medium"]),
+                estimated_amount_cny=amount,
+            )]
+
+        duration = rng.randint(4500, 16000)
+        await store.save_audit_record({
+            "case_id": rx.case_id,
+            "audited_at": audited_at.isoformat(),
+            "violations_count": len(violations),
+            "total_amount_cny": total_amount,
+            "duration_ms": duration,
+            "batch_id": batch_id,
+            "violations": [v.model_dump() for v in violations],
+            "prescription": rx.model_dump(),
+        })
+        seeded += 1
+
+    # finalize batch
+    await store.update_batch(
+        batch_id,
+        processed=seeded,
+        status="done",
+        completed_at=datetime.now(timezone.utc).isoformat(),
+    )
 
     logger.info(f"[seed] populated {seeded} synthetic audits")
     return {"seeded": seeded, "batch_id": batch_id}
@@ -196,27 +178,16 @@ async def seed_settlements() -> dict:
 
 async def clear_all() -> dict:
     """Wipe all stored audits, feedback, batches, regulation data."""
-    store = get_store()
-    audits_n = len(store.audits)
-    fb_n = len(store.feedback)
-    bt_n = len(store.batches)
-    st_n = len(store.settlements)
-    async with store._lock:
-        store.audits.clear()
-        store.feedback.clear()
-        store.batches.clear()
-        store.settlements.clear()
-        store.leads.clear()
-        store.risk_flags.clear()
-        store.promoted_rules.clear()
-        await store._persist()
+    counts = await get_store().clear_all()
     logger.info(
-        f"[seed] cleared {audits_n} audits / {fb_n} fb / {bt_n} batches / {st_n} settlements"
+        f"[seed] cleared {counts.get('audits', 0)} audits / "
+        f"{counts.get('feedback', 0)} fb / {counts.get('batches', 0)} batches / "
+        f"{counts.get('settlements', 0)} settlements"
     )
     return {
         "cleared": True,
-        "audits_removed": audits_n,
-        "feedback_removed": fb_n,
-        "batches_removed": bt_n,
-        "settlements_removed": st_n,
+        "audits_removed": counts.get("audits", 0),
+        "feedback_removed": counts.get("feedback", 0),
+        "batches_removed": counts.get("batches", 0),
+        "settlements_removed": counts.get("settlements", 0),
     }

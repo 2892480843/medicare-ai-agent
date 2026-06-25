@@ -74,7 +74,7 @@ async def init_demo() -> dict:
         report["steps"].append({"step": "结算数据", "ok": False, "error": str(e)[:120]})
     # 3) full regulation pipeline
     try:
-        claims = store.settlements
+        claims = await store.list_settlements(limit=100000)
         from app.services.regulation.lead_miner import mine_leads
         from app.services.regulation.fraud_detector import detect_fraud
         from app.services.regulation.drg_auditor import audit_drg

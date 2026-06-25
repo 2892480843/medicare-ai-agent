@@ -76,9 +76,8 @@ async def graph_referral(org: str, hops: int = 3):
     }
 
 
-def _ensure_settlements() -> list[dict]:
-    store = get_store()
-    claims = store.settlements
+async def _ensure_settlements() -> list[dict]:
+    claims = await get_store().list_settlements(limit=100000)
     if not claims:
         raise HTTPException(
             400,
@@ -111,7 +110,7 @@ async def list_settlements(
 async def overview() -> dict:
     """Quick counts for the regulation landing strip."""
     store = get_store()
-    claims = store.settlements
+    claims = await store.list_settlements(limit=100000)
     from collections import Counter
     planted = Counter(c["fraud_tag"] for c in claims if c.get("fraud_tag") and c["fraud_tag"] != "none")
     org_counter = Counter(c["org_name"] for c in claims)
@@ -119,8 +118,8 @@ async def overview() -> dict:
         "claims_total": len(claims),
         "planted_anomalies": dict(planted),
         "top_orgs": org_counter.most_common(5),
-        "leads_total": len(store.leads),
-        "risk_flags_total": len(store.risk_flags),
+        "leads_total": len(await store.list_leads(limit=10000)),
+        "risk_flags_total": len(await store.list_risk_flags(limit=10000)),
     }
 
 
@@ -129,7 +128,7 @@ async def overview() -> dict:
 @router.post("/leads/mine")
 async def run_lead_mining() -> dict:
     """Run all F9 lead miners over current settlement data."""
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     leads = mine_leads(claims)
     store = get_store()
     await store.replace_leads(
@@ -163,7 +162,7 @@ async def list_leads(
 @router.post("/fraud/scan")
 async def run_fraud_scan() -> dict:
     """Run all F10 fraud detectors over current settlement data."""
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     leads = detect_fraud(claims)
     store = get_store()
     await store.replace_leads(
@@ -190,7 +189,7 @@ async def list_fraud(limit: int = Query(100, le=500)) -> dict:
 @router.post("/drg/audit")
 async def run_drg_audit() -> dict:
     """Run F11 DRG/DIP compliance audit over current settlement data."""
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     leads = audit_drg(claims)
     store = get_store()
     await store.replace_leads(
@@ -215,7 +214,7 @@ async def list_drg(limit: int = Query(100, le=500)) -> dict:
 @router.get("/drg/health")
 async def drg_health() -> dict:
     """Org-level DRG health scores (lower CMI-deviation = healthier)."""
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     from collections import defaultdict
     by_org: dict[str, list[dict]] = defaultdict(list)
     for c in claims:
@@ -252,7 +251,7 @@ async def drg_health() -> dict:
 @router.post("/risk/assess")
 async def run_risk_assessment() -> dict:
     """Compute fund + org risk and store RiskFlags (F13)."""
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     fund = assess_fund_risk(claims)
     # use latest fraud/drg leads (already scanned) for org cards if present
     store = get_store()
@@ -268,13 +267,13 @@ async def run_risk_assessment() -> dict:
 
 @router.get("/risk/fund")
 async def fund_risk() -> dict:
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     return assess_fund_risk(claims)
 
 
 @router.get("/risk/orgs")
 async def org_risk() -> dict:
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     store = get_store()
     fraud_leads = await store.list_leads(module="fraud_detector", limit=500)
     drg_leads = await store.list_leads(module="drg_auditor", limit=500)
@@ -295,7 +294,7 @@ async def list_risk_flags(limit: int = Query(100, le=500)) -> dict:
 async def org_profiles() -> dict:
     """Multi-dimensional risk profile per org (for radar chart)."""
     from collections import defaultdict
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     store = get_store()
     leads = await store.list_leads(limit=2000)
 
@@ -348,7 +347,7 @@ async def org_profiles() -> dict:
 async def doctor_profiles() -> dict:
     """Top doctors by prescription volume + associated risk."""
     from collections import defaultdict
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     store = get_store()
     leads = await store.list_leads(limit=2000)
 
@@ -398,7 +397,7 @@ async def fraud_network(
     leads, for the network-graph visualization. Nodes carry risk scores."""
     from collections import defaultdict
     store = get_store()
-    claims = store.settlements
+    claims = await store.list_settlements(limit=100000)
     leads = await store.list_leads(limit=2000)
 
     # focus on risky leads
@@ -504,7 +503,7 @@ async def district_heatmap() -> dict:
     """Aggregate risk per district (synthetic) for the regional heatmap."""
     from collections import defaultdict
     store = get_store()
-    claims = store.settlements
+    claims = await store.list_settlements(limit=100000)
     leads = await store.list_leads(limit=2000)
     flags = await store.list_risk_flags(limit=500)
 
@@ -587,7 +586,7 @@ async def discover_anomalies(method: str = "iforest") -> dict:
     20-region eval it lifts anomaly recall 6%→50% vs the legacy z-score method.
     method=zscore: legacy single-feature spend outlier.
     """
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     leads = (
         discover_novel_anomalies(claims) if method == "zscore"
         else detect_iforest_anomalies(claims)
@@ -639,7 +638,7 @@ async def run_full_pipeline() -> dict:
     Returns a stage-by-stage summary so the frontend can render the
     before/during/after monitoring loop.
     """
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     store = get_store()
 
     # 事中: mine leads + fraud + DRG
@@ -674,7 +673,8 @@ async def run_full_pipeline() -> dict:
         },
         "fund_solvency_months": fund["solvency_months"],
         "total_estimated_exposure_cny": round(
-            sum(l.get("estimated_amount_cny", 0) or 0 for l in store.leads)
+            sum(l.get("estimated_amount_cny", 0) or 0
+                for l in (await store.list_leads(limit=10000)))
             + sum(c.get("insurance_paid_cny", 0) for c in claims
                   if c.get("fraud_tag") and c["fraud_tag"] != "none"), 2
         ),
@@ -689,7 +689,7 @@ async def run_full_pipeline() -> dict:
 @router.get("/fraud/accuracy")
 async def fraud_accuracy() -> dict:
     """How many planted fraud cases were caught (eval)."""
-    claims = _ensure_settlements()
+    claims = await _ensure_settlements()
     leads = detect_fraud(claims)
     # planted cases = claims with fraud_tag in fraud categories
     fraud_tags = {

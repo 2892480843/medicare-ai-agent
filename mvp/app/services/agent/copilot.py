@@ -39,7 +39,7 @@ _SYSTEM = """你是「循证明鉴」的医保基金监管稽核助手。基于�
 async def build_data_context() -> str:
     """Summarize current store data into a compact context string for the LLM."""
     store = get_store()
-    claims = store.settlements
+    claims = await store.list_settlements(limit=100000)
 
     if not claims:
         return "【监管数据】暂无结算数据。请先生成结算数据。"
@@ -78,7 +78,7 @@ async def build_data_context() -> str:
         lines.append(f"  - {org}：{org_claim_n[org]}笔，医保支付¥{paid:,.0f}")
 
     # leads (use store if present, else recompute)
-    leads = store.leads
+    leads = await store.list_leads(limit=5000)
     if not leads:
         try:
             leads = [l.model_dump() for l in mine_leads(claims)]
