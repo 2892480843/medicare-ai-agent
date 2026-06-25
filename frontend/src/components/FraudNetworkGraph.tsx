@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react'
-import { Empty, Spin, Tag, Tooltip, Space, Slider, Typography } from 'antd'
+import { Empty, Spin, Tooltip, Space, Slider, Typography } from 'antd'
 
 interface GNode {
   id: string; label: string; type: 'org' | 'doctor' | 'drug'
@@ -8,7 +8,7 @@ interface GNode {
 interface GEdge { source: string; target: string; weight: number; type: string }
 interface GraphData { nodes: GNode[]; edges: GEdge[]; summary: Record<string, number>; note?: string }
 
-const TYPE_COLOR: Record<string, string> = { org: '#dc2626', doctor: '#d97706', drug: '#2563eb' }
+const TYPE_COLOR: Record<string, string> = { org: '#f0476a', doctor: '#f3a32a', drug: '#6d5ef0' }
 const TYPE_LABEL: Record<string, string> = { org: '机构', doctor: '医生', drug: '药品' }
 const W = 760, H = 560
 
@@ -84,7 +84,13 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
             min={0} max={80} value={threshold} onChange={setThreshold}
             style={{ width: 200 }} tipFormatter={(v) => `≥${v}`}
           />
-          <Tag color="red">机构</Tag><Tag color="orange">医生</Tag><Tag color="blue">药品</Tag>
+          <span style={{ display: 'inline-flex', gap: 14, fontSize: 12.5, color: 'var(--ink-2)', marginLeft: 4 }}>
+            {([['机构', '#f0476a'], ['医生', '#f3a32a'], ['药品', '#6d5ef0']] as const).map(([t, c]) => (
+              <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <i style={{ width: 9, height: 9, borderRadius: '50%', background: c, display: 'inline-block' }} />{t}
+              </span>
+            ))}
+          </span>
         </Space>
         {data?.summary && (
           <Typography.Text type="secondary">
@@ -97,7 +103,7 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
         {!data || data.nodes.length === 0 ? (
           <Empty description={data?.note || '暂无高风险关系。请先到「基金监管」运行骗保筛查。'} />
         ) : (
-          <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0', maxHeight: 560 }}>
+          <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ background: 'var(--surface-2)', borderRadius: 16, border: '1px solid var(--border)', maxHeight: 560 }}>
             {/* edges */}
             {edges.map((e, i) => {
               const s = positions[e.source], t = positions[e.target]
@@ -105,7 +111,7 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
               const isRisk = e.type === 'employs'
               return (
                 <line key={i} x1={s.x} y1={s.y} x2={t.x} y2={t.y}
-                  stroke={isRisk ? '#dc2626' : '#cbd5e1'}
+                  stroke={isRisk ? '#f0476a' : '#d6dae6'}
                   strokeWidth={Math.max(1, Math.min(e.weight / 3, 4))}
                   strokeOpacity={isRisk ? 0.5 : 0.35}
                 />
@@ -134,7 +140,7 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
                       fillOpacity={n.type === 'org' ? 0.85 : 0.7}
                       stroke="#fff" strokeWidth={2} />
                     <text x={p.x} y={p.y + r + 12} textAnchor="middle"
-                      fontSize={n.type === 'org' ? 11 : 9} fill="#0f172a" fontWeight={n.type === 'org' ? 600 : 400}>
+                      fontSize={n.type === 'org' ? 11 : 9} fill="#1b1e2b" fontWeight={n.type === 'org' ? 600 : 400}>
                       {n.label.length > 8 ? n.label.slice(0, 7) + '…' : n.label}
                     </text>
                   </g>
