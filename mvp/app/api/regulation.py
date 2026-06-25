@@ -21,6 +21,30 @@ from app.services.storage.store import get_store
 router = APIRouter(prefix="/regulation", tags=["regulation"])
 
 
+@router.post("/detect-all")
+async def detect_all():
+    """统一检测器契约 (P4 §3.5): 跑注册表里的全部 Detector，合并线索入库。
+
+    新增检测规则 = 注册一个 Detector 类或追加一条 config/DB 规则（F12），
+    本端点无需改动。走 StoreProtocol，JSON / Postgres 后端通用。
+    """
+    from collections import Counter
+
+    from app.services.regulation.contract import default_registry, run_detectors
+
+    store = get_store()
+    claims = await store.list_settlements(limit=100000)
+    if not claims:
+        raise HTTPException(400, "暂无结算数据，请先 POST /regulation/seed")
+    leads = await run_detectors(claims)
+    await store.replace_leads([l.model_dump() for l in leads])
+    return {
+        "detectors": default_registry.names,
+        "leads": len(leads),
+        "by_type": dict(Counter(l.lead_type for l in leads)),
+    }
+
+
 def _ensure_settlements() -> list[dict]:
     store = get_store()
     claims = store.settlements
