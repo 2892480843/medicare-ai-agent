@@ -262,108 +262,15 @@ class AuditStore:
     # ---------- stats ----------
 
     async def stats(self) -> dict:
-        audits = list(self.audits.values())
-        total_audits = len(audits)
-        total_violations = sum(a.get("violations_count", 0) for a in audits)
-        total_amount = sum(a.get("total_amount_cny", 0) or 0 for a in audits)
+        from app.services.storage.aggregates import compute_stats
 
-        type_counter: dict[str, int] = {}
-        sev_counter: dict[str, int] = {}
-        drug_counter: dict[str, dict] = {}
-        durations: list[float] = []
-
-        for a in audits:
-            durations.append(a.get("duration_ms", 0) or 0)
-            for v in a.get("violations", []):
-                t = v.get("type", "unknown")
-                s = v.get("severity", "unknown")
-                d = v.get("drug", "unknown")
-                type_counter[t] = type_counter.get(t, 0) + 1
-                sev_counter[s] = sev_counter.get(s, 0) + 1
-                drug_counter.setdefault(d, {"count": 0, "amount": 0})
-                drug_counter[d]["count"] += 1
-                drug_counter[d]["amount"] += v.get("estimated_amount_cny") or 0
-
-        top_drugs = sorted(
-            [{"drug": d, **stats} for d, stats in drug_counter.items()],
-            key=lambda x: -x["count"],
-        )[:10]
-
-        day_counter: dict[str, int] = {}
-        for a in audits:
-            day = (a.get("audited_at") or "")[:10]
-            if day:
-                day_counter[day] = day_counter.get(day, 0) + a.get("violations_count", 0)
-        by_day = sorted(
-            [{"date": d, "violations": n} for d, n in day_counter.items()],
-            key=lambda x: x["date"],
-        )
-
-        avg_duration = sum(durations) / len(durations) if durations else 0
-
-        return {
-            "total_audits": total_audits,
-            "total_violations": total_violations,
-            "total_amount_cny": total_amount,
-            "avg_duration_ms": avg_duration,
-            "by_type": [{"type": k, "count": v} for k, v in
-                        sorted(type_counter.items(), key=lambda kv: -kv[1])],
-            "by_severity": [{"severity": k, "count": v} for k, v in sev_counter.items()],
-            "top_drugs": top_drugs,
-            "by_day": by_day,
-        }
+        return compute_stats(list(self.audits.values()))
 
     async def regulation_stats(self) -> dict:
-        """Aggregated regulation KPIs for the dashboard (F9-F13 view).
+        """Aggregated regulation KPIs for the dashboard (F9-F13 view)."""
+        from app.services.storage.aggregates import compute_regulation_stats
 
-        Sums claims spend, categorizes leads by supervisory domain
-        (用药违规/骗保/DRG), and surfaces fund + org risk signals.
-        """
-        claims = self.settlements
-        # violation-category buckets: 用药违规/骗保/DRG/异常线索
-        cat_map = {
-            "swap_high_value_drug": "骗保行为", "inflated_frequency": "骗保行为",
-            "split_hospitalization": "骗保行为", "bed_renting": "骗保行为",
-            "referral_kickback": "骗保行为",
-            "drg_upcoding": "DRG违规", "low_bar_admission": "DRG违规",
-            "service_skimming": "DRG违规",
-            "drug_dx_anomaly": "用药违规", "doctor_outlier": "用药违规",
-            "org_cost_outlier": "用药违规", "drug_surge": "用药违规",
-            "novel_pattern": "异常线索",
-        }
-        cat_counter: dict[str, int] = {}
-        org_lead: dict[str, float] = {}
-        for l in self.leads:
-            cat = cat_map.get(l.get("lead_type", ""), "异常线索")
-            cat_counter[cat] = cat_counter.get(cat, 0) + 1
-            org = l.get("org_name") or l.get("org_id")
-            if org:
-                org_lead[org] = max(org_lead.get(org, 0), l.get("risk_score", 0))
-
-        total_claims = len(claims)
-        total_paid = sum((c.get("insurance_paid_cny", 0) or 0) for c in claims)
-        total_suspect = sum(
-            (c.get("insurance_paid_cny", 0) or 0) for c in claims
-            if c.get("fraud_tag") and c["fraud_tag"] != "none"
-        )
-        red_yellow = sum(1 for f in self.risk_flags if f.get("level") in ("red", "yellow"))
-
-        top_risky_orgs = sorted(
-            [{"org": o, "score": s} for o, s in org_lead.items()],
-            key=lambda x: -x["score"],
-        )[:8]
-
-        return {
-            "claims_total": total_claims,
-            "insurance_paid_cny": round(total_paid, 2),
-            "suspect_exposure_cny": round(total_suspect, 2),
-            "leads_total": len(self.leads),
-            "by_category": [{"category": k, "count": v} for k, v in
-                            sorted(cat_counter.items(), key=lambda kv: -kv[1])],
-            "top_risky_orgs": top_risky_orgs,
-            "risk_flags_total": len(self.risk_flags),
-            "red_yellow_orgs": red_yellow,
-        }
+        return compute_regulation_stats(self.settlements, self.leads, self.risk_flags)
 
     # ---------- settlements (F9-F13 claims data) ----------
 
@@ -448,11 +355,51 @@ _store: StoreProtocol | None = None
 def get_store() -> StoreProtocol:
     """Return the process-wide store, typed as the interface.
 
-    Callers depend on ``StoreProtocol``, not ``AuditStore`` — so swapping in a
-    ``PostgresStore`` (STORE_BACKEND=postgres) is a one-line change here.
+    Callers depend on ``StoreProtocol``, not the concrete backend — so the
+    JSON↔Postgres swap (STORE_BACKEND) is contained entirely here.
     """
     global _store
     if _store is None:
         from app.config import settings
-        _store = AuditStore(getattr(settings, "audit_store_path", "audit_store.json"))
+
+        backend = (settings.store_backend or "json").lower()
+        if backend == "postgres":
+            from app.services.storage.postgres_store import PostgresStore
+
+            _store = PostgresStore(settings.database_url)
+            logger.info("[store] backend=postgres")
+        else:
+            _store = AuditStore(
+                getattr(settings, "audit_store_path", "audit_store.json")
+            )
+            logger.info("[store] backend=json")
     return _store
+
+
+async def init_store() -> None:
+    """Backend bring-up at app startup (create pool/tables for postgres; no-op
+    for json). Called from the FastAPI lifespan."""
+    from app.config import settings
+
+    if (settings.store_backend or "json").lower() == "postgres":
+        from app.services.storage.postgres_store import init_postgres
+
+        await init_postgres(settings.database_url, echo=settings.db_echo)
+    # touch the singleton so failures surface at startup, not first request
+    get_store()
+
+
+async def shutdown_store() -> None:
+    """Backend teardown at app shutdown (dispose pool for postgres; no-op for json)."""
+    from app.config import settings
+
+    if (settings.store_backend or "json").lower() == "postgres":
+        from app.services.storage.postgres_store import shutdown_postgres
+
+        await shutdown_postgres()
+
+
+def reset_store() -> None:
+    """Drop the cached singleton (used by tests to switch backends)."""
+    global _store
+    _store = None

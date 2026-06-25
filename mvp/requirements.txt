@@ -1,3 +1,4 @@
+# ── Core (MVP，必装) ──────────────────────────────────────────
 fastapi>=0.110.0
 uvicorn[standard]>=0.27.0
 pydantic>=2.6.0
@@ -8,11 +9,30 @@ anthropic>=0.40.0
 python-multipart>=0.0.9
 tenacity>=8.2.0
 
+# ── 生产后端扩展（可选，按 STORE_BACKEND / 阶段启用） ─────────────
+# 这些都是「可选」：不装也能用 JSON 存储 + 进程内事件总线启动（模块按需懒加载）。
+# P0 存储层（STORE_BACKEND=postgres）：
+sqlalchemy[asyncio]>=2.0.25
+asyncpg>=0.29.0
+pgvector>=0.2.5
+# P1 异步事件 / 队列（EVENT_BUS_BACKEND=redis、Celery worker）：
+celery[redis]>=5.3.0
+# P2 韧性（熔断 + 限流）：
+pybreaker>=1.2.0
+slowapi>=0.1.9
+# P3 语义检索飞轮（嵌入），也可换为 LLM provider 的 embedding 接口：
+# sentence-transformers>=2.6.0   # 体积大(torch)，需要时再装
+
 # ──────────────────────────────────────────────────────────────
-# 运行 / 测试说明（无需额外安装任何包）
+# 运行 / 测试说明
 #
-# 启动后端 API：
+# 【MVP 模式：零额外依赖】JSON 存储 + 进程内事件总线，任何环境可启动：
 #   cd mvp && uvicorn app.main:app --reload --port 8000
+#
+# 【生产模式：PG + Redis】先起依赖容器，再切后端：
+#   docker compose up -d                                   # 仓库根目录
+#   cd mvp && STORE_BACKEND=postgres EVENT_BUS_BACKEND=redis \
+#            uvicorn app.main:app --port 8000
 #
 # 单元测试（标准库 unittest，不依赖 pytest）：
 #   cd mvp && python -m unittest discover tests

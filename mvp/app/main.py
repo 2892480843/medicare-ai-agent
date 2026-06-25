@@ -4,20 +4,37 @@ from fastapi import FastAPI
 
 from app.api import audit, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports
 from app.core.logger import logger, setup_logging
+from app.services.events import feed, make_event_bus, register_default_subscribers
 from app.services.knows.factory import make_knows_client
+from app.services.storage.store import init_store, shutdown_store
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
     logger.info("循证明鉴启动中…")
+
+    # storage backend (json | postgres) — fails fast at startup if misconfigured
+    await init_store()
+
+    # external evidence client
     knows = make_knows_client()
     app.state.knows = knows
+
+    # event bus (memory | redis) + default async subscribers
+    bus = make_event_bus()
+    await bus.start()
+    register_default_subscribers(bus)
+    app.state.event_bus = bus
+    app.state.feed = feed
+
     try:
         yield
     finally:
         logger.info("循证明鉴关闭中…")
+        await bus.aclose()
         await knows.aclose()
+        await shutdown_store()
 
 
 app = FastAPI(

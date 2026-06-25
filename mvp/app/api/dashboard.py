@@ -1,6 +1,8 @@
 """Aggregate statistics for the monitoring dashboard (F8)."""
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from app.api.deps import get_query_service
+from app.services.cqrs.queries import QueryService
 from app.services.seed import clear_all, seed_from_golden
 from app.services.storage.store import get_store
 
@@ -8,14 +10,24 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
 @router.get("/stats")
-async def get_stats() -> dict:
-    return await get_store().stats()
+async def get_stats(q: QueryService = Depends(get_query_service)) -> dict:
+    return await q.dashboard_stats()
 
 
 @router.get("/regulation-stats")
-async def get_regulation_stats() -> dict:
+async def get_regulation_stats(
+    q: QueryService = Depends(get_query_service),
+) -> dict:
     """Regulation KPIs for the dashboard (F9-F13 aggregated view)."""
-    return await get_store().regulation_stats()
+    return await q.regulation_stats()
+
+
+@router.get("/feed")
+async def get_feed(
+    limit: int = 50, q: QueryService = Depends(get_query_service)
+) -> dict:
+    """态势看板实时事件流 — 事件总线驱动（P1 升级为 WebSocket 推送）。"""
+    return {"events": q.recent_events(limit=limit)}
 
 
 @router.post("/init-demo")
@@ -89,26 +101,22 @@ async def list_audits(
     batch_id: str | None = None,
     violation_type: str | None = None,
     severity: str | None = None,
+    q: QueryService = Depends(get_query_service),
 ):
-    store = get_store()
-    items = await store.list_audits(
-        limit=limit, offset=offset,
+    return await q.list_audits(
+        limit=limit,
+        offset=offset,
         batch_id=batch_id,
         violation_type=violation_type,
         severity=severity,
     )
-    return {
-        "items": items,
-        "total": await store.count_audits(),
-        "limit": limit,
-        "offset": offset,
-    }
 
 
 @router.get("/audits/{case_id}")
-async def get_audit(case_id: str):
-    audit = await get_store().get_audit(case_id)
+async def get_audit(
+    case_id: str, q: QueryService = Depends(get_query_service)
+):
+    audit = await q.get_audit(case_id)
     if not audit:
-        from fastapi import HTTPException
         raise HTTPException(404, "audit not found")
     return audit

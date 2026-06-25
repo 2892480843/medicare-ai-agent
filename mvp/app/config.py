@@ -34,10 +34,32 @@ class Settings(BaseSettings):
     # compliant cases, so this lifts recall without adding false positives.
     merge_rule_engine: bool = True
 
-    redis_url: str = "redis://localhost:6379/0"
+    redis_url: str = "redis://localhost:6380/0"
     cache_ttl_seconds: int = 86400
 
+    # ── Storage backend (P0) ──────────────────────────────────
+    # "json" (default, zero-infra MVP) | "postgres" (SQLAlchemy async, needs PG)
+    store_backend: str = "json"
     audit_store_path: str = "audit_store.json"
+    database_url: str = (
+        "postgresql+asyncpg://eluser:elpass@localhost:5433/evidencelens"
+    )
+    db_echo: bool = False
+
+    # ── Event bus (P0/P1) ─────────────────────────────────────
+    # "memory" (default, in-process) | "redis" (Redis Streams, cross-process)
+    event_bus_backend: str = "memory"
+
+    # ── Decision routing (P0) ─────────────────────────────────
+    # "ensemble" (default, proven recall: LLM ∪ rule-engine) |
+    # "rule_first" (规则命中即短路返回, 未命中才上 Agent — 演进方案 §3.0)
+    decision_mode: str = "ensemble"
+
+    # ── Resilience (P2) ───────────────────────────────────────
+    breaker_fail_max: int = 5          # 连续失败 N 次后熔断
+    breaker_reset_timeout: int = 30    # 熔断后半开探测间隔(秒)
+    audit_timeout_seconds: int = 15    # 单笔稽核总超时预算 (PRD P95)
+    rate_limit_per_minute: int = 120   # API 限流 (slowapi)
 
     log_level: str = "INFO"
 

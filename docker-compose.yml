@@ -1,0 +1,46 @@
+# 循证明鉴 · 生产基础设施（本地开发）
+#
+# 仅起依赖服务（PostgreSQL+pgvector / Redis），应用本身用 `uvicorn app.main:app`
+# 在宿主机跑，通过 localhost 连接——与演进方案 §3.1 / 架构设计 §9 一致。
+#
+#   docker compose up -d           # 启动 PG + Redis
+#   STORE_BACKEND=postgres uvicorn app.main:app --port 8000
+#
+# 关掉容器后，应用自动回落 JSON 存储（STORE_BACKEND 默认 json），demo 不依赖容器。
+services:
+  postgres:
+    image: pgvector/pgvector:pg16        # 自带 pgvector 扩展（P3 语义检索）
+    container_name: el-postgres
+    environment:
+      POSTGRES_USER: eluser
+      POSTGRES_PASSWORD: elpass
+      POSTGRES_DB: evidencelens
+    ports:
+      # host 5433 → container 5432 (5432 常被本地 PG / ssh 隧道占用，避让)
+      - "5433:5432"
+    volumes:
+      - el_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eluser -d evidencelens"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: el-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      # host 6380 → container 6379 (6379 常被 ssh 隧道占用，避让)
+      - "6380:6379"
+    volumes:
+      - el_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  el_pgdata:
+  el_redisdata:

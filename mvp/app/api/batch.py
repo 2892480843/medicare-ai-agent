@@ -13,7 +13,8 @@ from app.core.logger import logger
 from app.models.prescription import (
     Diagnosis, Medication, Patient, PatientLabs, Prescription,
 )
-from app.services.agent.orchestrator import AuditOrchestrator
+from app.services.cqrs.commands import CommandService
+from app.services.events.events import BatchCompleted
 from app.services.storage.store import get_store
 
 router = APIRouter(prefix="/batch", tags=["batch"])
@@ -99,24 +100,30 @@ class GoldenRequest(BaseModel):
 
 
 async def _run_batch(
-    batch_id: str, cases: list[Prescription], knows, concurrency: int,
+    batch_id: str, cases: list[Prescription], cmd: CommandService, concurrency: int,
 ):
     store = get_store()
     await store.update_batch(batch_id, status="running")
-    orchestrator = AuditOrchestrator(knows)
     sem = asyncio.Semaphore(concurrency)
 
     async def one(rx: Prescription):
         async with sem:
             try:
-                report = await orchestrator.audit(rx)
-                await store.save_audit(report, batch_id=batch_id)
+                # CommandService: 分级路由 + 落库 + 逐案发布 PrescriptionAudited
+                await cmd.audit(rx, batch_id=batch_id)
                 await store.increment_batch(batch_id, failed=False)
             except Exception as e:
                 logger.error(f"[batch:{batch_id}] {rx.case_id} failed: {e}")
                 await store.increment_batch(batch_id, failed=True)
 
     await asyncio.gather(*[one(c) for c in cases])
+
+    if cmd.bus:
+        b = await store.get_batch(batch_id)
+        if b:
+            await cmd.bus.publish(BatchCompleted(
+                batch_id=batch_id, total=b.get("total", 0), failed=b.get("failed", 0),
+            ))
 
 
 async def _enqueue(
@@ -127,9 +134,11 @@ async def _enqueue(
 ) -> dict:
     store = get_store()
     batch_id = await store.create_batch(total=len(cases), source=source)
-    asyncio.create_task(
-        _run_batch(batch_id, cases, request.app.state.knows, concurrency)
+    cmd = CommandService(
+        knows=getattr(request.app.state, "knows", None),
+        bus=getattr(request.app.state, "event_bus", None),
     )
+    asyncio.create_task(_run_batch(batch_id, cases, cmd, concurrency))
     return {"batch_id": batch_id, "total": len(cases), "status": "queued"}
 
 

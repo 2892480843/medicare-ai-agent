@@ -1,20 +1,15 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
+from app.api.deps import get_command_service
 from app.core.exceptions import LLMError
 from app.core.logger import logger
 from app.models.audit import AuditReport
 from app.models.prescription import Prescription
-from app.services.agent.factory import make_auditor
-from app.services.knows.client import KnowsClient
+from app.services.cqrs.commands import CommandService
 from app.services.parser.prescription import parse_text
-from app.services.storage.store import get_store
 
 router = APIRouter(tags=["audit"])
-
-
-def get_knows(request: Request) -> KnowsClient:
-    return request.app.state.knows
 
 
 class TextAuditRequest(BaseModel):
@@ -148,7 +143,7 @@ def _fallback_rx(text: str, case_id: str | None) -> Prescription:
 @router.post("/audit/from-text", response_model=AuditReport)
 async def audit_from_text(
     req: TextAuditRequest,
-    knows: KnowsClient = Depends(get_knows),
+    cmd: CommandService = Depends(get_command_service),
 ) -> AuditReport:
     rx: Prescription
     try:
@@ -158,18 +153,13 @@ async def audit_from_text(
         rx = _fallback_rx(req.text, req.case_id)
     except Exception as e:
         raise HTTPException(400, f"处方解析失败: {e}")
-    auditor = make_auditor(knows)
-    report = await auditor.audit(rx)
-    await get_store().save_audit(report)
-    return report
+    # CommandService: 分级路由出结果 → 落库 → 发布 PrescriptionAudited 事件
+    return await cmd.audit(rx)
 
 
 @router.post("/audit/from-structured", response_model=AuditReport)
 async def audit_from_structured(
     rx: Prescription,
-    knows: KnowsClient = Depends(get_knows),
+    cmd: CommandService = Depends(get_command_service),
 ) -> AuditReport:
-    auditor = make_auditor(knows)
-    report = await auditor.audit(rx)
-    await get_store().save_audit(report)
-    return report
+    return await cmd.audit(rx)
