@@ -1,19 +1,240 @@
-import { Card, Space } from 'antd'
-import { ApartmentOutlined } from '@ant-design/icons'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Alert, Button, Card, Col, Empty, Row, Space, Spin, Statistic, Table, Tag, message,
+} from 'antd'
+import {
+  AlertOutlined, ApartmentOutlined, BankOutlined, DollarOutlined,
+  RadarChartOutlined, ReloadOutlined, ThunderboltOutlined,
+} from '@ant-design/icons'
+import {
+  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer,
+  Tooltip as RTooltip, XAxis, YAxis,
+} from 'recharts'
 import FraudNetworkGraph from '../components/FraudNetworkGraph'
 import HeatmapAlerts from '../components/HeatmapAlerts'
+import {
+  getFundRisk, getOrgRisk, getRegulationStats, getRiskFlags, listLeads,
+  runFullPipeline,
+} from '../api'
+import type { RegulationStats } from '../api'
+import type { FundRisk, Lead, OrgCard, RiskFlag } from '../types'
+
+const LEAD_TYPE_CN: Record<string, string> = {
+  drug_dx_anomaly: '药品-诊断异常', doctor_outlier: '医生用药离群',
+  org_cost_outlier: '机构费用离群', drug_surge: '用量激增',
+  swap_high_value_drug: '串换高价药', inflated_frequency: '虚记多记',
+  split_hospitalization: '分解住院', bed_renting: '挂床住院',
+  referral_kickback: '转诊回流', drg_upcoding: 'DRG高编',
+  low_bar_admission: '低标入院', service_skimming: '服务推诿',
+  novel_pattern: '新型异常(iForest)',
+}
+const PALETTE = ['#dc2626', '#ea580c', '#d97706', '#2563eb', '#7c3aed',
+  '#0891b2', '#db2777', '#059669', '#65a30d', '#9333ea']
+const LEVEL_COLOR: Record<string, string> = { red: 'red', yellow: 'orange', blue: 'blue' }
+const LEVEL_TEXT: Record<string, string> = { red: '红牌', yellow: '黄牌', blue: '蓝牌' }
 
 export default function InsightPage() {
+  const [stats, setStats] = useState<RegulationStats | null>(null)
+  const [fund, setFund] = useState<FundRisk | null>(null)
+  const [orgs, setOrgs] = useState<OrgCard[]>([])
+  const [leads, setLeads] = useState<Lead[]>([])
+  const [flags, setFlags] = useState<RiskFlag[]>([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+
+  const load = async () => {
+    setLoading(true)
+    const s = await getRegulationStats().catch(() => null)
+    setStats(s)
+    if (s && s.claims_total > 0) {
+      const [o, l, f] = await Promise.all([
+        getOrgRisk().catch(() => []),
+        listLeads().catch(() => []),
+        getRiskFlags().catch(() => []),
+      ])
+      setOrgs(o); setLeads(l); setFlags(f)
+      setFund(await getFundRisk().catch(() => null))
+    }
+    setLoading(false)
+  }
+  useEffect(() => { load() }, [])
+
+  const runAnalysis = async () => {
+    setBusy(true)
+    try {
+      await runFullPipeline()
+      message.success('态势分析已刷新')
+      await load()
+    } catch (e: any) {
+      message.error(`失败：${e?.response?.data?.detail || e?.message}`)
+    } finally { setBusy(false) }
+  }
+
+  const typeBar = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const l of leads) m.set(l.lead_type, (m.get(l.lead_type) || 0) + 1)
+    // fall back to server-side by_category when leads list is empty
+    const src = m.size ? [...m].map(([type, count]) => ({ type, count }))
+      : (stats?.by_category || []).map(c => ({ type: c.category, count: c.count }))
+    return src.map(d => ({ name: LEAD_TYPE_CN[d.type] || d.type, count: d.count }))
+      .sort((a, b) => b.count - a.count)
+  }, [leads, stats])
+
+  const drugBar = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const l of leads) if (l.drug) m.set(l.drug, (m.get(l.drug) || 0) + 1)
+    return [...m].map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count).slice(0, 8)
+  }, [leads])
+
+  const orgBar = useMemo(() =>
+    orgs.slice().sort((a, b) => b.risk_score - a.risk_score).slice(0, 8)
+      .map(o => ({ name: o.org_name, score: o.risk_score, level: o.level })),
+    [orgs])
+
+  const topLeads = useMemo(() =>
+    leads.slice().sort((a, b) => b.risk_score - a.risk_score).slice(0, 8), [leads])
+
+  if (loading) {
+    return <div style={{ textAlign: 'center', padding: 80 }}><Spin size="large" tip="加载监管态势…" /></div>
+  }
+  if (!stats || stats.claims_total === 0) {
+    return (
+      <Card title={<Space><RadarChartOutlined style={{ color: '#dc2626' }} />监管态势洞察</Space>}>
+        <Empty description="暂无结算数据。请先到『基金监管』页生成演示结算数据并运行全流程分析。" />
+      </Card>
+    )
+  }
+  const needRun = stats.leads_total === 0
+
   return (
-    <>
+    <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <Card
-        title={<Space><ApartmentOutlined style={{ color: '#dc2626' }} />骗保关系网络图谱</Space>}
-        style={{ marginBottom: 16 }}
-        extra={<span style={{ color: '#64748b', fontSize: 12 }}>高风险机构 → 医生 → 药品 关系网</span>}
+        title={<Space><RadarChartOutlined style={{ color: '#dc2626' }} />监管态势洞察</Space>}
+        extra={
+          <Space>
+            <Button icon={<ThunderboltOutlined />} type="primary" loading={busy} onClick={runAnalysis}>运行全流程分析</Button>
+            <Button icon={<ReloadOutlined />} onClick={load} size="small">刷新</Button>
+          </Space>
+        }
       >
+        {needRun && (
+          <Alert type="info" showIcon style={{ marginBottom: 16 }}
+            message="已生成结算数据，但尚未运行分析。点击右上角『运行全流程分析』以填充态势看板。" />
+        )}
+        <Row gutter={12}>
+          <Col span={5}><Card size="small"><Statistic title="结算总数" value={stats.claims_total} /></Card></Col>
+          <Col span={5}><Card size="small"><Statistic title="风险敞口估算" value={stats.suspect_exposure_cny} prefix="¥" precision={0} valueStyle={{ color: '#dc2626' }} /></Card></Col>
+          <Col span={5}><Card size="small"><Statistic title="已挖线索" value={stats.leads_total} valueStyle={{ color: '#d97706' }} /></Card></Col>
+          <Col span={4}><Card size="small"><Statistic title="红黄牌机构" value={stats.red_yellow_orgs} valueStyle={{ color: '#dc2626' }} /></Card></Col>
+          <Col span={5}><Card size="small"><Statistic title="基金可支付月数" value={fund?.solvency_months ?? '—'} precision={1}
+            valueStyle={{ color: fund && fund.solvency_months < 6 ? '#dc2626' : '#059669' }} /></Card></Col>
+        </Row>
+      </Card>
+
+      <Row gutter={16}>
+        <Col span={12}>
+          <Card size="small" title={<Space><DollarOutlined />基金月度支出趋势</Space>}>
+            {fund && fund.monthly_series.length ? (
+              <ResponsiveContainer width="100%" height={240}>
+                <LineChart data={fund.monthly_series}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <RTooltip formatter={(v: number) => `¥${v.toLocaleString()}`} />
+                  <Line type="monotone" dataKey="spend" stroke="#dc2626" strokeWidth={2} name="医保支出" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="运行分析后显示" />}
+          </Card>
+        </Col>
+        <Col span={12}>
+          <Card size="small" title={<Space><AlertOutlined />违规线索类型分布</Space>}>
+            {typeBar.length ? (
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={typeBar} layout="vertical" margin={{ left: 24 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+                  <XAxis type="number" tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="name" width={92} tick={{ fontSize: 11 }} />
+                  <RTooltip />
+                  <Bar dataKey="count" name="线索数" radius={[0, 4, 4, 0]}>
+                    {typeBar.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="运行分析后显示" />}
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={16}>
+        <Col span={12}>
+          <Card size="small" title={<Space><BankOutlined />高风险机构 TOP</Space>}>
+            {orgBar.length ? (
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={orgBar} margin={{ bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={60} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <RTooltip />
+                  <Bar dataKey="score" name="综合风险分" radius={[4, 4, 0, 0]}>
+                    {orgBar.map((o, i) => <Cell key={i} fill={o.level === 'red' ? '#dc2626' : o.level === 'yellow' ? '#d97706' : '#2563eb'} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="运行分析后显示" />}
+          </Card>
+        </Col>
+        <Col span={12}>
+          <Card size="small" title={<Space><AlertOutlined />涉嫌违规药品 TOP</Space>}>
+            {drugBar.length ? (
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={drugBar} layout="vertical" margin={{ left: 24 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+                  <XAxis type="number" tick={{ fontSize: 11 }} />
+                  <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 10 }} />
+                  <RTooltip />
+                  <Bar dataKey="count" name="涉及线索" fill="#7c3aed" radius={[0, 4, 4, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="无涉药线索" />}
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={16}>
+        <Col span={14}>
+          <Card size="small" title={<Space><AlertOutlined style={{ color: '#dc2626' }} />高风险线索 TOP</Space>}>
+            <Table<Lead> size="small" rowKey="id" pagination={false} dataSource={topLeads}
+              locale={{ emptyText: '运行分析后显示' }}
+              columns={[
+                { title: '风险分', dataIndex: 'risk_score', width: 70, align: 'right', render: (v: number) => <b style={{ color: v >= 70 ? '#dc2626' : '#d97706' }}>{v.toFixed(0)}</b> },
+                { title: '类型', dataIndex: 'lead_type', width: 110, render: (t: string) => <Tag>{LEAD_TYPE_CN[t] || t}</Tag> },
+                { title: '机构', dataIndex: 'org_name', width: 130, ellipsis: true },
+                { title: '描述', dataIndex: 'description', ellipsis: true },
+              ]} />
+          </Card>
+        </Col>
+        <Col span={10}>
+          <Card size="small" title={<Space><DollarOutlined style={{ color: '#dc2626' }} />基金风险预警</Space>}>
+            <Table<RiskFlag> size="small" rowKey="id" pagination={false}
+              dataSource={flags.slice().sort((a, b) => b.risk_score - a.risk_score).slice(0, 8)}
+              locale={{ emptyText: <span style={{ color: '#059669' }}>✓ 暂无风险标记</span> }}
+              columns={[
+                { title: '牌', dataIndex: 'level', width: 56, render: (l: string) => <Tag color={LEVEL_COLOR[l]}>{LEVEL_TEXT[l]}</Tag> },
+                { title: '对象', dataIndex: 'target_name', width: 110, ellipsis: true },
+                { title: '指标', dataIndex: 'metric_name', width: 100, ellipsis: true },
+                { title: '值', dataIndex: 'metric_value', width: 70, align: 'right', render: (v: number) => v?.toLocaleString?.() ?? v },
+              ]} />
+          </Card>
+        </Col>
+      </Row>
+
+      <Card title={<Space><ApartmentOutlined style={{ color: '#dc2626' }} />骗保关系网络图谱</Space>}
+        extra={<span style={{ color: '#64748b', fontSize: 12 }}>高风险机构 → 医生 → 药品 关系网</span>}>
         <FraudNetworkGraph minRisk={30} />
       </Card>
       <HeatmapAlerts />
-    </>
+    </Space>
   )
 }
