@@ -1,4 +1,11 @@
-"""In-process audit store with JSON file persistence.
+"""Audit storage layer.
+
+``StoreProtocol`` is the seam: every persistence call in the app goes through
+this interface, so the concrete backend is swappable without touching API
+routes or detectors. ``AuditStore`` below is the JSON-file implementation
+(MVP default); a future ``PostgresStore`` only has to satisfy the same
+interface and ``get_store()`` picks the backend by config — see
+生产架构演进方案.md §3.1.
 
 Trade-off: SQLite/Postgres would be production-grade. For an MVP demo with
 <10k audits, a single JSON file + asyncio.Lock is simpler and zero-config.
@@ -10,6 +17,7 @@ import asyncio
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Protocol
 from uuid import uuid4
 
 from app.core.logger import logger
@@ -18,6 +26,65 @@ from app.models.audit import AuditReport
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+class StoreProtocol(Protocol):
+    """Persistence interface the rest of the app depends on.
+
+    Any backend (JSON file, Postgres, ...) that implements these 23 methods
+    is a drop-in for ``get_store()``. Business code (API routes, detectors,
+    copilot) imports only this contract, never a concrete store.
+    """
+
+    # ---------- audits ----------
+    async def save_audit(self, report: AuditReport, batch_id: str | None = None) -> None: ...
+    async def list_audits(
+        self, limit: int = 50, offset: int = 0, batch_id: str | None = None,
+        violation_type: str | None = None, severity: str | None = None,
+    ) -> list[dict]: ...
+    async def count_audits(self) -> int: ...
+    async def get_audit(self, case_id: str) -> dict | None: ...
+
+    # ---------- feedback ----------
+    async def add_feedback(
+        self, case_id: str, violation_index: int, verdict: str, comment: str | None,
+    ) -> dict: ...
+    async def list_feedback(self, limit: int = 100) -> list[dict]: ...
+
+    # ---------- batches ----------
+    async def create_batch(self, total: int, source: str) -> str: ...
+    async def update_batch(self, batch_id: str, **updates) -> None: ...
+    async def increment_batch(self, batch_id: str, failed: bool = False) -> None: ...
+    async def get_batch(self, batch_id: str) -> dict | None: ...
+    async def list_batches(self, limit: int = 20) -> list[dict]: ...
+
+    # ---------- stats ----------
+    async def stats(self) -> dict: ...
+    async def regulation_stats(self) -> dict: ...
+
+    # ---------- settlements (F9-F13 claims data) ----------
+    async def set_settlements(self, claims: list[dict]) -> None: ...
+    async def list_settlements(
+        self, org_id: str | None = None, visit_type: str | None = None,
+        limit: int = 10000,
+    ) -> list[dict]: ...
+    async def claims_count(self) -> int: ...
+
+    # ---------- leads (F9/F10/F11/F12 output) ----------
+    async def replace_leads(self, leads: list[dict], module: str | None = None) -> None: ...
+    async def list_leads(
+        self, module: str | None = None, lead_type: str | None = None,
+        min_score: float = 0.0, limit: int = 100,
+    ) -> list[dict]: ...
+
+    # ---------- risk flags (F13) ----------
+    async def replace_risk_flags(self, flags: list[dict]) -> None: ...
+    async def list_risk_flags(self, limit: int = 100) -> list[dict]: ...
+
+    # ---------- promoted rules (F12) ----------
+    async def add_promoted_rule(self, rule: dict) -> None: ...
+    async def list_promoted_rules(self, limit: int = 100) -> list[dict]: ...
+    async def clear_regulation_data(self) -> None: ...
 
 
 class AuditStore:
@@ -375,10 +442,15 @@ class AuditStore:
             await self._persist()
 
 
-_store: AuditStore | None = None
+_store: StoreProtocol | None = None
 
 
-def get_store() -> AuditStore:
+def get_store() -> StoreProtocol:
+    """Return the process-wide store, typed as the interface.
+
+    Callers depend on ``StoreProtocol``, not ``AuditStore`` — so swapping in a
+    ``PostgresStore`` (STORE_BACKEND=postgres) is a one-line change here.
+    """
     global _store
     if _store is None:
         from app.config import settings
