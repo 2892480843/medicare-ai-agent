@@ -52,7 +52,7 @@ export default function InputPanel({
     <Card
       title={
         <Space>
-          <EditOutlined style={{ color: '#2563eb' }} />
+          <EditOutlined style={{ color: '#6d5ef0' }} />
           处方录入
         </Space>
       }
@@ -96,7 +96,7 @@ export default function InputPanel({
           <Descriptions size="small" column={1} bordered>
             <Descriptions.Item label="病例">
               <code style={{
-                background: '#f1f5f9', padding: '1px 6px',
+                background: 'var(--surface-2)', padding: '1px 6px',
                 borderRadius: 4, fontSize: 12,
               }}>
                 {prescription.case_id}

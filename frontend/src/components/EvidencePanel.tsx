@@ -31,7 +31,7 @@ export default function EvidencePanel({ violation }: Props) {
     <Card
       title={
         <Space>
-          <BookOutlined style={{ color: '#059669' }} />
+          <BookOutlined style={{ color: '#1fb673' }} />
           循证依据
         </Space>
       }
@@ -45,7 +45,7 @@ export default function EvidencePanel({ violation }: Props) {
             <>
               <Typography.Title level={5} style={{ marginTop: 0 }}>
                 <Space>
-                  <NodeIndexOutlined style={{ color: '#2563eb' }} />
+                  <NodeIndexOutlined style={{ color: '#6d5ef0' }} />
                   判定推理链
                 </Space>
               </Typography.Title>
@@ -64,7 +64,7 @@ export default function EvidencePanel({ violation }: Props) {
 
           <Typography.Title level={5}>
             <Space>
-              <BookOutlined style={{ color: '#059669' }} />
+              <BookOutlined style={{ color: '#1fb673' }} />
               证据来源（{violation.evidences.length}）
             </Space>
           </Typography.Title>

@@ -19,6 +19,21 @@ const LV: Record<string, { c: string; rgb: string; text: string; tone: Tone }> =
   blue: { c: '#5b8def', rgb: '91,141,239', text: '正常', tone: 'blue' },
 }
 
+const KIND_CN: Record<string, string> = {
+  referral_kickback: '转诊回流', bed_renting: '挂床住院', split_hospitalization: '分解住院',
+  swap_high_value_drug: '串换高价药', inflated_frequency: '虚记多记', drg_upcoding: 'DRG高编',
+  low_bar_admission: '低标入院', novel_pattern: '新型异常', drug_dx_anomaly: '药品-诊断异常',
+  doctor_outlier: '医生用药离群', org_cost_outlier: '机构费用离群', drug_surge: '用量激增',
+  service_skimming: '服务推诿', org_risk: '机构综合风险', fund_solvent: '基金可支付', spend_surge: '支出环比',
+}
+const cnTitle = (e: AlertEvent) => {
+  const parts = e.title.split(' · ')
+  if (parts.length >= 2 && KIND_CN[parts[0]]) {
+    return [KIND_CN[parts[0]], ...parts.slice(1)].join(' · ')
+  }
+  return e.title
+}
+
 export default function HeatmapAlerts() {
   const [districts, setDistricts] = useState<District[]>([])
   const [events, setEvents] = useState<AlertEvent[]>([])
@@ -99,7 +114,7 @@ export default function HeatmapAlerts() {
                             <span style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
                               {e.level === 'red' && <Pill tone="red">高危</Pill>}
                               {e.level === 'yellow' && <Pill tone="amber">中危</Pill>}
-                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.title}</span>
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cnTitle(e)}</span>
                             </span>
                             {e.score > 0 && <span style={{ flexShrink: 0 }}><Pill tone={lv.tone}>风险 {e.score.toFixed(0)}</Pill></span>}
                           </div>

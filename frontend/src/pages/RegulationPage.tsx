@@ -280,7 +280,7 @@ function PipelineTab({ pipeline, busy, onRun }: { pipeline: PipelineSummary | nu
               dataSource={[
                 { k: '事前', v: `${pipeline.stages.proactive_mining.label}：自动挖掘 ${pipeline.stages.proactive_mining.leads} 条线索` },
                 { k: '事中', v: `${pipeline.stages.concurrent_audit.label}：骗保 ${pipeline.stages.concurrent_audit.fraud_leads} + DRG ${pipeline.stages.concurrent_audit.drg_issues}` },
-                { k: '事后', v: `${pipeline.stages.post_risk.label}：基金${pipeline.stages.post_risk.fund_level}牌 / ${pipeline.stages.post_risk.red_yellow_orgs} 家红黄牌机构 / ${pipeline.stages.post_risk.risk_flags} 条风险标记` },
+                { k: '事后', v: `${pipeline.stages.post_risk.label}：基金${({ red: '红', yellow: '黄', blue: '蓝' })[pipeline.stages.post_risk.fund_level] ?? '蓝'}牌 / ${pipeline.stages.post_risk.red_yellow_orgs} 家红黄牌机构 / ${pipeline.stages.post_risk.risk_flags} 条风险标记` },
               ]}
               columns={[
                 { dataIndex: 'k', width: 80, render: (t: string) => <Tag color="blue">{t}</Tag> },

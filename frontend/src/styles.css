@@ -241,7 +241,12 @@ html, body, #root {
 .ant-tag-orange, .ant-tag-warning, .ant-tag-gold { color: #c87f17 !important; background: var(--amber-soft) !important; }
 .ant-tag-green, .ant-tag-success { color: #128a52 !important; background: var(--green-soft) !important; }
 .ant-tag-blue, .ant-tag-processing { color: var(--primary) !important; background: var(--primary-soft) !important; }
-.ant-tag-purple { color: var(--primary-700) !important; background: var(--primary-soft) !important; }
+.ant-tag-purple, .ant-tag-geekblue { color: var(--primary-700) !important; background: var(--primary-soft) !important; }
+.ant-tag-cyan { color: #0e8a8f !important; background: var(--teal-soft) !important; }
+.ant-tag-magenta, .ant-tag-pink { color: #c13d7d !important; background: var(--pink-soft) !important; }
+.ant-tag-volcano { color: var(--red) !important; background: var(--red-soft) !important; }
+.ant-tag-lime { color: #5d8a22 !important; background: #eef6e1 !important; }
+.ant-tag-default { color: var(--ink-2) !important; background: var(--surface-2) !important; }
 
 .ant-btn { border-radius: var(--radius) !important; font-weight: 600 !important; box-shadow: none !important; }
 .ant-btn-default { border-color: var(--border-2) !important; color: var(--ink-2) !important; background: var(--surface) !important; }

@@ -52,7 +52,7 @@ export default function ViolationsPanel({
     <Card
       title={
         <Space>
-          <WarningOutlined style={{ color: '#dc2626' }} />
+          <WarningOutlined style={{ color: '#f0476a' }} />
           违规清单
           <Tag color={violations.length > 0 ? 'red' : 'default'}>
             {violations.length}

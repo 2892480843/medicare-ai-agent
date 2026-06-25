@@ -54,7 +54,7 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
       if (!op) return
       const a = (di / Math.max(doctors.length, 1)) * 2 * Math.PI
       di++
-      pos[n.id] = { x: op.x + 80 * Math.cos(a), y: op.y + 80 * Math.sin(a) }
+      pos[n.id] = { x: op.x + 96 * Math.cos(a), y: op.y + 96 * Math.sin(a) }
     })
     // drugs near their doctor
     const docOfDrug: Record<string, string> = {}
@@ -66,9 +66,9 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
       const doc = docOfDrug[n.id]
       const dp = doc ? pos[doc] : { x: cx, y: cy }
       if (!dp) return
-      const a = (dri / Math.max(drugs.length, 1)) * 2 * Math.PI
+      const a = (dri / Math.max(drugs.length, 1)) * 2 * Math.PI + (dri % 2) * 0.5
       dri++
-      pos[n.id] = { x: dp.x + 55 * Math.cos(a), y: dp.y + 55 * Math.sin(a) }
+      pos[n.id] = { x: dp.x + 66 * Math.cos(a), y: dp.y + 66 * Math.sin(a) }
     })
 
     const edges = data.edges.filter((e) => pos[e.source] && pos[e.target])
@@ -139,10 +139,12 @@ export default function FraudNetworkGraph({ minRisk = 30 }: { minRisk?: number }
                     <circle cx={p.x} cy={p.y} r={r} fill={color}
                       fillOpacity={n.type === 'org' ? 0.85 : 0.7}
                       stroke="#fff" strokeWidth={2} />
-                    <text x={p.x} y={p.y + r + 12} textAnchor="middle"
-                      fontSize={n.type === 'org' ? 11 : 9} fill="#1b1e2b" fontWeight={n.type === 'org' ? 600 : 400}>
-                      {n.label.length > 8 ? n.label.slice(0, 7) + '…' : n.label}
-                    </text>
+                    {n.type !== 'drug' && (
+                      <text x={p.x} y={p.y + r + 13} textAnchor="middle"
+                        fontSize={n.type === 'org' ? 11 : 9.5} fill="#1b1e2b" fontWeight={n.type === 'org' ? 600 : 500}>
+                        {n.label.length > 9 ? n.label.slice(0, 8) + '…' : n.label}
+                      </text>
+                    )}
                   </g>
                 </Tooltip>
               )
