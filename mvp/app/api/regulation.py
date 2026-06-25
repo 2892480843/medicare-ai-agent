@@ -5,8 +5,9 @@ hit a coherent surface. Each module writes Leads/RiskFlags into the store.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from app.core.auth import User, get_current_user, require_role
 from app.core.logger import logger
 from app.models.settlement import Lead
 from app.services.regulation.anomaly import discover_novel_anomalies, make_rule
@@ -18,7 +19,13 @@ from app.services.regulation.risk_engine import assess_fund_risk, assess_org_ris
 from app.services.seed import seed_settlements
 from app.services.storage.store import get_store
 
-router = APIRouter(prefix="/regulation", tags=["regulation"])
+# router-level auth: every F9-F13 endpoint requires a valid user when
+# AUTH_ENABLED (no-op otherwise)
+router = APIRouter(
+    prefix="/regulation",
+    tags=["regulation"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @router.post("/detect-all")
@@ -89,7 +96,9 @@ async def _ensure_settlements() -> list[dict]:
 # ---------------- shared ----------------
 
 @router.post("/seed")
-async def seed_regulation_data() -> dict:
+async def seed_regulation_data(
+    _: User = Depends(require_role("admin")),
+) -> dict:
     """Generate synthetic settlement data (F9-F13 basis). Idempotent."""
     r = await seed_settlements()
     return {"seeded": True, "summary": r["seeded"]}

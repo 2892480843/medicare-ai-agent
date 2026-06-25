@@ -6,10 +6,11 @@ import csv
 import io
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
 from app.config import settings
+from app.core.auth import User, get_current_user
 from app.core.logger import logger
 from app.models.prescription import (
     Diagnosis, Medication, Patient, PatientLabs, Prescription,
@@ -132,6 +133,7 @@ async def _enqueue(
     cases: list[Prescription],
     source: str,
     concurrency: int,
+    actor: str | None = None,
 ) -> dict:
     store = get_store()
     batch_id = await store.create_batch(total=len(cases), source=source)
@@ -148,6 +150,7 @@ async def _enqueue(
     cmd = CommandService(
         knows=getattr(request.app.state, "knows", None),
         bus=getattr(request.app.state, "event_bus", None),
+        actor=actor,
     )
     asyncio.create_task(_run_batch(batch_id, cases, cmd, concurrency))
     return {"batch_id": batch_id, "total": len(cases),
@@ -155,13 +158,16 @@ async def _enqueue(
 
 
 @router.post("/run-golden")
-async def run_golden(req: GoldenRequest, request: Request):
+async def run_golden(
+    req: GoldenRequest, request: Request,
+    user: User = Depends(get_current_user),
+):
     if not GOLDEN_CSV.exists():
         raise HTTPException(404, f"golden CSV not found: {GOLDEN_CSV}")
     cases = _parse_csv(GOLDEN_CSV.read_text(encoding="utf-8"))[: req.limit]
     if not cases:
         raise HTTPException(500, "empty golden set")
-    return await _enqueue(request, cases, "golden", req.concurrency)
+    return await _enqueue(request, cases, "golden", req.concurrency, actor=user.username)
 
 
 @router.post("/upload")
@@ -169,6 +175,7 @@ async def upload_csv(
     request: Request,
     file: UploadFile = File(...),
     concurrency: int = 4,
+    user: User = Depends(get_current_user),
 ):
     if not file.filename or not file.filename.endswith(".csv"):
         raise HTTPException(415, "expecting .csv file")
@@ -181,7 +188,9 @@ async def upload_csv(
         raise HTTPException(400, "csv encoding must be utf-8")
     if not cases:
         raise HTTPException(400, "no parseable rows in csv")
-    return await _enqueue(request, cases, f"upload:{file.filename}", concurrency)
+    return await _enqueue(
+        request, cases, f"upload:{file.filename}", concurrency, actor=user.username
+    )
 
 
 @router.get("/{batch_id}")

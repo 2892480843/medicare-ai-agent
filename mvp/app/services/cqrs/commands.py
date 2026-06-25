@@ -26,9 +26,12 @@ def _org_of(rx: Prescription) -> str | None:
 class CommandService:
     """Synchronous command handlers. Constructed per request from app state."""
 
-    def __init__(self, knows=None, bus: EventBus | None = None) -> None:
+    def __init__(
+        self, knows=None, bus: EventBus | None = None, actor: str | None = None
+    ) -> None:
         self.knows = knows
         self.bus = bus
+        self.actor = actor  # acting user — stamped on emitted events (P6)
 
     async def audit(
         self, rx: Prescription, batch_id: str | None = None
@@ -47,6 +50,7 @@ class CommandService:
         high = sum(1 for v in report.violations if getattr(v, "severity", "") == "high")
         await self.bus.publish(
             PrescriptionAudited(
+                actor=self.actor,
                 case_id=report.case_id,
                 engine=str(report.metadata.get("engine", "llm")),
                 violations_count=len(report.violations),
@@ -71,6 +75,7 @@ class CommandService:
         if self.bus:
             await self.bus.publish(
                 FeedbackSubmitted(
+                    actor=self.actor,
                     case_id=case_id,
                     violation_index=violation_index,
                     verdict=verdict,

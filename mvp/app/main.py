@@ -6,7 +6,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
-from app.api import audit, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports, ws
+from app.api import audit, auth, batch, chat, dashboard, feedback, ocr, prescriptions, regulation, reports, ws
 from app.config import settings
 from app.core.logger import logger, setup_logging
 from app.services.events import (
@@ -81,6 +81,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
+app.include_router(auth.router, prefix="/api/v1")
 app.include_router(audit.router, prefix="/api/v1")
 app.include_router(prescriptions.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")

@@ -41,7 +41,12 @@ feed = RecentEventsFeed()
 
 
 async def _audit_trail(event: DomainEvent) -> None:
-    logger.info(f"[event] {event.event_type} :: {event.model_dump()}")
+    # identity audit trail (P6): who did what, when — 医保合规要求
+    actor = getattr(event, "actor", None) or "system"
+    logger.info(
+        f"[audit] actor={actor} action={event.event_type} "
+        f"at={event.occurred_at} :: {event.model_dump()}"
+    )
 
 
 def _make_risk_escalation(bus: EventBus):

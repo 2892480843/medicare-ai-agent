@@ -21,6 +21,7 @@ class DomainEvent(BaseModel):
     used as the subscription key (both in-process and over Redis Streams)."""
 
     occurred_at: str = Field(default_factory=_now)
+    actor: str | None = None  # who triggered it — identity audit trail (P6)
 
     @property
     def event_type(self) -> str:

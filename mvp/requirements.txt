@@ -22,6 +22,8 @@ pybreaker>=1.2.0
 slowapi>=0.1.9
 # P3 语义检索飞轮（嵌入），也可换为 LLM provider 的 embedding 接口：
 # sentence-transformers>=2.6.0   # 体积大(torch)，需要时再装
+# P6 认证 / RBAC（JWT；口令哈希用 stdlib pbkdf2，无 bcrypt 依赖）：
+pyjwt>=2.8.0
 
 # ──────────────────────────────────────────────────────────────
 # 运行 / 测试说明

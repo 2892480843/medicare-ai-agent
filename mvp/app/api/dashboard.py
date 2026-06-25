@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.deps import get_query_service
+from app.core.auth import User, require_role
 from app.services.cqrs.queries import QueryService
 from app.services.seed import clear_all, seed_from_golden
 from app.services.storage.store import get_store
@@ -51,7 +52,7 @@ async def get_feed(
 
 
 @router.post("/init-demo")
-async def init_demo() -> dict:
+async def init_demo(_: User = Depends(require_role("admin"))) -> dict:
     """One-click demo initialization: seed audits + settlements + run full pipeline.
 
     Useful for a fresh start before a demo — populates everything needed to
@@ -97,7 +98,9 @@ async def init_demo() -> dict:
 
 
 @router.post("/seed")
-async def seed_demo(limit: int = 40) -> dict:
+async def seed_demo(
+    limit: int = 40, _: User = Depends(require_role("admin"))
+) -> dict:
     """Populate the store with synthetic audit data based on the golden CSV.
 
     Allows demoing the dashboard / cases without an LLM key. All seeded
@@ -109,7 +112,7 @@ async def seed_demo(limit: int = 40) -> dict:
 
 
 @router.delete("/data")
-async def clear_data() -> dict:
+async def clear_data(_: User = Depends(require_role("admin"))) -> dict:
     """Wipe all stored data. Useful for demo reset."""
     return await clear_all()
 
