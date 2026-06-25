@@ -9,9 +9,10 @@ import {
 } from '@ant-design/icons'
 import { PageHeader } from '../ui'
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
+import { AXIS, GRID, LINE_CURSOR, tooltip } from '../chart'
 import { clearAllData, getRegulationStats, getStats, initDemo } from '../api'
 import type { RegulationStats } from '../api'
 import type { Stats } from '../types'
@@ -147,7 +148,7 @@ export default function DashboardPage() {
             <Statistic
               title="累计稽核数"
               value={stats.total_audits}
-              valueStyle={{ color: '#1e40af' }}
+              valueStyle={{ color: '#6d5ef0' }}
             />
           </Card>
         </Col>
@@ -157,7 +158,7 @@ export default function DashboardPage() {
             <Statistic
               title="累计违规数"
               value={stats.total_violations}
-              valueStyle={{ color: '#dc2626' }}
+              valueStyle={{ color: '#f0476a' }}
             />
           </Card>
         </Col>
@@ -169,7 +170,7 @@ export default function DashboardPage() {
               value={stats.total_amount_cny}
               prefix="¥"
               precision={2}
-              valueStyle={{ color: '#d97706' }}
+              valueStyle={{ color: '#f3a32a' }}
             />
           </Card>
         </Col>
@@ -180,7 +181,7 @@ export default function DashboardPage() {
               title="平均稽核耗时"
               value={Math.round(stats.avg_duration_ms)}
               suffix="ms"
-              valueStyle={{ color: '#059669' }}
+              valueStyle={{ color: '#1fb673' }}
             />
           </Card>
         </Col>
@@ -200,17 +201,11 @@ export default function DashboardPage() {
                   }))}
                   margin={{ top: 8, right: 8, left: 0, bottom: 50 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 11 }}
-                    angle={-25}
-                    textAnchor="end"
-                    interval={0}
-                  />
-                  <YAxis allowDecimals={false} />
-                  <Tooltip />
-                  <Bar dataKey="count" fill="#6d5ef0" radius={[6, 6, 0, 0]} />
+                  <CartesianGrid {...GRID} />
+                  <XAxis dataKey="name" {...AXIS} tick={{ fill: '#9aa3b2', fontSize: 11 }} angle={-25} textAnchor="end" interval={0} />
+                  <YAxis allowDecimals={false} {...AXIS} width={34} />
+                  <Tooltip {...tooltip()} />
+                  <Bar dataKey="count" fill="url(#gBarV)" radius={[6, 6, 0, 0]} barSize={30} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -228,18 +223,16 @@ export default function DashboardPage() {
                       name: SEV_LABEL[d.severity] || d.severity,
                       value: d.count,
                     }))}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={90}
-                    dataKey="value"
-                    label
+                    cx="50%" cy="50%" innerRadius={58} outerRadius={92}
+                    paddingAngle={3} cornerRadius={6} dataKey="value" stroke="none"
+                    label={{ fontSize: 12, fill: '#6b7180' }}
                   >
                     {stats.by_severity.map((_, i) => (
                       <Cell key={i} fill={COLORS[i % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip {...tooltip(false)} />
+                  <Legend iconType="circle" />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -276,19 +269,13 @@ export default function DashboardPage() {
               <Empty />
             ) : (
               <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={stats.by_day}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} />
-                  <Tooltip />
-                  <Line
-                    type="monotone"
-                    dataKey="violations"
-                    stroke="#ec5e9e"
-                    strokeWidth={2.5}
-                    dot={{ r: 3 }}
-                  />
-                </LineChart>
+                <AreaChart data={stats.by_day} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+                  <CartesianGrid {...GRID} />
+                  <XAxis dataKey="date" {...AXIS} dy={4} />
+                  <YAxis allowDecimals={false} {...AXIS} width={30} />
+                  <Tooltip {...tooltip(LINE_CURSOR)} />
+                  <Area type="monotone" dataKey="violations" stroke="#ec5e9e" strokeWidth={2.5} fill="url(#gAreaPink)" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />
+                </AreaChart>
               </ResponsiveContainer>
             )}
           </Card>
@@ -301,10 +288,10 @@ export default function DashboardPage() {
           <Row gutter={16} style={{ marginBottom: 16 }}>
             <Col span={4}><Card size="small"><Statistic title="结算记录" value={regStats.claims_total} /></Card></Col>
             <Col span={5}><Card size="small"><Statistic title="医保支付总额" value={regStats.insurance_paid_cny} prefix="¥" precision={0} /></Card></Col>
-            <Col span={5}><Card size="small"><Statistic title="涉案风险敞口" value={regStats.suspect_exposure_cny} prefix="¥" precision={0} valueStyle={{ color: '#dc2626' }} /></Card></Col>
-            <Col span={4}><Card size="small"><Statistic title="违规线索" value={regStats.leads_total} valueStyle={{ color: '#d97706' }} /></Card></Col>
-            <Col span={3}><Card size="small"><Statistic title="风险标记" value={regStats.risk_flags_total} valueStyle={{ color: '#dc2626' }} /></Card></Col>
-            <Col span={3}><Card size="small"><Statistic title="红黄牌机构" value={regStats.red_yellow_orgs} valueStyle={{ color: '#dc2626' }} /></Card></Col>
+            <Col span={5}><Card size="small"><Statistic title="涉案风险敞口" value={regStats.suspect_exposure_cny} prefix="¥" precision={0} valueStyle={{ color: '#f0476a' }} /></Card></Col>
+            <Col span={4}><Card size="small"><Statistic title="违规线索" value={regStats.leads_total} valueStyle={{ color: '#f3a32a' }} /></Card></Col>
+            <Col span={3}><Card size="small"><Statistic title="风险标记" value={regStats.risk_flags_total} valueStyle={{ color: '#f0476a' }} /></Card></Col>
+            <Col span={3}><Card size="small"><Statistic title="红黄牌机构" value={regStats.red_yellow_orgs} valueStyle={{ color: '#f0476a' }} /></Card></Col>
           </Row>
           <Row gutter={16}>
             <Col span={10}>
@@ -314,11 +301,13 @@ export default function DashboardPage() {
                     <PieChart>
                       <Pie
                         data={regStats.by_category.map((d) => ({ name: d.category, value: d.count }))}
-                        cx="50%" cy="50%" outerRadius={85} dataKey="value" label
+                        cx="50%" cy="50%" innerRadius={52} outerRadius={86}
+                        paddingAngle={3} cornerRadius={6} dataKey="value" stroke="none"
+                        label={{ fontSize: 12, fill: '#6b7180' }}
                       >
                         {regStats.by_category.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                       </Pie>
-                      <Tooltip /><Legend />
+                      <Tooltip {...tooltip(false)} /><Legend iconType="circle" />
                     </PieChart>
                   </ResponsiveContainer>
                 )}
@@ -335,7 +324,7 @@ export default function DashboardPage() {
                       {
                         title: '涉案风险分', dataIndex: 'score', width: 120, align: 'right' as const,
                         sorter: (a: any, b: any) => a.score - b.score,
-                        render: (v: number) => <span style={{ color: v > 50 ? '#c0392b' : '#b9770e', fontWeight: 600 }}>{v.toFixed(0)}</span>,
+                        render: (v: number) => <span style={{ color: v > 50 ? '#f0476a' : '#f3a32a', fontWeight: 600 }}>{v.toFixed(0)}</span>,
                       },
                     ]}
                   />

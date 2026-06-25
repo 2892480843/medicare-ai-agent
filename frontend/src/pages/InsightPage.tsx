@@ -8,9 +8,10 @@ import {
 } from '@ant-design/icons'
 import { HeroCard, PageHeader, StatCard } from '../ui'
 import {
-  Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer,
   Tooltip as RTooltip, XAxis, YAxis,
 } from 'recharts'
+import { AXIS, GRID, LINE_CURSOR, tooltip } from '../chart'
 import FraudNetworkGraph from '../components/FraudNetworkGraph'
 import HeatmapAlerts from '../components/HeatmapAlerts'
 import {
@@ -106,7 +107,7 @@ export default function InsightPage() {
   }
   if (!stats || stats.claims_total === 0) {
     return (
-      <Card title={<Space><RadarChartOutlined style={{ color: '#dc2626' }} />监管态势洞察</Space>}>
+      <Card title={<Space><RadarChartOutlined style={{ color: '#f0476a' }} />监管态势洞察</Space>}>
         <Empty description="暂无结算数据。请先到『基金监管』页生成演示结算数据并运行全流程分析。" />
       </Card>
     )
@@ -161,13 +162,13 @@ export default function InsightPage() {
               options={[{ value: '6', label: '近6月' }, { value: '12', label: '近12月' }]} />}>
             {fund && fundSeries.length ? (
               <ResponsiveContainer width="100%" height={240}>
-                <LineChart data={fundSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <RTooltip formatter={(v: number) => `¥${v.toLocaleString()}`} />
-                  <Line type="monotone" dataKey="spend" stroke="#6d5ef0" strokeWidth={2.5} name="医保支出" dot={false} />
-                </LineChart>
+                <AreaChart data={fundSeries} margin={{ top: 6, right: 8, left: -6, bottom: 0 }}>
+                  <CartesianGrid {...GRID} />
+                  <XAxis dataKey="month" {...AXIS} dy={4} />
+                  <YAxis {...AXIS} width={50} tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : `${v}`)} />
+                  <RTooltip {...tooltip(LINE_CURSOR)} formatter={(v: number) => [`¥${v.toLocaleString()}`, '医保支出']} />
+                  <Area type="monotone" dataKey="spend" stroke="#6d5ef0" strokeWidth={2.5} fill="url(#gAreaPurple)" name="医保支出" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />
+                </AreaChart>
               </ResponsiveContainer>
             ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="运行分析后显示" />}
           </Card>
@@ -176,12 +177,12 @@ export default function InsightPage() {
           <Card size="small" title={<Space><AlertOutlined />违规线索类型分布</Space>}>
             {typeBar.length ? (
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={typeBar} layout="vertical" margin={{ left: 24 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={92} tick={{ fontSize: 11 }} />
-                  <RTooltip />
-                  <Bar dataKey="count" name="线索数" radius={[0, 4, 4, 0]}>
+                <BarChart data={typeBar} layout="vertical" margin={{ left: 8, right: 14, top: 2, bottom: 0 }}>
+                  <CartesianGrid {...GRID} horizontal={false} vertical />
+                  <XAxis type="number" {...AXIS} />
+                  <YAxis type="category" dataKey="name" width={94} {...AXIS} />
+                  <RTooltip {...tooltip()} />
+                  <Bar dataKey="count" name="线索数" radius={[0, 6, 6, 0]} barSize={14}>
                     {typeBar.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}
                   </Bar>
                 </BarChart>
@@ -196,12 +197,12 @@ export default function InsightPage() {
           <Card size="small" title={<Space><BankOutlined />高风险机构 TOP</Space>}>
             {orgBar.length ? (
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={orgBar} margin={{ bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={60} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <RTooltip />
-                  <Bar dataKey="score" name="综合风险分" radius={[4, 4, 0, 0]}>
+                <BarChart data={orgBar} margin={{ top: 6, right: 8, left: -6, bottom: 4 }}>
+                  <CartesianGrid {...GRID} />
+                  <XAxis dataKey="name" {...AXIS} tick={{ fill: '#9aa3b2', fontSize: 10 }} interval={0} angle={-15} textAnchor="end" height={60} />
+                  <YAxis {...AXIS} width={42} />
+                  <RTooltip {...tooltip()} />
+                  <Bar dataKey="score" name="综合风险分" radius={[6, 6, 0, 0]} barSize={26}>
                     {orgBar.map((o, i) => <Cell key={i} fill={o.level === 'red' ? '#f0476a' : o.level === 'yellow' ? '#f3a32a' : '#6d5ef0'} />)}
                   </Bar>
                 </BarChart>
@@ -213,12 +214,12 @@ export default function InsightPage() {
           <Card size="small" title={<Space><AlertOutlined />涉嫌违规药品 TOP</Space>}>
             {drugBar.length ? (
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={drugBar} layout="vertical" margin={{ left: 24 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={120} tick={{ fontSize: 10 }} />
-                  <RTooltip />
-                  <Bar dataKey="count" name="涉及线索" fill="#18bfc4" radius={[0, 6, 6, 0]} />
+                <BarChart data={drugBar} layout="vertical" margin={{ left: 8, right: 14, top: 2, bottom: 0 }}>
+                  <CartesianGrid {...GRID} horizontal={false} vertical />
+                  <XAxis type="number" {...AXIS} />
+                  <YAxis type="category" dataKey="name" width={122} {...AXIS} tick={{ fill: '#9aa3b2', fontSize: 10 }} />
+                  <RTooltip {...tooltip()} />
+                  <Bar dataKey="count" name="涉及线索" fill="url(#gTealH)" radius={[0, 6, 6, 0]} barSize={16} />
                 </BarChart>
               </ResponsiveContainer>
             ) : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="无涉药线索" />}
@@ -228,11 +229,11 @@ export default function InsightPage() {
 
       <Row gutter={16}>
         <Col span={14}>
-          <Card size="small" title={<Space><AlertOutlined style={{ color: '#dc2626' }} />高风险线索 TOP</Space>}>
+          <Card size="small" title={<Space><AlertOutlined style={{ color: '#f0476a' }} />高风险线索 TOP</Space>}>
             <Table<Lead> size="small" rowKey="id" pagination={false} dataSource={topLeads}
               locale={{ emptyText: '运行分析后显示' }}
               columns={[
-                { title: '风险分', dataIndex: 'risk_score', width: 70, align: 'right', render: (v: number) => <b style={{ color: v >= 70 ? '#dc2626' : '#d97706' }}>{v.toFixed(0)}</b> },
+                { title: '风险分', dataIndex: 'risk_score', width: 70, align: 'right', render: (v: number) => <b style={{ color: v >= 70 ? '#f0476a' : '#f3a32a' }}>{v.toFixed(0)}</b> },
                 { title: '类型', dataIndex: 'lead_type', width: 110, render: (t: string) => <Tag>{LEAD_TYPE_CN[t] || t}</Tag> },
                 { title: '机构', dataIndex: 'org_name', width: 130, ellipsis: true },
                 { title: '描述', dataIndex: 'description', ellipsis: true },
@@ -240,10 +241,10 @@ export default function InsightPage() {
           </Card>
         </Col>
         <Col span={10}>
-          <Card size="small" title={<Space><DollarOutlined style={{ color: '#dc2626' }} />基金风险预警</Space>}>
+          <Card size="small" title={<Space><DollarOutlined style={{ color: '#f0476a' }} />基金风险预警</Space>}>
             <Table<RiskFlag> size="small" rowKey="id" pagination={false}
               dataSource={flags.slice().sort((a, b) => b.risk_score - a.risk_score).slice(0, 8)}
-              locale={{ emptyText: <span style={{ color: '#059669' }}>✓ 暂无风险标记</span> }}
+              locale={{ emptyText: <span style={{ color: '#1fb673' }}>✓ 暂无风险标记</span> }}
               columns={[
                 { title: '牌', dataIndex: 'level', width: 56, render: (l: string) => <Tag color={LEVEL_COLOR[l]}>{LEVEL_TEXT[l]}</Tag> },
                 { title: '对象', dataIndex: 'target_name', width: 110, ellipsis: true },
@@ -254,8 +255,8 @@ export default function InsightPage() {
         </Col>
       </Row>
 
-      <Card title={<Space><ApartmentOutlined style={{ color: '#dc2626' }} />骗保关系网络图谱</Space>}
-        extra={<span style={{ color: '#64748b', fontSize: 12 }}>高风险机构 → 医生 → 药品 关系网</span>}>
+      <Card title={<Space><ApartmentOutlined style={{ color: '#f0476a' }} />骗保关系网络图谱</Space>}
+        extra={<span style={{ color: '#9aa3b2', fontSize: 12 }}>高风险机构 → 医生 → 药品 关系网</span>}>
         <FraudNetworkGraph minRisk={30} />
       </Card>
       <HeatmapAlerts />

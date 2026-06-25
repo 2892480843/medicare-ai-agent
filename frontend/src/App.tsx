@@ -12,6 +12,7 @@ import RegulationPage from './pages/RegulationPage'
 import CopilotPage from './pages/CopilotPage'
 import ProfilesPage from './pages/ProfilesPage'
 import InsightPage from './pages/InsightPage'
+import { ChartDefs } from './chart'
 
 type NavItem = { key: string; label: string; icon: JSX.Element }
 const GROUPS: { label: string; items: NavItem[] }[] = [
@@ -63,6 +64,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <ChartDefs />
       <aside className="app-sider">
         <div className="sider-brand">
           <span className="brand-mark"><SafetyCertificateOutlined /></span>

@@ -6,6 +6,7 @@ import {
 } from 'recharts'
 import { UserOutlined, BankOutlined, TeamOutlined } from '@ant-design/icons'
 import { PageHeader } from '../ui'
+import { tooltip } from '../chart'
 
 interface RadarItem { dim: string; score: number }
 interface OrgProfile {
@@ -68,11 +69,11 @@ export default function ProfilesPage() {
                   <Card size="small" title={`${current.org_name} 风险雷达`}>
                     <ResponsiveContainer width="100%" height={300}>
                       <RadarChart data={current.radar}>
-                        <PolarGrid stroke="#e2e8f0" />
-                        <PolarAngleAxis dataKey="dim" tick={{ fontSize: 12 }} />
-                        <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
-                        <Radar dataKey="score" stroke="#6d5ef0" fill="#6d5ef0" fillOpacity={0.25} />
-                        <Tooltip />
+                        <PolarGrid stroke="#eef0f5" />
+                        <PolarAngleAxis dataKey="dim" tick={{ fill: '#6b7180', fontSize: 12 }} />
+                        <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#9aa3b2', fontSize: 10 }} axisLine={false} />
+                        <Radar dataKey="score" stroke="#6d5ef0" strokeWidth={2} fill="#6d5ef0" fillOpacity={0.22} />
+                        <Tooltip {...tooltip(false)} />
                       </RadarChart>
                     </ResponsiveContainer>
                   </Card>
@@ -86,14 +87,14 @@ export default function ProfilesPage() {
                       top3.forEach((o) => { row[o.org_name] = o.radar.find((r) => r.dim === dim)?.score || 0 })
                       return row
                     })}>
-                      <PolarGrid stroke="#e2e8f0" />
-                      <PolarAngleAxis dataKey="dim" tick={{ fontSize: 12 }} />
-                      <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
+                      <PolarGrid stroke="#eef0f5" />
+                      <PolarAngleAxis dataKey="dim" tick={{ fill: '#6b7180', fontSize: 12 }} />
+                      <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#9aa3b2', fontSize: 10 }} axisLine={false} />
                       {top3.map((o, i) => (
                         <Radar key={o.org_id} dataKey={o.org_name}
                           stroke={COLORS[i]} fill={COLORS[i]} fillOpacity={0.15} />
                       ))}
-                      <Tooltip />
+                      <Tooltip {...tooltip(false)} />
                     </RadarChart>
                   </ResponsiveContainer>
                 </Card>
