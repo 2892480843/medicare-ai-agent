@@ -108,4 +108,4 @@ cd frontend && npm run build                     # 前端 tsc + vite build
 - ✅ **DIP 真实病种分值**：结算含 `dip_score`/`dip_payment_cny`，分值密度检测不再用 DRG 权重代理
 - ✅ **可观测性**：OTel 追踪(FastAPI 自动埋点) + Sentry 错误上报 + Loki/Promtail 日志聚合（`requirements-obs.txt` opt-in，默认无依赖 no-op）
 - ✅ **前端单测**：vitest（api 逻辑）入 CI；Playwright E2E 骨架 opt-in
-- ⬜ 外部密钥实际接入（见 `k8s/secrets/` 清单，需集群装 ESO/sealed-secrets controller）
+- ✅ **外部密钥**：`k8s/secrets/` 提供 External Secrets(ESO) + Sealed Secrets 两套清单与命令；真跑需集群装对应 controller
