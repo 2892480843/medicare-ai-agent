@@ -35,13 +35,25 @@ def compute_stats(audits: list[dict]) -> dict:
         key=lambda x: -x["count"],
     )[:10]
 
-    day_counter: dict[str, int] = {}
+    day_viol: dict[str, int] = {}
+    day_audits: dict[str, int] = {}
+    day_amount: dict[str, float] = {}
     for a in audits:
         day = (a.get("audited_at") or "")[:10]
         if day:
-            day_counter[day] = day_counter.get(day, 0) + a.get("violations_count", 0)
+            day_viol[day] = day_viol.get(day, 0) + a.get("violations_count", 0)
+            day_audits[day] = day_audits.get(day, 0) + 1
+            day_amount[day] = day_amount.get(day, 0) + (a.get("total_amount_cny", 0) or 0)
     by_day = sorted(
-        [{"date": d, "violations": n} for d, n in day_counter.items()],
+        [
+            {
+                "date": d,
+                "violations": day_viol[d],
+                "audits": day_audits.get(d, 0),
+                "amount": round(day_amount.get(d, 0), 2),
+            }
+            for d in day_viol
+        ],
         key=lambda x: x["date"],
     )
 

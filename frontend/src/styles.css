@@ -1,5 +1,5 @@
 /* =====================================================================
-   循证明鉴 · 现代紫调看板 UI（对齐参考设计）
+   医审星云 · 现代紫调看板 UI（对齐参考设计）
    圆角大卡片 + 柔阴影 + 紫色主色 + 粉彩点缀 + 侧栏品牌/搜索 + 浅色顶栏
    ===================================================================== */
 
@@ -417,3 +417,23 @@ textarea.ant-input { font-family: 'SF Mono', Menlo, Consolas, 'PingFang SC', mon
 
 .login-row { display: flex; align-items: center; margin: 2px 0 8px; }
 .login-row .ant-checkbox-wrapper { font-size: 13.5px; color: var(--ink-2); }
+
+/* ===== 监管看板加厚：hero 含迷你趋势 + 指标卡迷你折线 ===== */
+.hero { display: flex; align-items: center; gap: 26px; }
+.hero-main { flex: 1; min-width: 0; position: relative; z-index: 1; }
+.hero-aside { width: 280px; flex-shrink: 0; position: relative; z-index: 1; }
+.hero-spark-cap { font-size: 12px; opacity: .85; margin-bottom: 4px; font-weight: 500; }
+@media (max-width: 1100px) { .hero { flex-direction: column; align-items: stretch; } .hero-aside { width: auto; } }
+
+.metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.mcard { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 15px 18px 6px; box-shadow: var(--shadow-card); transition: box-shadow .15s, transform .15s; }
+.mcard:hover { box-shadow: var(--shadow-pop); transform: translateY(-2px); }
+.mcard-top { display: flex; align-items: center; justify-content: space-between; }
+.mcard-label { font-size: 13px; color: var(--ink-2); font-weight: 500; }
+.mcard-delta { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 20px; font-variant-numeric: tabular-nums; }
+.mcard-delta.up { color: #1fb673; background: rgba(31,182,115,.12); }
+.mcard-delta.down { color: #f0476a; background: rgba(240,71,106,.12); }
+.mcard-delta.flat { color: var(--ink-3); background: rgba(154,163,178,.14); }
+.mcard-val { font-size: 26px; font-weight: 800; color: var(--ink); margin-top: 6px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mcard-val .u { font-size: 14px; font-weight: 600; color: var(--ink-3); margin-left: 3px; }
+.mcard-spark { margin: 2px -8px 0; }

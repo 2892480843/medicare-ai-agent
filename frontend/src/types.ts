@@ -100,7 +100,7 @@ export interface Stats {
   by_type: { type: string; count: number }[]
   by_severity: { severity: string; count: number }[]
   top_drugs: { drug: string; count: number; amount: number }[]
-  by_day: { date: string; violations: number }[]
+  by_day: { date: string; violations: number; audits: number; amount: number }[]
 }
 
 export interface FeedbackRequest {

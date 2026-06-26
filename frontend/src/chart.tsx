@@ -57,6 +57,18 @@ export function ChartDefs() {
         <stop offset="0%" stopColor="#ec5e9e" stopOpacity="0.28" />
         <stop offset="100%" stopColor="#ec5e9e" stopOpacity="0" />
       </linearGradient>
+      <linearGradient id="gAreaTeal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#18bfc4" stopOpacity="0.28" />
+        <stop offset="100%" stopColor="#18bfc4" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="gAreaAmber" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#f3a32a" stopOpacity="0.32" />
+        <stop offset="100%" stopColor="#f3a32a" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="gHeroSpark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#ffffff" stopOpacity="0.04" />
+      </linearGradient>
     </defs>
     </svg>
   )

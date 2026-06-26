@@ -75,29 +75,32 @@ export function StatCard({
 
 /** 渐变概览横幅 */
 export function HeroCard({
-  title, value, unit, delta, sub, items,
+  title, value, unit, delta, sub, items, aside,
 }: {
   title: ReactNode; value: ReactNode; unit?: string; delta?: ReactNode; sub?: ReactNode
-  items?: { label: ReactNode; value: ReactNode }[]
+  items?: { label: ReactNode; value: ReactNode }[]; aside?: ReactNode
 }) {
   return (
     <div className="hero">
-      <div className="h-t">{title}</div>
-      <div className="hero-top">
-        <div className="h-v">{value}{unit && <span style={{ fontSize: 16, fontWeight: 600, opacity: 0.9, marginLeft: 4 }}>{unit}</span>}</div>
-        {delta && <span className="hero-delta">{delta}</span>}
-      </div>
-      {sub && <div className="h-d">{sub}</div>}
-      {items && items.length > 0 && (
-        <div className="hero-row">
-          {items.map((it, i) => (
-            <div className="hero-chip" key={i}>
-              <div className="l">{it.label}</div>
-              <div className="v">{it.value}</div>
-            </div>
-          ))}
+      <div className="hero-main">
+        <div className="h-t">{title}</div>
+        <div className="hero-top">
+          <div className="h-v">{value}{unit && <span style={{ fontSize: 16, fontWeight: 600, opacity: 0.9, marginLeft: 4 }}>{unit}</span>}</div>
+          {delta && <span className="hero-delta">{delta}</span>}
         </div>
-      )}
+        {sub && <div className="h-d">{sub}</div>}
+        {items && items.length > 0 && (
+          <div className="hero-row">
+            {items.map((it, i) => (
+              <div className="hero-chip" key={i}>
+                <div className="l">{it.label}</div>
+                <div className="v">{it.value}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      {aside && <div className="hero-aside">{aside}</div>}
     </div>
   )
 }

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   Button, Card, Col, Empty, Popconfirm, Row, Space, Statistic,
   Table, message,
 } from 'antd'
 import {
-  AlertOutlined, AuditOutlined, DashboardOutlined, DeleteOutlined,
-  DollarOutlined, ReloadOutlined, ThunderboltOutlined,
+  DashboardOutlined, DeleteOutlined, ReloadOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
-import { PageHeader } from '../ui'
+import { HeroCard, PageHeader } from '../ui'
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -38,6 +38,50 @@ const SEV_LABEL: Record<string, string> = {
   high: '高',
   medium: '中',
   low: '低',
+}
+
+const fmtCny = (n: number) => (n >= 10000 ? `${(n / 10000).toFixed(1)}万` : n.toFixed(0))
+
+type Day = { date: string; violations: number; audits: number; amount: number }
+
+/** 把日序列折成「近半段 vs 前半段」的趋势差，给指标卡一个真实的环比角标 */
+function trend(data: Day[], key: keyof Day): { cls: string; arrow: string; text: string } {
+  if (data.length < 2) return { cls: 'flat', arrow: '', text: '—' }
+  const mid = Math.ceil(data.length / 2)
+  const earlier = data.slice(0, mid).reduce((s, d) => s + (Number(d[key]) || 0), 0)
+  const recent = data.slice(mid).reduce((s, d) => s + (Number(d[key]) || 0), 0)
+  if (earlier === 0) return recent > 0 ? { cls: 'up', arrow: '▲', text: '新增' } : { cls: 'flat', arrow: '', text: '—' }
+  const pct = Math.round(((recent - earlier) / earlier) * 100)
+  if (pct === 0) return { cls: 'flat', arrow: '', text: '持平' }
+  return pct > 0
+    ? { cls: 'up', arrow: '▲', text: `${pct}%` }
+    : { cls: 'down', arrow: '▼', text: `${Math.abs(pct)}%` }
+}
+
+/** 指标卡：大数 + 真实环比角标 + 迷你折线 */
+function SparkCard({
+  label, value, unit, data, dataKey, stroke, fill,
+}: {
+  label: string; value: ReactNode; unit?: string; data: Day[]
+  dataKey: keyof Day; stroke: string; fill: string
+}) {
+  const t = trend(data, dataKey)
+  return (
+    <div className="mcard">
+      <div className="mcard-top">
+        <span className="mcard-label">{label}</span>
+        <span className={`mcard-delta ${t.cls}`}>{t.arrow ? `${t.arrow} ${t.text}` : t.text}</span>
+      </div>
+      <div className="mcard-val">{value}{unit && <span className="u">{unit}</span>}</div>
+      <div className="mcard-spark">
+        <ResponsiveContainer width="100%" height={48}>
+          <AreaChart data={data} margin={{ top: 3, right: 2, left: 2, bottom: 0 }}>
+            <Area type="monotone" dataKey={dataKey} stroke={stroke} strokeWidth={2} fill={fill} dot={false} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
 }
 
 export default function DashboardPage() {
@@ -141,51 +185,44 @@ export default function DashboardPage() {
           </Space>
         }
       />
-      <Row gutter={16} style={{ marginBottom: 16 }}>
-        <Col span={6}>
-          <Card className="stat-card stat-card-blue">
-            <div className="stat-icon"><AuditOutlined /></div>
-            <Statistic
-              title="累计稽核数"
-              value={stats.total_audits}
-              valueStyle={{ color: '#6d5ef0' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card className="stat-card stat-card-red">
-            <div className="stat-icon"><AlertOutlined /></div>
-            <Statistic
-              title="累计违规数"
-              value={stats.total_violations}
-              valueStyle={{ color: '#f0476a' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card className="stat-card stat-card-orange">
-            <div className="stat-icon"><DollarOutlined /></div>
-            <Statistic
-              title="估算违规金额"
-              value={stats.total_amount_cny}
-              prefix="¥"
-              precision={2}
-              valueStyle={{ color: '#f3a32a' }}
-            />
-          </Card>
-        </Col>
-        <Col span={6}>
-          <Card className="stat-card stat-card-green">
-            <div className="stat-icon"><ThunderboltOutlined /></div>
-            <Statistic
-              title="平均稽核耗时"
-              value={Math.round(stats.avg_duration_ms)}
-              suffix="ms"
-              valueStyle={{ color: '#1fb673' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      <div style={{ marginBottom: 16 }}>
+        <HeroCard
+          title="稽核运行总览"
+          value={stats.total_audits}
+          unit="笔稽核"
+          delta={<>命中 {stats.total_violations} 项违规</>}
+          sub={`实时单笔稽核 + 基金监管全流程态势 · 每 5 秒刷新${
+            regStats ? ` · 涉案风险敞口 ¥${fmtCny(regStats.suspect_exposure_cny)}` : ''
+          }`}
+          items={[
+            { label: '估算违规金额', value: `¥${fmtCny(stats.total_amount_cny)}` },
+            { label: '平均稽核耗时', value: `${Math.round(stats.avg_duration_ms)} ms` },
+            { label: '违规线索', value: regStats ? regStats.leads_total : '—' },
+            { label: '红黄牌机构', value: regStats ? regStats.red_yellow_orgs : '—' },
+          ]}
+          aside={
+            stats.by_day.length > 1 ? (
+              <>
+                <div className="hero-spark-cap">近 {stats.by_day.length} 日违规趋势</div>
+                <ResponsiveContainer width="100%" height={92}>
+                  <AreaChart data={stats.by_day} margin={{ top: 6, right: 4, left: 4, bottom: 0 }}>
+                    <Area type="monotone" dataKey="violations" stroke="#fff" strokeWidth={2.4}
+                      fill="url(#gHeroSpark)" dot={false} activeDot={{ r: 3, stroke: '#fff', fill: '#fff' }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </>
+            ) : undefined
+          }
+        />
+      </div>
+      <div className="metric-row">
+        <SparkCard label="每日稽核量" value={stats.total_audits} unit="笔"
+          data={stats.by_day} dataKey="audits" stroke="#7c6cf6" fill="url(#gAreaPurple)" />
+        <SparkCard label="每日违规数" value={stats.total_violations} unit="项"
+          data={stats.by_day} dataKey="violations" stroke="#ec5e9e" fill="url(#gAreaPink)" />
+        <SparkCard label="每日违规金额" value={`¥${fmtCny(stats.total_amount_cny)}`}
+          data={stats.by_day} dataKey="amount" stroke="#f3a32a" fill="url(#gAreaAmber)" />
+      </div>
 
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={12}>
