@@ -7,6 +7,7 @@ import { PageHeader } from '../ui'
 import InputPanel from '../components/InputPanel'
 import ViolationsPanel from '../components/ViolationsPanel'
 import EvidencePanel from '../components/EvidencePanel'
+import SimilarCasesPanel from '../components/SimilarCasesPanel'
 import { auditFromText, sendFeedback, reportUrl } from '../api'
 import type { AuditReport } from '../types'
 
@@ -131,6 +132,7 @@ export default function SingleAuditPage() {
               : null
           }
         />
+        {report && <SimilarCasesPanel caseId={report.case_id} />}
       </Col>
       </Row>
     </>

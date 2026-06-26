@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Card, Col, Row, Empty, Timeline, Spin } from 'antd'
 import { AlertOutlined, FireOutlined } from '@ant-design/icons'
 import { Pill } from '../ui'
+import { alertsSocketUrl } from '../api'
 
 interface District {
   district: string; claims: number; insurance_paid_cny: number
@@ -34,23 +35,98 @@ const cnTitle = (e: AlertEvent) => {
   return e.title
 }
 
+// 把事件总线领域事件(WebSocket /ws/alerts 推送)映射为预警流展示项
+function wsEventToAlert(ev: Record<string, any>): AlertEvent | null {
+  const ts = ev.occurred_at || new Date().toISOString()
+  const who = ev.actor ? ` · ${ev.actor}` : ''
+  switch (ev.event_type) {
+    case 'PrescriptionAudited': {
+      const hs = ev.high_severity_count || 0
+      return {
+        id: `aud-${ev.case_id}-${ts}`, ts, kind: 'audit',
+        level: hs >= 2 ? 'red' : hs >= 1 ? 'yellow' : 'blue',
+        title: `稽核完成 · ${ev.case_id}`,
+        desc: `引擎 ${ev.engine}｜${ev.violations_count} 违规${who}`,
+        score: ev.violations_count || 0,
+      }
+    }
+    case 'RiskFlagRaised':
+      return {
+        id: `risk-${ev.target_id}-${ts}`, ts, kind: ev.dimension || 'org_risk',
+        level: ev.level || 'yellow',
+        title: `风险标记 · ${ev.target_name || ev.target_id}`,
+        desc: `维度 ${ev.dimension}`, score: ev.risk_score || 0,
+      }
+    case 'FeedbackSubmitted':
+      return {
+        id: `fb-${ev.case_id}-${ts}`, ts, kind: 'feedback', level: 'blue',
+        title: `稽核反馈 · ${ev.case_id}`, desc: `判定 ${ev.verdict}${who}`, score: 0,
+      }
+    case 'BatchCompleted':
+      return {
+        id: `batch-${ev.batch_id}-${ts}`, ts, kind: 'batch',
+        level: ev.failed > 0 ? 'yellow' : 'blue',
+        title: `批量完成 · ${ev.batch_id}`,
+        desc: `共 ${ev.total}｜失败 ${ev.failed}`, score: 0,
+      }
+    default:
+      return null
+  }
+}
+
 export default function HeatmapAlerts() {
   const [districts, setDistricts] = useState<District[]>([])
   const [events, setEvents] = useState<AlertEvent[]>([])
   const [loading, setLoading] = useState(false)
+  const [live, setLive] = useState(false)
 
-  const load = () => {
+  // 热力图按 15s 刷新；预警流仅初始拉一次快照（之后靠 WebSocket 推送）
+  useEffect(() => {
     setLoading(true)
-    Promise.all([
-      fetch('/api/v1/regulation/heatmap/districts').then((r) => r.json()),
-      fetch('/api/v1/regulation/alerts/feed').then((r) => r.json()),
-    ]).then(([h, a]) => {
-      setDistricts(h.districts || [])
-      setEvents(a.events || [])
-    }).finally(() => setLoading(false))
-  }
+    fetch('/api/v1/regulation/alerts/feed')
+      .then((r) => r.json())
+      .then((a) => setEvents(a.events || []))
+      .catch(() => {})
+    const loadH = () =>
+      fetch('/api/v1/regulation/heatmap/districts')
+        .then((r) => r.json())
+        .then((h) => setDistricts(h.districts || []))
+        .catch(() => {})
+        .finally(() => setLoading(false))
+    loadH()
+    const id = setInterval(loadH, 15000)
+    return () => clearInterval(id)
+  }, [])
 
-  useEffect(() => { load(); const id = setInterval(load, 8000); return () => clearInterval(id) }, [])
+  // 实时预警流：WebSocket /ws/alerts（事件总线推送，断线自动重连）— P1/P14
+  useEffect(() => {
+    let ws: WebSocket | null = null
+    let retry: ReturnType<typeof setTimeout> | undefined
+    let closed = false
+    const connect = () => {
+      ws = new WebSocket(alertsSocketUrl())
+      ws.onopen = () => setLive(true)
+      ws.onmessage = (m) => {
+        try {
+          const a = wsEventToAlert(JSON.parse(m.data))
+          if (a) setEvents((prev) => [a, ...prev.filter((p) => p.id !== a.id)].slice(0, 60))
+        } catch {
+          /* ignore malformed frame */
+        }
+      }
+      ws.onclose = () => {
+        setLive(false)
+        if (!closed) retry = setTimeout(connect, 3000)
+      }
+      ws.onerror = () => ws?.close()
+    }
+    connect()
+    return () => {
+      closed = true
+      if (retry) clearTimeout(retry)
+      ws?.close()
+    }
+  }, [])
 
   const maxRisk = Math.max(1, ...districts.map((d) => d.risk_score))
 
@@ -96,7 +172,7 @@ export default function HeatmapAlerts() {
         <Card
           size="small"
           title={<span><AlertOutlined style={{ color: '#f3a32a' }} /> 实时风险预警流</span>}
-          extra={<Pill tone="blue">每 8 秒刷新</Pill>}
+          extra={<Pill tone={live ? 'blue' : 'amber'}>{live ? '● 实时推送' : '○ 重连中'}</Pill>}
         >
           <Spin spinning={loading}>
             {events.length === 0 ? (

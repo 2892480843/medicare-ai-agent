@@ -304,3 +304,39 @@ export async function archiveReport(caseId: string): Promise<ArchiveResult> {
   const { data } = await client.post(`/reports/audit/${caseId}/archive`)
   return data as ArchiveResult
 }
+
+// ===== P14 实时预警流 (WebSocket /ws/alerts) =====
+export function alertsSocketUrl(): string {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+  return `${proto}://${location.host}/api/v1/ws/alerts`
+}
+
+// ===== P15 相似历史判例 (pgvector 飞轮 /dashboard/similar) =====
+export interface SimilarCase {
+  case_id: string
+  text: string
+  verdict: string | null
+  similarity: number
+}
+export async function getSimilarCases(caseId: string, k = 5): Promise<SimilarCase[]> {
+  const { data } = await client.get(
+    `/dashboard/similar/${encodeURIComponent(caseId)}?k=${k}`,
+  )
+  return data.similar as SimilarCase[]
+}
+
+// ===== P16 转诊/回流链 (P5 递归 CTE /regulation/graph/referral) =====
+export interface ReferralChain {
+  org: string
+  hops: number
+  path: string[]
+}
+export async function getReferralChains(
+  org: string,
+  hops = 3,
+): Promise<{ start: string; engine: string; edges_total: number; reachable: ReferralChain[] }> {
+  const { data } = await client.get(
+    `/regulation/graph/referral?org=${encodeURIComponent(org)}&hops=${hops}`,
+  )
+  return data
+}
