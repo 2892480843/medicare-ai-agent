@@ -22,7 +22,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     label: '循证稽核',
     items: [
       { key: 'single', label: '单笔稽核', icon: <FileSearchOutlined /> },
-      { key: 'batch', label: '批量审核', icon: <AppstoreOutlined /> },
+      { key: 'batch', label: '批量稽核', icon: <AppstoreOutlined /> },
     ],
   },
   {

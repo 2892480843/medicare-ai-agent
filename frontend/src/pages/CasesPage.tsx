@@ -104,7 +104,7 @@ export default function CasesPage() {
           columns={[
             { title: '病例', dataIndex: 'case_id', width: 120 },
             {
-              title: '审核时间', dataIndex: 'audited_at', width: 180,
+              title: '稽核时间', dataIndex: 'audited_at', width: 180,
               render: (s: string) => new Date(s).toLocaleString('zh-CN'),
             },
             {
