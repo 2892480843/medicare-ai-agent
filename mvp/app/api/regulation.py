@@ -12,6 +12,7 @@ from app.core.logger import logger
 from app.models.settlement import Lead
 from app.services.regulation.anomaly import discover_novel_anomalies, make_rule
 from app.services.regulation.iforest import detect_iforest_anomalies
+from app.services.regulation.dip_auditor import audit_dip
 from app.services.regulation.drg_auditor import audit_drg
 from app.services.regulation.fraud_detector import detect_fraud
 from app.services.regulation.lead_miner import mine_leads
@@ -205,6 +206,24 @@ async def run_drg_audit() -> dict:
         [l.model_dump() for l in leads], module="drg_auditor"
     )
     logger.info(f"[F11] detected {len(leads)} DRG issues")
+    return {
+        "detected": len(leads),
+        "high": sum(1 for l in leads if l.severity == "high"),
+        "issues": [l.lead_type for l in leads],
+        "leads": [l.model_dump() for l in leads[:20]],
+    }
+
+
+@router.post("/dip/audit")
+async def run_dip_audit() -> dict:
+    """Run F11(DIP) 病种分值付费监管 over current settlement data."""
+    claims = await _ensure_settlements()
+    leads = audit_dip(claims)
+    store = get_store()
+    await store.replace_leads(
+        [l.model_dump() for l in leads], module="dip_auditor"
+    )
+    logger.info(f"[F11/DIP] detected {len(leads)} DIP issues")
     return {
         "detected": len(leads),
         "high": sum(1 for l in leads if l.severity == "high"),

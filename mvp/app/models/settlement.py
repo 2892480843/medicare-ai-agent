@@ -60,7 +60,7 @@ class LeadEvidence(BaseModel):
 class Lead(BaseModel):
     """A mined violation lead (F9) — a suspicious cluster worth investigating."""
     id: str
-    module: Literal["lead_miner", "fraud_detector", "drg_auditor", "anomaly"]
+    module: Literal["lead_miner", "fraud_detector", "drg_auditor", "dip_auditor", "anomaly"]
     lead_type: str                     # e.g. drug_dx_anomaly, split_hospitalization
     org_id: str | None = None
     org_name: str | None = None

@@ -19,6 +19,7 @@ from uuid import uuid4
 from app.core.logger import logger
 from app.models.settlement import Lead, LeadEvidence
 from app.services.regulation.anomaly import discover_novel_anomalies
+from app.services.regulation.dip_auditor import audit_dip
 from app.services.regulation.drg_auditor import audit_drg
 from app.services.regulation.fraud_detector import detect_fraud
 from app.services.regulation.iforest import detect_iforest_anomalies
@@ -182,6 +183,7 @@ def build_default_registry() -> DetectorRegistry:
     reg.register(_FnDetector("lead_miner", mine_leads))
     reg.register(_FnDetector("fraud_detector", detect_fraud))
     reg.register(_FnDetector("drg_auditor", audit_drg))
+    reg.register(_FnDetector("dip_auditor", audit_dip))
     reg.register(_FnDetector("anomaly", discover_novel_anomalies))
     reg.register(_FnDetector(
         "iforest", detect_iforest_anomalies,

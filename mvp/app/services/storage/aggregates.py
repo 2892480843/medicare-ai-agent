@@ -69,6 +69,8 @@ _CAT_MAP = {
     "referral_kickback": "骗保行为",
     "drg_upcoding": "DRG违规", "low_bar_admission": "DRG违规",
     "service_skimming": "DRG违规",
+    "dip_point_inflation": "DRG违规", "dip_surplus_admission": "DRG违规",
+    "dip_severe_pushout": "DRG违规",
     "drug_dx_anomaly": "用药违规", "doctor_outlier": "用药违规",
     "org_cost_outlier": "用药违规", "drug_surge": "用药违规",
     "novel_pattern": "异常线索",

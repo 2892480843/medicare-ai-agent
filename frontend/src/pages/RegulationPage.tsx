@@ -14,7 +14,7 @@ import {
 import LeadTable from '../components/LeadTable'
 import {
   discoverAnomalies, getDrgHealth, getFundRisk, getOrgRisk, getRegulationOverview,
-  listLeads, promoteRule, runDrgAudit, runFraudScan, runFullPipeline,
+  listLeads, promoteRule, runDrgAudit, runDipAudit, runFraudScan, runFullPipeline,
   runLeadMining, runRiskAssess, seedRegulation,
 } from '../api'
 import type { FundRisk, Lead, OrgCard, PipelineSummary } from '../types'
@@ -30,6 +30,7 @@ export default function RegulationPage() {
   const [leads, setLeads] = useState<Lead[]>([])
   const [fraudLeads, setFraudLeads] = useState<Lead[]>([])
   const [drgLeads, setDrgLeads] = useState<Lead[]>([])
+  const [dipLeads, setDipLeads] = useState<Lead[]>([])
   const [anomalyLeads, setAnomalyLeads] = useState<Lead[]>([])
   const [fund, setFund] = useState<FundRisk | null>(null)
   const [orgs, setOrgs] = useState<OrgCard[]>([])
@@ -42,12 +43,13 @@ export default function RegulationPage() {
     // if data already exists, pre-load each tab's saved results so the page
     // is populated on first visit instead of blank-until-button-clicked.
     if (ov && ov.claims_total > 0) {
-      const [l, f, d] = await Promise.all([
+      const [l, f, d, dip] = await Promise.all([
         listLeads('lead_miner').catch(() => []),
         listLeads('fraud_detector').catch(() => []),
         listLeads('drg_auditor').catch(() => []),
+        listLeads('dip_auditor').catch(() => []),
       ])
-      setLeads(l); setFraudLeads(f); setDrgLeads(d)
+      setLeads(l); setFraudLeads(f); setDrgLeads(d); setDipLeads(dip)
       // restore a pipeline summary if leads already exist
       if (ov.leads_total > 0) {
         setPipeline({
@@ -93,12 +95,13 @@ export default function RegulationPage() {
     try { return await listLeads(module) } catch { return [] }
   }
 
-  const doScan = async (kind: 'lead' | 'fraud' | 'drg' | 'risk') => {
+  const doScan = async (kind: 'lead' | 'fraud' | 'drg' | 'dip' | 'risk') => {
     setBusy(true)
     try {
       if (kind === 'lead') { await runLeadMining(); setLeads(await loadLeads('lead_miner')) }
       else if (kind === 'fraud') { await runFraudScan(); setFraudLeads(await loadLeads('fraud_detector')) }
       else if (kind === 'drg') { await runDrgAudit(); setDrgLeads(await loadLeads('drg_auditor')); setDrgHealth(await getDrgHealth()) }
+      else if (kind === 'dip') { await runDipAudit(); setDipLeads(await loadLeads('dip_auditor')) }
       else { await runRiskAssess(); setFund(await getFundRisk()); setOrgs(await getOrgRisk()) }
       message.success('扫描完成')
       await refreshOverview()
@@ -200,6 +203,7 @@ export default function RegulationPage() {
                   <>
                     <Space style={{ marginBottom: 12 }}>
                       <Button type="primary" icon={<BankOutlined />} loading={busy} onClick={() => doScan('drg')}>DRG 审核（F11）</Button>
+                      <Button icon={<BankOutlined />} loading={busy} onClick={() => doScan('dip')}>DIP 审核（病种分值）</Button>
                     </Space>
                     {drgHealth && (
                       <Card size="small" title={`机构 DRG 健康度（整体 CMI ${drgHealth.overall_cmi}）`} style={{ marginBottom: 12 }}>
@@ -213,7 +217,14 @@ export default function RegulationPage() {
                           ]} />
                       </Card>
                     )}
+                    <div style={{ fontSize: 12, color: 'var(--ink-3)', margin: '2px 0 6px' }}>
+                      DRG 高编 / 低标入院 / 推诿（CMI 权重视角）
+                    </div>
                     <LeadTable leads={drgLeads} loading={busy} />
+                    <div style={{ fontSize: 12, color: 'var(--ink-3)', margin: '16px 0 6px' }}>
+                      DIP 分值套高 / 结余冲动入院 / 推诿重症（病种分值结余视角）
+                    </div>
+                    <LeadTable leads={dipLeads} loading={busy} />
                   </>
                 ),
               },

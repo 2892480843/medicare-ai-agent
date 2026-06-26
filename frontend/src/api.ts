@@ -170,6 +170,11 @@ export async function runDrgAudit() {
   return data as { detected: number; high: number; issues: string[]; leads: Lead[] }
 }
 
+export async function runDipAudit() {
+  const { data } = await client.post('/regulation/dip/audit')
+  return data as { detected: number; high: number; issues: string[]; leads: Lead[] }
+}
+
 export async function runRiskAssess() {
   const { data } = await client.post('/regulation/risk/assess')
   return data as { fund: FundRisk; orgs: OrgCard[]; flags_total: number }
