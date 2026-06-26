@@ -37,7 +37,7 @@ export default function SystemPage() {
             { title: 'Agent', dataIndex: 'role' },
             { title: '输入', dataIndex: 'input' },
             { title: '输出', dataIndex: 'output' },
-            { title: 'name', dataIndex: 'name', render: (v: string) => <Tag>{v}</Tag> },
+            { title: '代号', dataIndex: 'name', render: (v: string) => <Tag>{v}</Tag> },
           ]}
         />
       </Card>
