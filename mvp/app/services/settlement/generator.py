@@ -220,12 +220,39 @@ def generate_settlements(seed: int = 2026) -> list[Settlement]:
     # Post-pass: mark split-hospitalization — for each org+patient-ish key,
     # if two inpatient claims of the planted type fall within 15 days, flag the 2nd.
     _mark_split_readmissions(out, rng)
+    _plant_referral_ring(out)
 
     logger.info(
         f"[settlement] generated {len(out)} claims; "
         f"planted anomalies: {sum(1 for s in out if s.fraud_tag != 'none')}"
     )
     return out
+
+
+def _plant_referral_ring(claims: list[Settlement]) -> None:
+    """转诊/回流环：让少数医生执业于多家机构（共享医生边），形成可追踪的多跳转诊链。
+    现实意义——医生跨机构执业 / 患者被引流，是转诊回流网络的核心识别信号。"""
+    ring = [
+        ("DR-RING-甲", ["ORG-01", "ORG-02"]),
+        ("DR-RING-乙", ["ORG-02", "ORG-03"]),
+        ("DR-RING-丙", ["ORG-03", "ORG-04"]),
+        ("DR-RING-丁", ["ORG-06", "ORG-02"]),
+    ]
+    by_org: dict[str, list[Settlement]] = {}
+    for s in claims:
+        by_org.setdefault(s.org_id, []).append(s)
+    cursor: dict[str, int] = {}
+    for doc, orgs in ring:
+        for org in orgs:
+            group = by_org.get(org, [])
+            i = cursor.get(org, 0)
+            assigned = 0
+            while i < len(group) and assigned < 2:
+                group[i].doctor_id = doc
+                group[i].doctor_name = f"{doc}医师"
+                i += 1
+                assigned += 1
+            cursor[org] = i
 
 
 def _mark_split_readmissions(claims: list[Settlement], rng: random.Random):
