@@ -327,7 +327,7 @@ class RuleBasedAuditor:
                                    f"实际 {daily:.0f}mg/日"],
                     ))
             # Digoxin in elderly: >0.25mg single dose is too much
-            if "地高辛" in drug and age >= 65 and amt and "mg" in (dose or "") and amt > 250:
+            if "地高辛" in drug and age and age >= 65 and amt and "mg" in (dose or "") and amt > 250:
                 out.append(self._mk_violation(
                     rx, "overdose", drug,
                     f"老年（{age}岁）地高辛单次 {dose}，超过 0.25mg/日上限。",

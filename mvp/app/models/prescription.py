@@ -26,10 +26,40 @@ class PatientLabs(BaseModel):
 
 
 class Patient(BaseModel):
-    age: int = Field(ge=0, le=120)
-    gender: Literal["M", "F"]
+    # 真实临床文本常缺人口学信息：age=None / gender="U" 表示未提供，不应让整次稽核失败。
+    age: int | None = Field(default=None, ge=0, le=120)
+    gender: Literal["M", "F", "U"] = "U"
     special: list[str] = Field(default_factory=list)
     labs: PatientLabs = Field(default_factory=PatientLabs)
+
+    @field_validator("age", mode="before")
+    @classmethod
+    def _coerce_age(cls, v):
+        if v is None or v == "":
+            return None
+        if isinstance(v, int):
+            return v
+        m = re.search(r"\d+", str(v))   # "28岁" → 28
+        return int(m.group()) if m else None
+
+    @field_validator("gender", mode="before")
+    @classmethod
+    def _coerce_gender(cls, v):
+        s = str(v).strip().upper() if v is not None else ""
+        if s in ("M", "MALE", "男"):
+            return "M"
+        if s in ("F", "FEMALE", "女"):
+            return "F"
+        return "U"   # 未知/未提供
+
+    @field_validator("special", mode="before")
+    @classmethod
+    def _coerce_special(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            return [v] if v.strip() else []
+        return list(v)
 
 
 class Diagnosis(BaseModel):
