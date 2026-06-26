@@ -72,5 +72,11 @@ async def archive_audit_pdf(case_id: str) -> dict:
         raise HTTPException(404, f"audit not found: {case_id}")
     pdf = render_pdf_bytes(audit)
     key = f"reports/{case_id}.pdf"
-    uri = get_object_store().put(key, pdf, content_type="application/pdf")
-    return {"case_id": case_id, "key": key, "url": uri, "bytes": len(pdf)}
+    storage_uri = get_object_store().put(key, pdf, content_type="application/pdf")
+    return {
+        "case_id": case_id,
+        "key": key,
+        "url": f"/api/v1/files/{key}",   # app-retrievable regardless of backend
+        "storage_uri": storage_uri,      # backend-native (file path / s3://)
+        "bytes": len(pdf),
+    }

@@ -59,6 +59,8 @@ class Settings(BaseSettings):
     s3_bucket: str = "evidence-lens"
     s3_endpoint: str = ""                  # 留空=AWS；MinIO 填 http://minio:9000
     s3_region: str = ""
+    s3_access_key: str = ""                # MinIO 默认 minioadmin
+    s3_secret_key: str = ""
 
     # ── Event bus (P0/P1) ─────────────────────────────────────
     # "memory" (default, in-process) | "redis" (Redis Streams, cross-process)

@@ -51,13 +51,47 @@ class LocalObjectStore:
 class S3ObjectStore:
     """S3 / S3-compatible (MinIO) store. boto3 imported lazily (optional dep)."""
 
-    def __init__(self, bucket: str, endpoint: str | None = None, region: str | None = None) -> None:
+    def __init__(
+        self,
+        bucket: str,
+        endpoint: str | None = None,
+        region: str | None = None,
+        access_key: str | None = None,
+        secret_key: str | None = None,
+    ) -> None:
         import boto3  # optional
+        from botocore.client import Config
 
         self.bucket = bucket
         self._s3 = boto3.client(
-            "s3", endpoint_url=endpoint or None, region_name=region or None
+            "s3",
+            endpoint_url=endpoint or None,
+            region_name=region or None,
+            aws_access_key_id=access_key or None,
+            aws_secret_access_key=secret_key or None,
+            config=Config(signature_version="s3v4"),
         )
+        self._ensure_bucket()
+
+    def _ensure_bucket(self) -> None:
+        import time
+
+        last: Exception | None = None
+        for attempt in range(5):  # tolerate MinIO startup lag
+            try:
+                self._s3.head_bucket(Bucket=self.bucket)
+                return
+            except Exception:
+                pass
+            try:
+                self._s3.create_bucket(Bucket=self.bucket)
+                logger.info(f"[object_store] created bucket {self.bucket}")
+                return
+            except Exception as e:
+                last = e
+                time.sleep(1)
+        # total failure → raise so the factory falls back to local
+        raise RuntimeError(f"cannot reach object store / ensure bucket: {last}")
 
     def put(self, key: str, data: bytes, content_type: str = "application/octet-stream") -> str:
         self._s3.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type)
@@ -90,7 +124,11 @@ def get_object_store() -> ObjectStore:
         if backend == "s3":
             try:
                 _obj_store = S3ObjectStore(
-                    settings.s3_bucket, settings.s3_endpoint, settings.s3_region
+                    settings.s3_bucket,
+                    settings.s3_endpoint,
+                    settings.s3_region,
+                    settings.s3_access_key,
+                    settings.s3_secret_key,
                 )
                 logger.info(f"[object_store] backend=s3 bucket={settings.s3_bucket}")
                 return _obj_store

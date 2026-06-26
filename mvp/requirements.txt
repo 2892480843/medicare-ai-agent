@@ -28,6 +28,8 @@ pyjwt>=2.8.0
 prometheus-client>=0.20.0
 # P9 数据库迁移（生产用 alembic upgrade head 替代 create_all）：
 alembic>=1.13.0
+# P10 对象存储 S3/MinIO（OBJECT_STORE_BACKEND=s3 时需要；local 后端不需要）：
+boto3>=1.34.0
 
 # ──────────────────────────────────────────────────────────────
 # 运行 / 测试说明
