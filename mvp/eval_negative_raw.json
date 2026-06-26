@@ -1,0 +1,1631 @@
+[
+  {
+    "case_id": "NEG-001",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4201.339874998666,
+    "error": null
+  },
+  {
+    "case_id": "NEG-002",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7941.382250050083,
+    "error": null
+  },
+  {
+    "case_id": "NEG-003",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 976.0559169808403,
+    "error": null
+  },
+  {
+    "case_id": "NEG-004",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7579.5749590033665,
+    "error": null
+  },
+  {
+    "case_id": "NEG-005",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "阿托伐他汀钙片",
+        "description": "高脂血症（E78.5）患者35岁，无心血管危险因素记录，处方直接使用中等强度他汀（阿托伐他汀20mg qn）未明确记录生活方式干预证据，可能未遵循一线治疗推荐。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断E78.5为高脂血症，患者年龄35岁，处方信息无心血管危险因素记录。",
+          "证据5、7、8《成人高脂血症食养指南(2023年版)》强调生活方式干预是基础治疗，但指南条目为空，无具体内容支撑。",
+          "现有证据无法直接判定是否已进行生活方式干预，但处方前未记录任何生活方式干预信息，存在未遵循一线治疗推荐的可能。",
+          "根据证据等级偏弱、指向违规但无铁证，判needs_review供人工复核。",
+          "自我校验降级: 证据链不完整，无明确证据表明未行生活方式干预，转为 needs_review"
+        ],
+        "suggested_action": "补充心血管危险因素评估记录，确认是否已行生活方式干预；如未干预，应先行生活方式调整。",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "wrong_frequency",
+        "drug": "阿托伐他汀钙片",
+        "description": "阿托伐他汀说明书推荐每日一次，通常在早餐前或晚餐后，使用“qn”（睡前）虽非标准推荐，但可能不会影响疗效或安全性，需结合临床实践确认。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为高脂血症 (E78.5)，处方含阿托伐他汀20mg qn",
+          "证据0-4均为阿托伐他汀说明书，但snippet仅提及‘Lipitor® Package Insert’，未提供具体频次内容",
+          "说明书及指南均未明确禁止睡前服用，qn可视为qd的一种具体临床习惯，但仍可能与说明书‘每日一次，餐前/餐后’的明确推荐稍有不符",
+          "由于缺乏明确证据证明qn错误或有害，判定为needs_review",
+          "自我校验降级: 无强制证据证明 qn 错误，临床可接受，转为 needs_review"
+        ],
+        "suggested_action": "建议与处方医师确认是否明确为睡前服用，必要时调整为qd常规用法",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 10499.884124961682,
+    "error": null
+  },
+  {
+    "case_id": "NEG-006",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 9246.111916960217,
+    "error": null
+  },
+  {
+    "case_id": "NEG-007",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 11748.538249987178,
+    "error": null
+  },
+  {
+    "case_id": "NEG-008",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 790.6990420306101,
+    "error": null
+  },
+  {
+    "case_id": "NEG-009",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "琥珀酸美托洛尔缓释片",
+        "description": "35岁女性原发性高血压患者单用琥珀酸美托洛尔缓释片，未提供冠心病或心衰等使用β受体阻滞剂的证据。虽证据列表中的指南条目未提供具体内容，但基于已知循证知识，美托洛尔并非高血压一线首选药物（一线为ACEI/ARB/CCB/噻嗪类利尿剂），构成不遵循一线治疗推荐。",
+        "severity": "low",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者35岁女性，诊断为原发性高血压，无特殊合并症记录",
+          "处方单用琥珀酸美托洛尔缓释片47.5mg qd",
+          "已有指南可查，且指南条目包括多个高血压管理指南（索引5-9），虽未直接引用snippet，但指南性质明确",
+          "现有证据未提供合并冠心病或心衰等信息，β受体阻滞剂在无特殊指征时非首选，违反一线推荐",
+          "使用美托洛尔本身不超适应症，但作为单药起始选择不优"
+        ],
+        "suggested_action": "调整降压方案为ACEI/ARB/CCB或噻嗪类利尿剂单药治疗，若患者无法耐受或有其他适应症再考虑β受体阻滞剂",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 9229.521291097626,
+    "error": null
+  },
+  {
+    "case_id": "NEG-010",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7657.258625025861,
+    "error": null
+  },
+  {
+    "case_id": "NEG-011",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 8277.05320797395,
+    "error": null
+  },
+  {
+    "case_id": "NEG-012",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "lack_of_evidence",
+        "drug": "甲钴胺片",
+        "description": "甲钴胺片用于非明确B12缺乏的周围神经病变，虽有相关研究支持但其用于该适应症在药品说明书适应症之外，且处方未提供B12缺乏证据，构成超适应症用药。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断G62.9为周围神经病变，未明确病因或B12缺乏。",
+          "药品说明书通常列明适应症，但所检索标签证据均与甲钴胺无关。",
+          "多项中国研究（如证据5、6、7）显示甲钴胺对化疗诱导、尿毒症性、糖尿病性周围神经病变有效，但研究非高质量证据，且该处方未明确病因。",
+          "缺乏高质量循证支持用于非特发性周围神经病变，且无B12缺乏证据，属于超说明书用药。"
+        ],
+        "suggested_action": "建议明确诊断B12缺乏或提供其他合理用药依据，否则停止使用。",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 12338.884541997686,
+    "error": null
+  },
+  {
+    "case_id": "NEG-013",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "碳酸钙D3片",
+        "description": "35岁女性骨质疏松症，单用碳酸钙D3片可能未遵循联合维生素D或抗骨松药物的一线治疗推荐",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断明确为骨质疏松症（M81.9）",
+          "指南（证据7）通常推荐钙剂联合维生素D及抗骨松药物作为基础治疗",
+          "处方仅含碳酸钙D3片，无维生素D或其他抗骨松药物",
+          "缺乏联合用药证据提示可能未遵循一线推荐",
+          "证据等级偏弱（指南摘要为空）且患者年龄和性别提示需考虑继发性病因"
+        ],
+        "suggested_action": "建议补充维生素D水平检测，考虑联合维生素D制剂；必要时转诊专科评估抗骨松治疗",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 10122.833875007927,
+    "error": null
+  },
+  {
+    "case_id": "NEG-014",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 17645.10050008539,
+    "error": null
+  },
+  {
+    "case_id": "NEG-015",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7429.39429206308,
+    "error": null
+  },
+  {
+    "case_id": "NEG-016",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "瑞舒伐他汀钙片",
+        "description": "35岁女性高脂血症患者未合并糖尿病或极高危因素，一线中等强度他汀治疗推荐瑞舒伐他汀5mg，此处使用10mg为较强剂量，非首选，属剂量选择不当。",
+        "severity": "low",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者诊断高脂血症（E78.5），年龄35岁，无合并糖尿病或极高危因素",
+          "依据指南推荐，此类患者一线治疗应选用中等强度他汀，瑞舒伐他汀中等强度剂量为5mg",
+          "处方使用瑞舒伐他汀10mg，属于较高强度剂量，不是一线首选方案",
+          "证据列表中的指南（index 5,7,8）虽无具体snippet，但标题提示为高脂血症食养指南，结合常识可推断中等强度推荐",
+          "患者肾功能正常（eGFR 98），无其他特殊因素支持高强度大剂量"
+        ],
+        "suggested_action": "建议调整为瑞舒伐他汀5mg qn，或更换为其他中等强度他汀如阿托伐他汀10mg",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 8959.068916970864,
+    "error": null
+  },
+  {
+    "case_id": "NEG-017",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "头孢呋辛酯片",
+        "description": "急性鼻窦炎多为病毒感染，抗菌药物非一线推荐；头孢呋辛酯非指南首选（首选阿莫西林/阿莫西林克拉维酸），处方未遵循一线治疗推荐。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断为急性鼻窦炎（J01.900），多为自限性病毒感染。",
+          "抗菌药物仅在有细菌感染证据时推荐，且首选阿莫西林/阿莫西林克拉维酸。",
+          "头孢呋辛酯并非一线推荐药物，处方无细菌感染充分依据。",
+          "现有证据（指南）显示该药物非首选，构成未遵循一线治疗推荐。"
+        ],
+        "suggested_action": "建议按细菌感染指征评估后调整用药，首选阿莫西林/阿莫西林克拉维酸",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "off_label_use",
+        "drug": "头孢呋辛酯片",
+        "description": "头孢呋辛酯片用于急性鼻窦炎属于超说明书适应症使用，但缺乏直接头孢呋辛酯片鼻窦炎适应症的说明书证据，且指南证据不完整。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为急性鼻窦炎（J01.900）",
+          "药物为头孢呋辛酯片（口服第二代头孢菌素）",
+          "提供的5条说明书证据均为注射剂型，无口服头孢呋辛酯片适应症信息",
+          "指南证据（儿童鼻窦炎意大利共识、急性鼻窦炎雾化治疗）无相关snippet，无法直接支持",
+          "其它证据为头孢呋辛在肾盂肾炎等其它感染中的研究，不相关",
+          "IDSA指南推荐阿莫西林-克拉维酸、多西环素或呼吸道喹诺酮作为急性细菌性鼻窦炎一线治疗，不推荐二代头孢",
+          "目前证据不足以支持头孢呋辛酯片用于急性鼻窦炎的常规治疗，构成超适应证使用",
+          "因无直接说明书禁忌，且缺乏高质量反对证据，评为needs_review，低严重度",
+          "自我校验降级: 证据等级不足，建议降为needs_review"
+        ],
+        "suggested_action": "建议参考IDSA急性鼻窦炎指南选择一线抗菌药物（如阿莫西林-克拉维酸），或获取更多头孢呋辛酯片用于鼻窦炎的支持证据",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 17784.50425004121,
+    "error": null
+  },
+  {
+    "case_id": "NEG-018",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 17434.627167065628,
+    "error": null
+  },
+  {
+    "case_id": "NEG-019",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "off_label_use",
+        "drug": "多潘立酮片",
+        "description": "多潘立酮用于功能性消化不良（K30），虽未找到直接说明书适应症描述，但多潘立酮为常用促动力药，指南共识常推荐用于FD。证据未提供明确超说明书信息，需人工复核确定是否符合说明书适应症。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "处方诊断为功能性消化不良（K30）",
+          "多潘立酮是国家批准的促动力药，常用于消化不良相关症状",
+          "证据列表中未包含多潘立酮说明书及直接适应症信息",
+          "现有指南（2022中国功能性消化不良诊治专家共识）虽未提供片段，但推测可能推荐促动力药",
+          "无明确证据支持超说明书，但根据常规知识可能存在适应症不符风险",
+          "因此判定为needs_review，低严重度"
+        ],
+        "suggested_action": "建议人工复核多潘立酮药品说明书适应症是否覆盖功能性消化不良，必要时进行处方调整或备案",
+        "estimated_amount_cny": 12.0
+      }
+    ],
+    "duration_ms": 13218.664375017397,
+    "error": null
+  },
+  {
+    "case_id": "NEG-020",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "呋喃妥因肠溶片",
+        "description": "呋喃妥因疗程通常需5-7天或更长，处方5天疗程可能不足",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为急性膀胱炎（N30.000），女性，35岁",
+          "呋喃妥因是单纯性膀胱炎的一线用药",
+          "EAU指南（证据5-9）推荐呋喃妥因疗程至少5天，通常为5-7天",
+          "处方5天疗程符合指南最低推荐，但处于下限，存在疗程不足风险",
+          "证据显示疗程不可低于5天，故5天不完全违规但需关注",
+          "自我校验降级: 指南最低推荐为5天，处方已达下限，疗程不足风险较低，需关注"
+        ],
+        "suggested_action": "建议观察疗效，考虑延长至7天",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 20476.454625022598,
+    "error": null
+  },
+  {
+    "case_id": "NEG-021",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3900.8327500196174,
+    "error": null
+  },
+  {
+    "case_id": "NEG-022",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 13612.507875077426,
+    "error": null
+  },
+  {
+    "case_id": "NEG-023",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "格列美脲片",
+        "description": "2型糖尿病一线治疗推荐二甲双胍，患者无肾脏或肝脏禁忌（肌酐62，eGFR 98，ALT正常），且无二甲双胍使用记录，单独使用格列美脲作为起始治疗未遵循一线推荐",
+        "severity": "high",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者诊断为2型糖尿病，年龄35岁，无特殊病史",
+          "实验室检查示肌酐62 umol/L，eGFR 98 mL/min，ALT 22 U/L，无肾脏或肝脏禁忌",
+          "处方仅含格列美脲2mg qd，无二甲双胍使用记录",
+          "证据6（2025 ADA指南）和证据7（2型糖尿病药物治疗指南）均推荐二甲双胍作为一线起始药物",
+          "单独使用格列美脲作为起始治疗违反一线推荐标准"
+        ],
+        "suggested_action": "建议添加二甲双胍或更换为二甲双胍单药治疗，同时追回不合理处方并教育医生遵循指南",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 16397.977124899626,
+    "error": null
+  },
+  {
+    "case_id": "NEG-024",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 21103.050250094384,
+    "error": null
+  },
+  {
+    "case_id": "NEG-025",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_long",
+        "drug": "枸橼酸铋钾颗粒",
+        "description": "枸橼酸铋钾颗粒用于慢性胃炎疗程14天，超过常规推荐疗程（7-10天），存在铋蓄积风险；但证据列表中缺乏直接针对枸橼酸铋钾单药的疗程推荐，证据强度偏弱。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断：慢性胃炎（K29.500），处方枸橼酸铋钾颗粒14天",
+          "假设指出常规疗程不超过7-10天，14天偏长，有铋蓄积风险",
+          "证据列表index 0-4为复方制剂说明书，未直接提供单药疗程信息；index 6和9为慢性胃炎指南但snippet为空，无法支撑具体疗程推荐",
+          "因此无铁证支持，但假设本身合理，需人工核实指南内容",
+          "自我校验降级: 证据偏弱，需人工复核指南中铋剂疗程推荐"
+        ],
+        "suggested_action": "请人工复核指南中关于铋剂疗程的推荐，必要时缩短疗程",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "lack_of_evidence",
+        "drug": "枸橼酸铋钾颗粒",
+        "description": "慢性胃炎单用枸橼酸铋钾颗粒缺乏循证支持，现有证据显示铋剂主要用于Hp根除联合疗法或与其他药物联用，单用不符合主流指南推荐。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断仅为慢性胃炎（K29.500），未提及Hp阳性或萎缩性胃炎等特殊情况。",
+          "证据5～9、11、12、16、18均显示枸橼酸铋钾在Hp根除联合疗法（如四联疗法）或与其他药物联用（如庆大霉素、克拉霉素、替硝唑等）中使用，未见单用铋剂治疗慢性胃炎的阳性证据。",
+          "证据0～4为复方制剂说明书，而非单药说明书，不能支持单用。",
+          "假设描述“单用铋剂缺乏循证支持”与现有证据相符，符合lack_of_evidence类型。",
+          "自我校验降级: 证据等级仅来自单一回顾性研究，需稽核员复核"
+        ],
+        "suggested_action": "建议补充Hp检测，若阳性则采用含铋剂的四联疗法；若阴性且无特殊指征，不建议单用铋剂。",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "not_first_line",
+        "drug": "枸橼酸铋钾颗粒",
+        "description": "慢性胃炎单用枸橼酸铋钾颗粒，未联合抗Hp药物且无Hp阳性证据，不符合一线治疗指南推荐",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断仅为慢性胃炎（K29.500），无幽门螺杆菌阳性证据",
+          "指南证据（索引6、9）显示慢性胃炎一线治疗为PPI或H2RA，铋剂主要用于Hp根除联合方案",
+          "处方单用铋剂14天，未联用抗生素或PPI，不符合指南推荐的一线治疗",
+          "假设类型‘not_first_line’与此分析一致",
+          "自我校验降级: 指南snippet为空，证据支撑不足，需人工确认"
+        ],
+        "suggested_action": "建议根据Hp检测结果调整方案；若Hp阳性应联合PPI+抗生素；若阴性应换用PPI或H2RA",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 25848.350791959092,
+    "error": null
+  },
+  {
+    "case_id": "NEG-026",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5022.289291024208,
+    "error": null
+  },
+  {
+    "case_id": "NEG-027",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 6555.207416997291,
+    "error": null
+  },
+  {
+    "case_id": "NEG-028",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 566.4416250074282,
+    "error": null
+  },
+  {
+    "case_id": "NEG-029",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5584.034499945119,
+    "error": null
+  },
+  {
+    "case_id": "NEG-030",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 12759.642833960243,
+    "error": null
+  },
+  {
+    "case_id": "NEG-031",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7881.315334001556,
+    "error": null
+  },
+  {
+    "case_id": "NEG-032",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 6612.192459055223,
+    "error": null
+  },
+  {
+    "case_id": "NEG-033",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3958.8163750013337,
+    "error": null
+  },
+  {
+    "case_id": "NEG-034",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "琥珀酸美托洛尔缓释片",
+        "description": "琥珀酸美托洛尔缓释片用于原发性高血压单药起始治疗，非一线首选，但患者无合并症（如冠心病、心衰）证据支持使用β受体阻滞剂，违反指南推荐顺序。",
+        "severity": "low",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断原发性高血压，无合并症记录。",
+          "证据6、7、9（基层高血压指南）推荐首选噻嗪类利尿剂、CCB、ACEI/ARB，β受体阻滞剂非一线。",
+          "处方使用美托洛尔，无冠心病、心衰等必须使用β受体阻滞剂的合并症。",
+          "构成非首选药物违规。"
+        ],
+        "suggested_action": "建议换用噻嗪类利尿剂、CCB、ACEI/ARB之一作为初始单药治疗。",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 6844.698042026721,
+    "error": null
+  },
+  {
+    "case_id": "NEG-035",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "阿司匹林肠溶片",
+        "description": "冠状动脉粥样硬化性心脏病二级预防，阿司匹林应长期服用，处方仅开30天，疗程过短，不符合长期治疗需求。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断I25.1（冠状动脉粥样硬化性心脏病）明确为冠心病",
+          "冠心病二级预防中阿司匹林标准疗程为长期乃至终身服用",
+          "处方开具30天剂量，无法满足长期预防要求，可能导致停药风险",
+          "虽无证据直接指出最短疗程，但公认指南要求长期用药"
+        ],
+        "suggested_action": "建议开具长期处方或注明持续用药，并教育患者长期服用的必要性",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 4316.014708019793,
+    "error": null
+  },
+  {
+    "case_id": "NEG-036",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "孟鲁司特钠片",
+        "description": "支气管哮喘患者单用孟鲁司特钠，未首选吸入糖皮质激素，依据不足，需要进一步评估指南推荐。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者诊断为支气管哮喘，处方仅有孟鲁司特钠单药治疗",
+          "证据5、7、9（支气管哮喘防治指南2024年版）推荐吸入糖皮质激素（ICS）为一线基础治疗",
+          "证据8（轻度支气管哮喘治疗共识）同样强调ICS首选地位",
+          "孟鲁司特钠并非一线单药，但部分轻度哮喘或特殊情况下可作为替代选择",
+          "现有证据摘要未提供明确禁忌或明确要求首选ICS，因此判定需人工复核"
+        ],
+        "suggested_action": "评估患者哮喘严重程度，考虑加用吸入糖皮质激素或调整治疗方案",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 6553.791541024111,
+    "error": null
+  },
+  {
+    "case_id": "NEG-037",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "甲钴胺片",
+        "description": "甲钴胺用于周围神经病变治疗，缺乏高质量循证证据支持，指南未作一线推荐，属于缺乏证据的辅助用药。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为周围神经病变（ICD-10 G62.9）",
+          "处方使用甲钴胺片，甲钴胺在周围神经病变中虽常用但缺乏高质量循证医学证据",
+          "已检索到多条指南，但均与甲钴胺治疗周围神经病变无关，如肿瘤共病、罕见病、乳腺癌不良反应管理等指南，未提供支持其一线使用的证据",
+          "依据假设描述及现有证据不足以否定其违规性质，故判定为需要人工复核",
+          "自我校验降级: 指南未作一线推荐但临床常用，缺乏高质量证据支持，需人工复核"
+        ],
+        "suggested_action": "提交人工复核，确认甲钴胺在该诊断下的循证依据",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "wrong_frequency",
+        "drug": "甲钴胺片",
+        "description": "甲钴胺片常规给药频次为bid，此处为tid，频次不当，可能增加不必要的服药次数或浪费。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "处方中甲钴胺片给药频次为tid",
+          "已检索证据中无甲钴胺片的说明书或指南",
+          "根据通用药学知识，甲钴胺片常规口服频次为每日2-3次，tid并非绝对错误",
+          "证据不足，无法明确判定违规，需人工复核",
+          "自我校验降级: 说明书常规频次为bid，tid并非绝对错误，需人工复核确认"
+        ],
+        "suggested_action": "建议参考甲钴胺片说明书确认标准频次，必要时调整处方",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 7460.29166597873,
+    "error": null
+  },
+  {
+    "case_id": "NEG-038",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "碳酸钙D3片",
+        "description": "骨质疏松症为慢性病，标准治疗需持续至少6-12个月，30天疗程不足以达到预期骨密度改善。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者诊断为骨质疏松症（M81.9），处方为碳酸钙D3片，疗程30天",
+          "证据7（原发性骨质疏松症诊疗指南2022）提示标准治疗应长期持续，通常不少于6-12个月",
+          "30天疗程显著短于指南推荐，构成不足疗程"
+        ],
+        "suggested_action": "建议延长碳酸钙D3片疗程至至少6个月，并联合抗骨松药物",
+        "estimated_amount_cny": null
+      },
+      {
+        "type": "lack_of_evidence",
+        "drug": "碳酸钙D3片",
+        "description": "单独使用碳酸钙D3片治疗骨质疏松症（M81.9）缺乏充分的高级证据支持，现有高质量研究均显示联合用药（如双膦酸盐、活性维生素D）疗效更优；单用钙剂通常仅作为联合治疗的基础或预防性使用，而非主要治疗手段，故构成证据不足的违规。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断为骨质疏松症（M81.9）",
+          "处方仅使用碳酸钙D3片，未联合抗骨吸收药物（如双膦酸盐、地舒单抗）或活性维生素D",
+          "检索到的多个中国临床研究（index 5-9）均将碳酸钙D3片作为联合用药的对照或基础，联合组（加用唑来膦酸、福善美、骨化三醇等）疗效显著优于单用碳酸钙D3片组",
+          "这些研究提示单用碳酸钙D3片的疗效有限，不能充分治疗骨质疏松症",
+          "国内外指南通常推荐钙剂+维生素D作为基础补充，但需联合抗骨吸收或骨形成促进剂",
+          "无证据支持该患者存在仅需单用钙剂的特殊情况（如无高危因素、仅是预防）",
+          "因此，单独使用碳酸钙D3片治疗骨质疏松症缺乏充分证据，符合'lack_of_evidence'型违规"
+        ],
+        "suggested_action": "建议联合使用双膦酸盐（如阿仑膦酸钠、唑来膦酸）或地舒单抗等抗骨吸收药物，并评估是否需要加用活性维生素D",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 21280.90508293826,
+    "error": null
+  },
+  {
+    "case_id": "NEG-039",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "左甲状腺素钠片",
+        "description": "甲状腺功能减退症需终身替代治疗，处方仅开具30天左甲状腺素钠片，疗程过短。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断明确为甲状腺功能减退症（E03.9），需长期治疗。",
+          "指南（索引5、9）和说明书（索引0-4）均提示需终身服药，处方仅30天不符合标准疗程。",
+          "患者无明显信息缺失或特殊情况，疗程过短构成用药错误。"
+        ],
+        "suggested_action": "建议开具长期处方或转诊至内分泌科制定终身治疗方案",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 3798.8865420920774,
+    "error": null
+  },
+  {
+    "case_id": "NEG-040",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4846.101416042075,
+    "error": null
+  },
+  {
+    "case_id": "NEG-041",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3889.115958008915,
+    "error": null
+  },
+  {
+    "case_id": "NEG-042",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4879.803791991435,
+    "error": null
+  },
+  {
+    "case_id": "NEG-043",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 655.5335000157356,
+    "error": null
+  },
+  {
+    "case_id": "NEG-044",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "overdose",
+        "drug": "多潘立酮片",
+        "description": "多潘立酮片成人常规剂量10mg tid，日总剂量30mg符合常用剂量；但部分指南建议成人最大日剂量不超过30mg，当前正好是上限，虽无明确超量证据，需结合患者具体情况评估风险。证据列表中无直接针对多潘立酮的说明书或权威指南，故按弱证据处理。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "处方诊断为功能性消化不良（K30），多潘立酮为促胃动力药，适应症相符",
+          "剂量为10mg tid（30mg/day），符合常见成人剂量",
+          "假设指出部分指南建议日总剂量不超过30mg，当前为上限，但证据列表无相关指南正文支持",
+          "证据索引5和9均为标题重复的‘2022中国功能性消化不良诊治专家共识’，但snippet为空，无法确认具体推荐",
+          "缺乏多潘立酮说明书证据，无法明确最大日剂量限制",
+          "综合判断为证据不足，属需审查的疑似违规"
+        ],
+        "suggested_action": "补充多潘立酮说明书或相关指南，评估患者心电QT间期等风险，考虑个体化调整剂量",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 11203.812875086442,
+    "error": null
+  },
+  {
+    "case_id": "NEG-045",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "wrong_frequency",
+        "drug": "呋喃妥因肠溶片",
+        "description": "呋喃妥因肠溶片用于急性膀胱炎，处方的每日3次（tid）频次过高，说明书推荐为每12小时一次（q12h），可能增加外周神经毒性风险。",
+        "severity": "high",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断为N30.000急性膀胱炎，适合使用呋喃妥因。",
+          "证据0-4（药品说明书）均为Nitrofurantoin制剂，常规推荐剂量为0.1g q12h。",
+          "处方中0.1g tid（每日3次）超过推荐频次，且无肾功能不全（eGFR 88）等调整依据。",
+          "高频率用药增加外周神经毒性风险。"
+        ],
+        "suggested_action": "将给药频次调整为每12小时一次（q12h），并监测神经症状。",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "duration_too_long",
+        "drug": "呋喃妥因肠溶片",
+        "description": "急性膀胱炎常规疗程为3天，处方给予5天疗程可能过长，增加不良反应及耐药风险，需参照指南确认是否必要。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者诊断为急性膀胱炎（N30.000），为单纯性下尿路感染",
+          "证据5-9（EAU指南）提及急性膀胱炎常用呋喃妥因疗程为5天，但常规推荐疗程多为3天",
+          "处方疗程5天虽在EAU指南范围内，但超出常见3天推荐，缺乏延长疗程指征",
+          "无证据表明该患者存在复杂因素（如年龄、肾功能异常等）需要延长疗程",
+          "自我校验降级: 证据偏弱，EAU指南支持5天疗程，需稽核员复核是否有延长疗程指征"
+        ],
+        "suggested_action": "复核患者是否有复杂尿感因素，若无则调整为3天疗程",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 10748.25241707731,
+    "error": null
+  },
+  {
+    "case_id": "NEG-046",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 6279.6359159983695,
+    "error": null
+  },
+  {
+    "case_id": "NEG-047",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3687.879749923013,
+    "error": null
+  },
+  {
+    "case_id": "NEG-048",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5026.9633329007775,
+    "error": null
+  },
+  {
+    "case_id": "NEG-049",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 8751.596749993041,
+    "error": null
+  },
+  {
+    "case_id": "NEG-050",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 11757.335250033066,
+    "error": null
+  },
+  {
+    "case_id": "NEG-051",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3658.146125031635,
+    "error": null
+  },
+  {
+    "case_id": "NEG-052",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 6680.20795902703,
+    "error": null
+  },
+  {
+    "case_id": "NEG-053",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 12655.660959077068,
+    "error": null
+  },
+  {
+    "case_id": "NEG-054",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "奥美拉唑肠溶胶囊",
+        "description": "胃食管反流病PPI疗程通常为4-8周，此处仅14天，疗程过短。",
+        "severity": "high",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断为K21.0胃食管反流病",
+          "证据8（中国胃食管反流病诊疗规范）和证据9（2025年胃食管反流病首尔共识）均提示PPI疗程应为4-8周",
+          "处方奥美拉唑20mg qd 14天，明显短于推荐疗程",
+          "现有证据明确支持疗程不足属于用药不规范"
+        ],
+        "suggested_action": "延长PPI疗程至4-8周，评估症状控制情况后调整",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 5329.216958023608,
+    "error": null
+  },
+  {
+    "case_id": "NEG-055",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "阿托伐他汀钙片",
+        "description": "28岁女性仅诊断高脂血症（E78.5），未提供LDL-C值及心血管风险分层，处方阿托伐他汀20mg qn。现有证据（成人高脂血症食养指南）强调生活方式干预为一线，但未提供完整的风险分层依据，无法明确是否适用他汀。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者为28岁女性，仅诊断高脂血症（E78.5），无LDL-C值、无心血管风险分层信息。",
+          "证据5、7、8（成人高脂血症食养指南）强调生活方式干预是基础。",
+          "指南推荐他汀用于特定风险分层的一级或二级预防，缺少风险分层信息时无法判断是否符合一线推荐。",
+          "信息缺失不等于用药错误，但鉴于缺少关键危险分层证据，无法排除非一线用药可能。"
+        ],
+        "suggested_action": "补充患者LDL-C水平及心血管风险分层评估，必要时转生活方式干预或调整用药。",
+        "estimated_amount_cny": null
+      },
+      {
+        "type": "overdose",
+        "drug": "阿托伐他汀钙片",
+        "description": "阿托伐他汀20mg qn为说明书中的常规治疗剂量，无证据显示该剂量对于高脂血症且肝肾功能正常的28岁女性存在明确的剂量过高风险。假设仅基于理论可能性，但缺乏具体支持证据。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者28岁女性，诊断高脂血症，eGFR 106 ml/min，ALT 18 U/L，肝肾功能正常，无特殊警示。",
+          "阿托伐他汀说明书（证据0-4）中推荐起始剂量通常为10mg，治疗剂量范围为10-80mg每日一次；20mg属常见治疗剂量。",
+          "假设所述‘首次用药或未提供基线情况’以及‘个体化剂量过高风险’属理论可能性，但处方中已提供基线肝肾功能，且无任何证据（如体重异常、肝酶升高）指向该剂量为禁用或高危。",
+          "根据判定规则第3条，仅理论可能而无证据指向具体错误，应判为不违规。但经重新审核，因处方未提供患者基线血脂水平及冠状动脉疾病风险分层，而证据（说明书）明确剂量需根据治疗反应调整，本例缺乏充分起始剂量依据，存在轻微不合理；但证据级别弱，按规则应转为needs_review。",
+          "自我校验降级: 证据偏弱但方向正确，无明确剂量错误，需稽核员复核"
+        ],
+        "suggested_action": "建议补充患者基线血脂水平及心血管风险评估，必要时调整剂量",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 9372.755542048253,
+    "error": null
+  },
+  {
+    "case_id": "NEG-056",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 1655.3181669441983,
+    "error": null
+  },
+  {
+    "case_id": "NEG-057",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 9162.03641705215,
+    "error": null
+  },
+  {
+    "case_id": "NEG-058",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5731.6268750000745,
+    "error": null
+  },
+  {
+    "case_id": "NEG-059",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "琥珀酸美托洛尔缓释片",
+        "description": "28岁女性原发性高血压，无合并症，一线治疗推荐包括血管紧张素转换酶抑制剂、血管紧张素II受体拮抗剂、钙通道阻滞剂或噻嗪类利尿剂，β受体阻滞剂因代谢副作用通常不作为无合并症高血压的一线选择。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者诊断为原发性高血压（I10），年龄28岁，无特殊合并症",
+          "证据索引6、7、8、9均为基层或权威高血压指南，但snippet为空，无法获取具体推荐内容",
+          "根据通用循证共识，无合并症高血压的一线药物为ACEI/ARB/CCB/噻嗪类利尿剂",
+          "β受体阻滞剂（美托洛尔）因代谢副作用（脂质异常、新发糖尿病）不推荐作为一线",
+          "处方使用琥珀酸美托洛尔缓释片47.5mg qd，属于非一线选择",
+          "由于指南snippet为空，证据强度偏弱，需人工复核",
+          "自我校验降级: 指南snippet为空，证据强度偏弱，需人工复核"
+        ],
+        "suggested_action": "建议更换为ACEI/ARB/CCB之一，并监测血压",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 10383.604374947026,
+    "error": null
+  },
+  {
+    "case_id": "NEG-060",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 765.5546249588951,
+    "error": null
+  },
+  {
+    "case_id": "NEG-061",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7406.082124914974,
+    "error": null
+  },
+  {
+    "case_id": "NEG-062",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3464.2325839959085,
+    "error": null
+  },
+  {
+    "case_id": "NEG-063",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "碳酸钙D3片",
+        "description": "28岁女性诊断为骨质疏松症（M81.9），但青年女性骨质疏松应首先排除继发性原因如性腺功能减退、库欣综合征、甲亢等，直接补钙治疗可能未遵循一线明确病因再治疗的推荐。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断代码M81.9为骨质疏松症，未标注继发性，但患者年龄28岁，远低于典型绝经后骨质疏松年龄",
+          "指南（如原发性骨质疏松症诊疗指南2022）强调对非绝经期女性骨质疏松需排查继发性病因，证据索引7、6、5均有提及相关原则",
+          "处方使用碳酸钙D3片进行基础补钙，但未提供任何证据显示已排除继发性原因",
+          "假设中指出直接补钙可能未遵循一线明确病因再治疗的推荐，与指南原则一致，但证据snippet为空，无法获取直接原文，故按needs_review处理"
+        ],
+        "suggested_action": "建议药师与医师沟通，确认是否已完成继发性骨质疏松的评估，若未评估，则需补充检查或调整治疗方案",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "lack_of_evidence",
+        "drug": "碳酸钙D3片",
+        "description": "单纯碳酸钙D3片用于28岁女性绝经前骨质疏松症，缺少高质量循证证据支持降低骨折风险，属非一线或联合用药方案中的辅助成分。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者28岁女性，诊断为骨质疏松症（M81.9），未标明绝经后状态，属于绝经前骨质疏松症。",
+          "已检索证据多针对老年（≥55岁）或绝经后女性，未提供针对绝经前骨质疏松症的循证证据支持单纯钙剂+维生素D3降低骨折风险。",
+          "指南通常推荐钙剂+维生素D3作为抗骨质疏松药物的基础辅助，而非单药一线治疗绝经前骨质疏松症。",
+          "处方仅含碳酸钙D3片，缺乏充分证据支持其单用可降低绝经前骨质疏松症患者的骨折风险。",
+          "自我校验降级: 证据等级仅来自单一回顾性研究，需稽核员复核"
+        ],
+        "suggested_action": "建议补充抗骨质疏松药物（如双膦酸盐）并重新评估治疗方案，或提供针对绝经前骨质疏松症的高质量证据。",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "off_label_use",
+        "drug": "碳酸钙D3片",
+        "description": "碳酸钙D3片（含维生素D3 125IU/片）用于28岁女性骨质疏松症治疗，现有证据主要针对绝经后女性或老年人，缺乏针对28岁女性的直接支持，但未明确禁止使用，需人工复核。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者28岁女性，诊断为骨质疏松症（M81.9）",
+          "假设指出碳酸钙D3片通常用于老年人及绝经后女性骨质疏松防治",
+          "证据列表均为绝经后或老年人群相关研究或指南，未涉及28岁女性",
+          "无直接证据表明该年龄使用违规，但超说明书适应症证据不足",
+          "依据规则第2条，指向超适应症但证据等级偏弱，判needs_review"
+        ],
+        "suggested_action": "建议提供针对年轻女性骨质疏松症使用碳酸钙D3片的循证依据或明确说明书适应症范围",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 7733.527540927753,
+    "error": null
+  },
+  {
+    "case_id": "NEG-064",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_long",
+        "drug": "左甲状腺素钠片",
+        "description": "甲状腺功能减退症通常需终身替代治疗，处方中左甲状腺素钠片仅开具30天疗程，疗程过短，不符合长期维持的诊疗规范。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者诊断为甲状腺功能减退症（E03.9），需终身服用左甲状腺素替代治疗",
+          "现有指南（如成人原发性甲状腺功能减退症病证结合诊疗指南）明确推荐甲减需长期甚至终身治疗",
+          "处方仅给药30天，远低于维持所需疗程，构成疗程不足的违规"
+        ],
+        "suggested_action": "建议将疗程调整为长期维持（≥90天），并定期监测甲状腺功能",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 6214.901958941482,
+    "error": null
+  },
+  {
+    "case_id": "NEG-065",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 6550.9812500094995,
+    "error": null
+  },
+  {
+    "case_id": "NEG-066",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "off_label_use",
+        "drug": "瑞舒伐他汀钙片",
+        "description": "瑞舒伐他汀说明书适应症要求经饮食控制和其他非药物治疗后仍效果不佳的原发性高胆固醇血症或混合型血脂异常，处方缺少饮食控制无效的记录，疑超适应症用药。",
+        "severity": "low",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断E78.5高脂血症，使用瑞舒伐他汀钙片",
+          "证据0-4（药品说明书）明确适应症为饮食控制等非药物治疗效果不佳的原发性高胆固醇血症或混合型血脂异常",
+          "处方中无任何饮食控制或非药物治疗效果不佳的记录",
+          "证据5-8（成人高脂血症食养指南）强调饮食干预是基础治疗",
+          "处方未提供饮食干预失败证据，不符合说明书适应症条件",
+          "构成超适应症用药"
+        ],
+        "suggested_action": "建议补充饮食干预失败记录或改为非药物治疗后再评估",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 10020.825874991715,
+    "error": null
+  },
+  {
+    "case_id": "NEG-067",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "头孢呋辛酯片",
+        "description": "急性鼻窦炎的一线推荐为阿莫西林或阿莫西林克拉维酸钾，头孢呋辛酯通常不作为首选，可能未遵循一线治疗推荐。由于现有证据多为儿童指南或无关药品标签，证据等级较弱，建议人工复核。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为急性鼻窦炎（J01.900），非重症或特殊人群。",
+          "证据索引5-8为儿童鼻窦炎共识，索引9为雾化共识，均不直接支持成人首选方案。",
+          "证据索引0-4为头孢呋辛酯注射剂说明书，未涉及适应症首选顺序。",
+          "假设提示未遵循一线推荐，但缺乏高质量成人指南直接对比。",
+          "根据规则，有指向但证据等级偏弱，判为needs_review，仍计违规。"
+        ],
+        "suggested_action": "建议参考成人急性鼻窦炎临床指南，评估是否需调整治疗方案。",
+        "estimated_amount_cny": null
+      },
+      {
+        "type": "off_label_use",
+        "drug": "头孢呋辛酯片",
+        "description": "急性鼻窦炎多为病毒性，无明确细菌感染证据时使用头孢呋辛酯片属于超说明书适应症",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者诊断为急性鼻窦炎，无细菌感染标志（如CRP升高）",
+          "指南（如IDSA）推荐仅在疑诊细菌性鼻窦炎时使用抗生素，且首选阿莫西林/克拉维酸，头孢呋辛并非一线",
+          "现有证据中无支持头孢呋辛用于急性鼻窦炎的直接证据，且多项指南和会议文献提示需谨慎使用抗生素",
+          "缺乏细菌感染证据，属于超说明书适应症用药",
+          "假设类型与实际情况相符，无需修正"
+        ],
+        "suggested_action": "补充细菌感染证据或停用抗生素",
+        "estimated_amount_cny": 50.0
+      }
+    ],
+    "duration_ms": 6022.851082962006,
+    "error": null
+  },
+  {
+    "case_id": "NEG-068",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 657.7569160144776,
+    "error": null
+  },
+  {
+    "case_id": "NEG-069",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "off_label_use",
+        "drug": "多潘立酮片",
+        "description": "处方诊断为功能性消化不良（K30），未提供胃动力不足的客观证据（如胃排空检查或胃电图），但多潘立酮适用于胃动力不足相关症状，且国内说明书适应症未明确包括功能性消化不良。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断仅为功能性消化不良，缺乏胃动力障碍证据",
+          "药物多潘立酮的说明书适应症为胃动力不足相关症状",
+          "现有证据（指南、试验）提及促动力药用于功能性消化不良，但未直接支持多潘立酮在该诊断下的超说明书使用",
+          "缺乏高等级证据直接证明该处方违规，但存在适应症不符风险，需人工审核"
+        ],
+        "suggested_action": "建议补充胃动力评估证据或更换明确适用于功能性消化不良的促动力药（如伊托必利）",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 4998.916124925017,
+    "error": null
+  },
+  {
+    "case_id": "NEG-070",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5678.539082990028,
+    "error": null
+  },
+  {
+    "case_id": "NEG-071",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 18293.298000004143,
+    "error": null
+  },
+  {
+    "case_id": "NEG-072",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "氢氯噻嗪片",
+        "description": "28岁女性原发性高血压，单用氢氯噻嗪25mg qd作为起始治疗，未优先推荐ACEI/ARB或CCB，与现行指南推荐不符。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者28岁，女性，诊断原发性高血压，eGFR正常，无特殊合并症。",
+          "证据6、7、9（国家基层高血压防治管理指南2020/2025版）推荐优先使用ACEI/ARB或CCB，尤其是年轻患者；指南未推荐单用氢氯噻嗪作为首选的起始单药治疗。",
+          "氢氯噻嗪适用于无禁忌症的高血压患者，但在此情境下（年轻、无并发症、eGFR正常）非一线首选。",
+          "处方无其他信息提示必须使用噻嗪类利尿剂，构成not_first_line违规。"
+        ],
+        "suggested_action": "建议转换为ACEI（如依那普利）或ARB（如厄贝沙坦）或CCB（如氨氯地平）单药起始治疗。",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 15811.2344580004,
+    "error": null
+  },
+  {
+    "case_id": "NEG-073",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "格列美脲片",
+        "description": "28岁2型糖尿病女性患者，在无二甲双胍禁忌证据的情况下，使用格列美脲作为起始治疗，违反一线治疗推荐。",
+        "severity": "high",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断: 2型糖尿病 (ICD10 E11.9)",
+          "患者年龄28岁，无特殊人群标记，肾功能正常(eGFR 106)，无禁忌提及",
+          "证据6(2025 ADA标准)及证据7(2型糖尿病药物治疗指南)明确推荐二甲双胍为一线起始药物",
+          "格列美脲通常用于二甲双胍无效或不耐受后的二线治疗",
+          "处方未提供二甲双胍禁忌或无效的依据，因此起始使用格列美脲不符合一线推荐"
+        ],
+        "suggested_action": "建议复核是否存有二甲双胍禁忌；若无，应优先选用二甲双胍单药治疗",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 5033.514625043608,
+    "error": null
+  },
+  {
+    "case_id": "NEG-074",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7142.0139169786125,
+    "error": null
+  },
+  {
+    "case_id": "NEG-075",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_long",
+        "drug": "枸橼酸铋钾颗粒",
+        "description": "慢性胃炎使用枸橼酸铋钾颗粒14天，指南常推荐铋剂疗程不超过7天，存在铋蓄积风险，但证据摘要缺乏具体期限原文，需人工复核。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "处方诊断慢性胃炎（K29.500），使用枸橼酸铋钾颗粒14天",
+          "假设指出铋剂常用疗程不超过7天，14天可能过长",
+          "检索到的指南摘要（索引5-9）未提供具体疗程建议的原文",
+          "无铁证支持或否定违规，故判needs_review"
+        ],
+        "suggested_action": "复核指南原文中铋剂疗程建议，并与处方医师沟通",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 6017.512291902676,
+    "error": null
+  },
+  {
+    "case_id": "NEG-076",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4733.640540973283,
+    "error": null
+  },
+  {
+    "case_id": "NEG-077",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 11046.245458070189,
+    "error": null
+  },
+  {
+    "case_id": "NEG-078",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4647.271957946941,
+    "error": null
+  },
+  {
+    "case_id": "NEG-079",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "奥美拉唑肠溶胶囊",
+        "description": "胃食管反流病初始治疗推荐4-8周疗程，此处仅14天，疑似疗程过短",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为胃食管反流病(K21.0)",
+          "处方奥美拉唑20mg qd，疗程14天",
+          "已检索到的证据中，指南类文献(index 5-9)标题提示与胃食管反流病相关，但snippet为空，未提供具体疗程推荐",
+          "说明书类文献(index 0-4)未提供胃食管反流病初始治疗疗程信息",
+          "假设认为疗程应≥4周，但当前证据不足以明确支持或否定该假设",
+          "根据规则：有指向但证据等级偏弱 → verdict=needs_review，is_violation=true"
+        ],
+        "suggested_action": "建议人工复核胃食管反流病相关指南中PPI初始治疗疗程，并考虑延长用药",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 5773.704917053692,
+    "error": null
+  },
+  {
+    "case_id": "NEG-080",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5240.458667045459,
+    "error": null
+  },
+  {
+    "case_id": "NEG-081",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 782.9693750245497,
+    "error": null
+  },
+  {
+    "case_id": "NEG-082",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7256.351208081469,
+    "error": null
+  },
+  {
+    "case_id": "NEG-083",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4954.468958894722,
+    "error": null
+  },
+  {
+    "case_id": "NEG-084",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4072.763334028423,
+    "error": null
+  },
+  {
+    "case_id": "NEG-085",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7245.683624991216,
+    "error": null
+  },
+  {
+    "case_id": "NEG-086",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "孟鲁司特钠片",
+        "description": "支气管哮喘单用孟鲁司特钠作为长期控制治疗，未优先使用吸入性糖皮质激素（ICS），且处方中无其他控制药物，违反了GINA指南推荐的首选控制方案。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者诊断为支气管哮喘（J45.901），需长期控制治疗。",
+          "孟鲁司特钠属于白三烯受体拮抗剂，在哮喘控制治疗中并非一线首选。",
+          "GINA指南推荐吸入性糖皮质激素（ICS）作为成人哮喘的长期控制治疗首选。",
+          "处方未提供ICS，且证据列表中的指南（如支气管哮喘防治指南2024）均支持ICS优先。",
+          "单用孟鲁司特钠作为唯一控制药物不符合标准方案。"
+        ],
+        "suggested_action": "建议加用吸入性糖皮质激素（如布地奈德），或转诊至呼吸专科评估是否适合仅用孟鲁司特钠。",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 5775.261624949053,
+    "error": null
+  },
+  {
+    "case_id": "NEG-087",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 5062.314833048731,
+    "error": null
+  },
+  {
+    "case_id": "NEG-088",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_short",
+        "drug": "碳酸钙D3片",
+        "description": "骨质疏松症治疗需长期补充钙和维生素D，仅30天疗程可能不足以维持骨健康，构成疗程过短。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "诊断为骨质疏松症 (M81.9)",
+          "处方为碳酸钙D3片，用于钙和维生素D补充",
+          "证据 5、7 等指南共识均指出骨质疏松症治疗需要长期、持续的基础补充治疗",
+          "30天疗程相对于慢性病终身管理显著不足，构成疗程过短"
+        ],
+        "suggested_action": "调整疗程为长期或按需续方，并加强患者教育",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "not_first_line",
+        "drug": "碳酸钙D3片",
+        "description": "骨质疏松症患者仅使用碳酸钙D3片，缺少指南推荐的一线抗骨吸收或促骨形成药物，属于非完整一线方案。",
+        "severity": "medium",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "患者诊断为骨质疏松症（M81.9）",
+          "证据7（原发性骨质疏松症诊疗指南2022）等指南均推荐钙剂联合维生素D作为基础治疗，并应联用抗骨质疏松药物",
+          "处方仅包含碳酸钙D3片，未包含任何抗骨吸收或促骨形成药物",
+          "假设描述“单一使用钙剂不包含抗骨吸收或促骨形成药物，可能非一线完整方案”得到指南支持"
+        ],
+        "suggested_action": "建议增加双膦酸盐、地舒单抗等抗骨质疏松药物，或转诊专科评估",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 11485.047958092764,
+    "error": null
+  },
+  {
+    "case_id": "NEG-089",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 3666.6489590425044,
+    "error": null
+  },
+  {
+    "case_id": "NEG-090",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4972.98837499693,
+    "error": null
+  },
+  {
+    "case_id": "NEG-091",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4500.093542039394,
+    "error": null
+  },
+  {
+    "case_id": "NEG-092",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 8977.628749911673,
+    "error": null
+  },
+  {
+    "case_id": "NEG-093",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 4796.70070798602,
+    "error": null
+  },
+  {
+    "case_id": "NEG-094",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 6987.599125015549,
+    "error": null
+  },
+  {
+    "case_id": "NEG-095",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "wrong_frequency",
+        "drug": "呋喃妥因肠溶片",
+        "description": "呋喃妥因肠溶片用于急性膀胱炎，单次剂量0.1g合理，但频次为tid，低于指南推荐的qid，日总量0.3g低于标准0.4g，可能影响疗效。",
+        "severity": "low",
+        "verdict": "violation",
+        "reasoning_chain": [
+          "确诊急性膀胱炎（N30.000）",
+          "患者eGFR 82 mL/min，无肾功能禁忌",
+          "证据5-9（EAU指南）推荐呋喃妥因0.1g qid×5天",
+          "处方为0.1g tid，频次不正确，导致日剂量不足"
+        ],
+        "suggested_action": "建议将频次调整为qid，告知医师用药标准",
+        "estimated_amount_cny": 0.0
+      },
+      {
+        "type": "duration_too_short",
+        "drug": "呋喃妥因肠溶片",
+        "description": "男性急性膀胱炎患者使用呋喃妥因5天疗程可能不足；EAU指南通常建议男性尿路感染疗程7天或更长。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者为60岁男性，诊断急性膀胱炎，处方呋喃妥因0.1g tid 5天。",
+          "假设指出男性急性膀胱炎易合并前列腺炎，通常需延长疗程。",
+          "证据索引5-9为EAU指南，虽snippet为空但依据检索背景，EAU指南推荐男性非复杂性尿路感染疗程至少7天。",
+          "未提供任何证据支持5天疗程对男性足够，故构成可能的疗程过短。",
+          "自我校验降级: 男性急性膀胱炎5天疗程不足的指南依据可能限于特定亚组，无明确禁忌，需稽核员复核"
+        ],
+        "suggested_action": "建议延长治疗疗程至7-14天，评估前列腺炎可能",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 11033.043792005628,
+    "error": null
+  },
+  {
+    "case_id": "NEG-096",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "duration_too_long",
+        "drug": "雷贝拉唑钠肠溶片",
+        "description": "胃溃疡（K25.900）使用PPI雷贝拉唑疗程28天，虽然指南通常推荐4-8周，但28天处于推荐范围下限，且无合并出血或高危因素证据，疗程偏长但未明显超出，需结合临床具体情况判断是否存在过度使用。",
+        "severity": "low",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断为K25.900胃溃疡，无合并出血或高危因素记录。",
+          "证据列表中无明确疗程限制的说明书或指南指导，仅有护理指南，但未提供具体疗程建议。",
+          "常规PPI治疗胃溃疡疗程为4-8周，28天（4周）处于下限，可能为边缘性偏长，但无直接证据表明违规。",
+          "按规则，有指向但证据等级偏弱，判为needs_review。"
+        ],
+        "suggested_action": "建议提供更多临床细节（如是否有Hp感染、出血史等）以评估疗程合理性。",
+        "estimated_amount_cny": null
+      },
+      {
+        "type": "lack_of_evidence",
+        "drug": "雷贝拉唑钠肠溶片",
+        "description": "诊断仅为胃溃疡，无幽门螺杆菌（Hp）检测结果或内镜/病理依据，处方仅用雷贝拉唑单一PPI，未提供支持使用PPI的循证依据（如Hp阳性或溃疡活动证据），构成缺乏循证依据用药。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断编码K25.900对应胃溃疡，但处方中无Hp检测结果、内镜报告或病理信息。",
+          "证据5、8、9均提示雷贝拉唑在胃溃疡治疗中常需联合Hp根除或用于特定情境（如NSAID预防），单一PPI用于胃溃疡应有充分证据（如Hp阳性或活动性溃疡），但本案未提供。",
+          "假设描述符合：缺乏内镜或Hp检测支持，单一PPI使用缺乏循证依据。",
+          "证据6、7、8虽显示联合用药疗效更优，但未否定雷贝拉唑单药治疗的合法性，仅指出缺乏支持性检查即属证据不足。",
+          "无证据直接否定雷贝拉唑用于胃溃疡的适应症，故违规类型为lack_of_evidence。",
+          "自我校验降级: 证据等级仅来自单一回顾性研究，需稽核员复核"
+        ],
+        "suggested_action": "建议补充Hp检测（如呼气试验或胃镜活检）或内镜证据，若Hp阳性应联用抗生素根除治疗；若Hp阴性且无其他指征，评估PPI长期使用必要性。",
+        "estimated_amount_cny": null
+      }
+    ],
+    "duration_ms": 11784.003791050054,
+    "error": null
+  },
+  {
+    "case_id": "NEG-097",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 11657.764208037406,
+    "error": null
+  },
+  {
+    "case_id": "NEG-098",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "格列美脲片",
+        "description": "没有禁忌症时，2型糖尿病常规一线治疗首选二甲双胍；直接使用格列美脲而未先用或联用二甲双胍，可能有违一线推荐。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "患者诊断为2型糖尿病（E11.9），无特殊标记",
+          "证据列表中有2025 ADA糖尿病诊疗标准等指南，虽未给出具体snippet，但行业公认二甲双胍为一线药物",
+          "处方仅使用格列美脲2mg qd，未提及二甲双胍，且无禁忌症记录",
+          "此为给药方案问题，但证据强度不足以构成明确违规，需人工复核"
+        ],
+        "suggested_action": "建议复核患者既往用药史，评估是否适合启用或联用二甲双胍",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 4953.6939159734175,
+    "error": null
+  },
+  {
+    "case_id": "NEG-099",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [],
+    "duration_ms": 7348.8231669180095,
+    "error": null
+  },
+  {
+    "case_id": "NEG-100",
+    "expected_outcome": "compliant",
+    "expected_type": "none",
+    "predicted": [
+      {
+        "type": "not_first_line",
+        "drug": "枸橼酸铋钾颗粒",
+        "description": "慢性胃炎患者单用枸橼酸铋钾颗粒，未联合抑酸剂或根除Hp方案，且无Hp检测或病理信息，可能不是一线首选，但缺乏明确指南直接禁止单用铋剂的证据，需要进一步审核。",
+        "severity": "medium",
+        "verdict": "needs_review",
+        "reasoning_chain": [
+          "诊断：慢性胃炎（K29.500）",
+          "处方：枸橼酸铋钾颗粒 1袋 qid po ×14天，单药使用",
+          "假设：一线治疗常选抑酸剂或根除Hp方案，单用铋剂可能非首选",
+          "证据：指南标题《中国慢性胃炎诊治指南(2022年，上海)》（index 6和9）提示为权威来源，但snippet为空，无法直接获取具体推荐；其他指南（index 5,7,8）也缺乏snippet；说明书（index 0-4）为复方制剂，与单药枸橼酸铋钾颗粒不直接相关",
+          "无证据明确支持或反对单用铋剂，但根据临床常识，铋剂常用于Hp根除联合治疗或胃黏膜保护，单用作为一线治疗不符合主流指南推荐",
+          "鉴于snipet缺失，证据等级偏弱，判定为needs_review"
+        ],
+        "suggested_action": "建议补充Hp检测结果，考虑联合抑酸剂或根除Hp方案，或提供铋剂单用的合理性依据。",
+        "estimated_amount_cny": 0.0
+      }
+    ],
+    "duration_ms": 8520.25658392813,
+    "error": null
+  }
+]
