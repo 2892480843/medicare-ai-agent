@@ -5,7 +5,7 @@ hit a coherent surface. Each module writes Leads/RiskFlags into the store.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from app.core.auth import User, get_current_user, require_role
 from app.core.logger import logger
@@ -103,6 +103,40 @@ async def seed_regulation_data(
     """Generate synthetic settlement data (F9-F13 basis). Idempotent."""
     r = await seed_settlements()
     return {"seeded": True, "summary": r["seeded"]}
+
+
+@router.post("/settlements/import")
+async def import_settlements(
+    file: UploadFile = File(...),
+    replace: bool = Query(True, description="True=替换现有(默认，用真实数据顶替合成) | False=追加"),
+    _: User = Depends(require_role("admin")),
+) -> dict:
+    """导入真实/脱敏结算 CSV → 监管层(线索/欺诈/DRG/DIP/风险)即跑在真实数据上。
+
+    容忍中文表头别名；最少需「结算单号/机构编码/总费用」可识别，其余字段缺失自动兜底。
+    校验失败的行被跳过并回报，不中断整体导入。字段说明见 测试数据/结算样例_真实格式.csv。
+    """
+    from app.services.settlement.importer import parse_settlements_csv
+
+    raw = (await file.read()).decode("utf-8-sig", errors="replace")  # utf-8-sig 兼容 Excel BOM
+    settlements, errors = parse_settlements_csv(raw)
+    if not settlements:
+        raise HTTPException(400, {"message": "未解析到有效结算记录", "errors": errors[:20]})
+
+    store = get_store()
+    if replace:
+        await store.set_settlements(settlements)
+    else:
+        existing = await store.list_settlements(limit=1_000_000)
+        await store.set_settlements(existing + settlements)
+    logger.info(f"[import] {len(settlements)} settlements (replace={replace}), {len(errors)} skipped")
+    return {
+        "imported": len(settlements),
+        "skipped": len(errors),
+        "errors": errors[:20],
+        "mode": "replace" if replace else "append",
+        "next": "调用 /regulation/detect-all 或各 /regulation/*/audit 在真实数据上跑监管",
+    }
 
 
 @router.get("/settlements")
