@@ -104,9 +104,8 @@ cd frontend && npm run build                     # 前端 tsc + vite build
 - ✅ **TLS**：K8s ingress 已配 cert-manager 自动签发（集群需装 cert-manager + ClusterIssuer）
 - ✅ **真实语义嵌入**：`APIEmbedder`（OpenAI 兼容），`EMBEDDING_PROVIDER=api` + key 即用
 - ✅ **CI**：后端 unittest + 前端 build（`.github/workflows/ci.yml`）
-- ⬜ 外部密钥管理：K8s Secret 为占位，生产接 Sealed Secrets / External Secrets / SOPS（已留说明）
 - ✅ **持久事件投递**：`DurableConsumer` 消费组(XREADGROUP)实现至少一次 + 崩溃重放 + 死信(DLQ)；广播总线仍管实时 feed
 - ✅ **DIP 真实病种分值**：结算含 `dip_score`/`dip_payment_cny`，分值密度检测不再用 DRG 权重代理
-- ⬜ 分布式追踪（OTel）+ 日志聚合（Loki）+ Sentry
-- ⬜ 前端单测 / E2E
+- ✅ **可观测性**：OTel 追踪(FastAPI 自动埋点) + Sentry 错误上报 + Loki/Promtail 日志聚合（`requirements-obs.txt` opt-in，默认无依赖 no-op）
+- ✅ **前端单测**：vitest（api 逻辑）入 CI；Playwright E2E 骨架 opt-in
 - ⬜ 外部密钥实际接入（见 `k8s/secrets/` 清单，需集群装 ESO/sealed-secrets controller）

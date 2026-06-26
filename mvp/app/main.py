@@ -85,6 +85,11 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_middleware(SlowAPIMiddleware)
 
+# Observability (P25): OTel tracing + Sentry — no-op unless enabled + SDK installed.
+from app.core.observability import init_observability  # noqa: E402
+
+init_observability(app)
+
 
 @app.middleware("http")
 async def _metrics_middleware(request, call_next):

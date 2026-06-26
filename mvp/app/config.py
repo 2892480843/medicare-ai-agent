@@ -87,7 +87,7 @@ class Settings(BaseSettings):
     decision_mode: str = "ensemble"
 
     # ── Auth / RBAC (P6) ──────────────────────────────────────
-    auth_enabled: bool = False         # 默认关：demo / 测试无需登录；生产置 true
+    auth_enabled: bool = True          # 全量鉴权：所有端点需 Bearer token（测试经 conftest 自动关闭）
     jwt_secret: str = "dev-insecure-change-me"
     jwt_expire_minutes: int = 480
 
@@ -100,6 +100,14 @@ class Settings(BaseSettings):
     rate_limit_redis: bool = False     # True=限流计数走 Redis(多副本共享)，False=进程内
 
     log_level: str = "INFO"
+
+    # ── Observability extras (P25) — 全部默认关；需 pip install -r requirements-obs.txt ──
+    otel_enabled: bool = False          # FastAPI 分布式追踪 (OpenTelemetry)
+    otel_service_name: str = "evidence-lens-api"
+    otel_exporter_otlp_endpoint: str = ""  # 空=控制台导出(dev)；填 http://otel-collector:4318/v1/traces
+    sentry_dsn: str = ""                 # 填 DSN 即开启错误上报
+    sentry_traces_sample_rate: float = 0.1
+    sentry_environment: str = "production"
 
     @property
     def knows_key_list(self) -> list[str]:

@@ -1,0 +1,9 @@
+# Grafana auto-provisioned Loki datasource (P25). 在 Explore 里按 container 查日志。
+apiVersion: 1
+datasources:
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: true

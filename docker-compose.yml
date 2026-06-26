@@ -1,4 +1,4 @@
-# 循证明鉴 · 容器编排
+# 医审星云 · 容器编排
 #
 # 两种用法：
 #   1) 仅依赖（默认）：docker compose up -d
@@ -123,9 +123,34 @@ services:
       - "3001:3000"
     depends_on:
       - prometheus
+      - loki
+
+  # 日志聚合 (P25)：Promtail 抓容器 stdout → Loki → Grafana「Explore」查日志
+  loki:
+    profiles: ["obs"]
+    image: grafana/loki:latest
+    container_name: el-loki
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    ports:
+      - "3100:3100"
+    volumes:
+      - el_lokidata:/loki
+
+  promtail:
+    profiles: ["obs"]
+    image: grafana/promtail:latest
+    container_name: el-promtail
+    command: ["-config.file=/etc/promtail/config.yml"]
+    volumes:
+      - ./ops/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+    depends_on:
+      - loki
 
 volumes:
   el_pgdata:
   el_redisdata:
   el_grafanadata:
   el_miniodata:
+  el_lokidata:
