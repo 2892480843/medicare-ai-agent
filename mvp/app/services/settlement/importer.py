@@ -64,6 +64,57 @@ def _reverse_map(headers: list[str]) -> dict[str, str]:
     return rev
 
 
+def build_settlement(rec: dict, fallback_id: str) -> tuple[dict | None, str | None]:
+    """Coerce one partial settlement dict (a CSV row **or** a manually-entered
+    record) into a validated Settlement dict.
+
+    ``total_cost_cny`` is the only hard requirement; every other field is
+    type-normalized then defaulted, so a sparse real export — or a quick manual
+    entry with just 机构 + 总费用 — still loads. Returns ``(record, None)`` on
+    success or ``(None, error)`` when Settlement validation fails.
+    """
+    # drop empty cells so .setdefault() fills them (handles str / number / None alike)
+    rec = {k: v for k, v in rec.items() if v is not None and str(v).strip() != ""}
+
+    if "visit_type" in rec:
+        rec["visit_type"] = _VISIT_MAP.get(str(rec["visit_type"]).strip().lower(), "outpatient")
+    for nf in _NUMERIC:
+        if nf in rec:
+            try:
+                rec[nf] = float(str(rec[nf]).replace(",", ""))
+            except (ValueError, TypeError):
+                rec.pop(nf)
+    if "los_days" in rec:
+        try:
+            rec["los_days"] = int(float(rec["los_days"]))
+        except (ValueError, TypeError):
+            rec.pop("los_days")
+    if "readmit_within_15d" in rec and not isinstance(rec["readmit_within_15d"], bool):
+        rec["readmit_within_15d"] = str(rec["readmit_within_15d"]).strip().lower() in _TRUE
+
+    # light defaults so a sparse record still loads (total_cost is the only hard requirement)
+    rec.setdefault("claim_id", fallback_id)
+    rec.setdefault("case_id", rec["claim_id"])
+    rec.setdefault("org_id", "UNKNOWN")
+    rec.setdefault("org_name", rec.get("org_id", ""))
+    rec.setdefault("department", "")
+    rec.setdefault("doctor_id", "UNKNOWN")
+    rec.setdefault("doctor_name", "")
+    rec.setdefault("visit_type", "outpatient")
+    rec.setdefault("visit_date", "")
+    rec.setdefault("diagnosis_icd10", "R69")
+    rec.setdefault("diagnosis_text", "")
+    rec.setdefault("drug_name", "")
+    rec.setdefault("drug_total_cost_cny", rec.get("total_cost_cny", 0.0))
+    rec.setdefault("insurance_paid_cny", rec.get("total_cost_cny", 0.0))
+    rec.setdefault("fraud_tag", "none")
+
+    try:
+        return Settlement(**rec).model_dump(), None
+    except Exception as e:  # validation error → skip + report, don't abort
+        return None, str(e)[:120]
+
+
 def parse_settlements_csv(text: str) -> tuple[list[dict], list[str]]:
     """Parse a settlement CSV → (validated Settlement dicts, per-row error messages)."""
     reader = csv.DictReader(io.StringIO(text))
@@ -79,43 +130,32 @@ def parse_settlements_csv(text: str) -> tuple[list[dict], list[str]]:
             f = rev.get(h)
             if f and v is not None and str(v).strip() != "":
                 rec[f] = str(v).strip()
-
-        if "visit_type" in rec:
-            rec["visit_type"] = _VISIT_MAP.get(rec["visit_type"].lower(), "outpatient")
-        for nf in _NUMERIC:
-            if nf in rec:
-                try:
-                    rec[nf] = float(str(rec[nf]).replace(",", ""))
-                except ValueError:
-                    rec.pop(nf)
-        if "los_days" in rec:
-            try:
-                rec["los_days"] = int(float(rec["los_days"]))
-            except ValueError:
-                rec.pop("los_days")
-        if "readmit_within_15d" in rec:
-            rec["readmit_within_15d"] = rec["readmit_within_15d"].lower() in _TRUE
-
-        # light defaults so a sparse real export still loads (total_cost is the only hard requirement)
-        rec.setdefault("claim_id", f"IMP-{i:06d}")
-        rec.setdefault("case_id", rec["claim_id"])
-        rec.setdefault("org_id", "UNKNOWN")
-        rec.setdefault("org_name", rec.get("org_id", ""))
-        rec.setdefault("department", "")
-        rec.setdefault("doctor_id", "UNKNOWN")
-        rec.setdefault("doctor_name", "")
-        rec.setdefault("visit_type", "outpatient")
-        rec.setdefault("visit_date", "")
-        rec.setdefault("diagnosis_icd10", "R69")
-        rec.setdefault("diagnosis_text", "")
-        rec.setdefault("drug_name", "")
-        rec.setdefault("drug_total_cost_cny", rec.get("total_cost_cny", 0.0))
-        rec.setdefault("insurance_paid_cny", rec.get("total_cost_cny", 0.0))
-        rec.setdefault("fraud_tag", "none")
-
-        try:
-            out.append(Settlement(**rec).model_dump())
-        except Exception as e:  # validation error → skip + report, don't abort
-            errors.append(f"行{i}: {str(e)[:120]}")
+        built, err = build_settlement(rec, f"IMP-{i:06d}")
+        if err:
+            errors.append(f"行{i}: {err}")
+        else:
+            out.append(built)
     logger.info(f"[importer] parsed {len(out)} settlements, {len(errors)} skipped")
+    return out, errors
+
+
+def build_settlements_from_records(records: list[dict]) -> tuple[list[dict], list[str]]:
+    """Manual-entry path: coerce a list of partial settlement dicts (one per form
+    submission) into validated Settlements, reusing the same defaulting as CSV.
+
+    At least 总费用 must be present on each row; the rest is defaulted. Invalid
+    rows are skipped and reported (1-based index) instead of aborting the batch.
+    """
+    out: list[dict] = []
+    errors: list[str] = []
+    for i, rec in enumerate(records, start=1):
+        if not isinstance(rec, dict):
+            errors.append(f"第{i}条: 记录格式应为对象")
+            continue
+        built, err = build_settlement(dict(rec), f"MAN-{i:06d}")
+        if err:
+            errors.append(f"第{i}条: {err}")
+        else:
+            out.append(built)
+    logger.info(f"[importer] manual-built {len(out)} settlements, {len(errors)} skipped")
     return out, errors

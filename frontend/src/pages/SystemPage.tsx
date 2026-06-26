@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Button, Card, Input, Space, Table, Tag, message } from 'antd'
+import { Button, Input, Space, Table, Tag, message } from 'antd'
+import {
+  ApiOutlined, CloudUploadOutlined, ControlOutlined, FundOutlined,
+} from '@ant-design/icons'
 import {
   archiveReport, listAgents, type AgentSpec, type ArchiveResult,
 } from '../api'
+import { PageHeader, Panel } from '../ui'
 
 export default function SystemPage() {
   const [agents, setAgents] = useState<AgentSpec[]>([])
@@ -24,10 +28,14 @@ export default function SystemPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <h2 style={{ margin: 0 }}>系统 · 运维</h2>
+    <>
+      <PageHeader
+        eyebrow={<><ControlOutlined /> 系统</>}
+        title="系统运维"
+        desc="查看多 Agent 编排职能、归档稽核报告到对象存储，并直达 Prometheus / Grafana 可观测性看板。"
+      />
 
-      <Card title="多 Agent 编排（4 职能 Agent · /api/v1/agents）" size="small">
+      <Panel title="多 Agent 编排" icon={<ApiOutlined />} sub="4 职能 Agent · /api/v1/agents" style={{ marginBottom: 16 }}>
         <Table
           dataSource={agents}
           rowKey="name"
@@ -40,9 +48,9 @@ export default function SystemPage() {
             { title: '代号', dataIndex: 'name', render: (v: string) => <Tag>{v}</Tag> },
           ]}
         />
-      </Card>
+      </Panel>
 
-      <Card title="报告归档（对象存储 S3/MinIO · /reports/.../archive）" size="small">
+      <Panel title="报告归档" icon={<CloudUploadOutlined />} sub="对象存储 S3 / MinIO" style={{ marginBottom: 16 }}>
         <Space wrap>
           <Input
             placeholder="case_id（已稽核）"
@@ -51,33 +59,23 @@ export default function SystemPage() {
             style={{ width: 240 }}
             onPressEnter={doArchive}
           />
-          <Button type="primary" onClick={doArchive}>
-            归档 PDF
-          </Button>
+          <Button type="primary" onClick={doArchive}>归档 PDF</Button>
         </Space>
         {archived && (
           <div style={{ marginTop: 12, fontSize: 13 }}>
             已存：<code>{archived.storage_uri}</code>（{archived.bytes} 字节）·{' '}
-            <a href={archived.url} target="_blank" rel="noreferrer">
-              下载 PDF
-            </a>
+            <a href={archived.url} target="_blank" rel="noreferrer">下载 PDF</a>
           </div>
         )}
-      </Card>
+      </Panel>
 
-      <Card title="可观测性（Prometheus / Grafana）" size="small">
+      <Panel title="可观测性" icon={<FundOutlined />} sub="Prometheus / Grafana">
         <Space wrap>
-          <a href="http://localhost:3001" target="_blank" rel="noreferrer">
-            <Button>Grafana 看板</Button>
-          </a>
-          <a href="http://localhost:9090" target="_blank" rel="noreferrer">
-            <Button>Prometheus</Button>
-          </a>
-          <a href="/metrics" target="_blank" rel="noreferrer">
-            <Button>原始 /metrics</Button>
-          </a>
+          <a href={`http://${window.location.hostname}:3011`} target="_blank" rel="noreferrer"><Button>Grafana 看板</Button></a>
+          <a href={`http://${window.location.hostname}:9090`} target="_blank" rel="noreferrer"><Button>Prometheus</Button></a>
+          <a href="/metrics" target="_blank" rel="noreferrer"><Button>原始 /metrics</Button></a>
         </Space>
-      </Card>
-    </div>
+      </Panel>
+    </>
   )
 }

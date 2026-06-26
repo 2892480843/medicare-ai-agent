@@ -157,6 +157,61 @@ export async function seedRegulation() {
   return data as { seeded: boolean; summary: { total_claims: number; planted: Record<string, number> } }
 }
 
+export interface SettlementImportResult {
+  imported: number
+  skipped: number
+  errors: string[]
+  mode: 'replace' | 'append'
+  total?: number
+}
+
+/** 上传真实/脱敏结算 CSV（容忍中文表头）→ 监管层跑在真实数据上。replace=true 顶替现有，false 追加。 */
+export async function importSettlementsCsv(file: File, replace = true): Promise<SettlementImportResult> {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await client.post(
+    `/regulation/settlements/import?replace=${replace}`,
+    form,
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  )
+  return data as SettlementImportResult
+}
+
+/** 手动逐条录入结算记录 → 监管层跑在你录入的数据上。每条最少需总费用，其余自动兜底。 */
+export async function addManualSettlements(
+  records: Record<string, unknown>[], replace = false,
+): Promise<SettlementImportResult> {
+  const { data } = await client.post('/regulation/settlements/manual', { records, replace })
+  return data as SettlementImportResult
+}
+
+export interface SettlementRow {
+  claim_id: string
+  org_id: string
+  org_name: string
+  department: string
+  doctor_name: string
+  visit_type: 'outpatient' | 'inpatient'
+  visit_date: string
+  diagnosis_icd10: string
+  diagnosis_text: string
+  drug_name: string
+  drug_total_cost_cny: number
+  total_cost_cny: number
+  insurance_paid_cny: number
+  drg_code?: string | null
+  drg_weight?: number | null
+  dip_score?: number | null
+  los_days?: number | null
+  fraud_tag?: string
+}
+
+/** 当前已接入的结算记录（用于数据接入页预览当前底座）。 */
+export async function listSettlements(limit = 200): Promise<SettlementRow[]> {
+  const { data } = await client.get(`/regulation/settlements?limit=${limit}`)
+  return data.items as SettlementRow[]
+}
+
 export async function runLeadMining() {
   const { data } = await client.post('/regulation/leads/mine')
   return data as { mined: number; high: number; medium: number; leads: Lead[] }
@@ -219,6 +274,8 @@ export async function getRegulationOverview() {
   const { data } = await client.get('/regulation/overview')
   return data as {
     claims_total: number
+    /** demo(演示) | import(上传CSV) | manual(手动录入) | null(无数据) */
+    data_source: 'demo' | 'import' | 'manual' | null
     planted_anomalies: Record<string, number>
     top_orgs: [string, number][]
     leads_total: number
@@ -245,9 +302,14 @@ export async function listRules(): Promise<PromotedRule[]> {
   return data.items as PromotedRule[]
 }
 
-/** URL for the GET /reports/audit/{case_id} export (opens in new tab / direct download). */
-export function reportUrl(caseId: string, format: 'html' | 'pdf'): string {
-  return `/api/v1/reports/audit/${caseId}?format=${format}`
+/** URL for the GET /reports/audit/{case_id} export (opens in new tab / direct download).
+ *  autoprint（仅 html）：页面加载后自动弹出打印对话框 → 浏览器「另存为 PDF」，中文最完整。 */
+export function reportUrl(
+  caseId: string, format: 'html' | 'pdf', opts?: { autoprint?: boolean },
+): string {
+  const qs = new URLSearchParams({ format })
+  if (opts?.autoprint) qs.set('autoprint', 'true')
+  return `/api/v1/reports/audit/${caseId}?${qs.toString()}`
 }
 
 /** POST a live AuditReport body to /reports/render (use before the audit is saved). */

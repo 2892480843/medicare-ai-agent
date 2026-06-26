@@ -134,6 +134,7 @@ class PostgresStore:
 
     def __init__(self, url: str) -> None:
         self._url = url
+        self.settlement_source: str = "demo"   # demo | import | manual (in-memory marker)
 
     @property
     def _eng(self) -> AsyncEngine:
@@ -328,7 +329,9 @@ class PostgresStore:
 
     # ---------- settlements ----------
 
-    async def set_settlements(self, claims: list[dict]) -> None:
+    async def set_settlements(self, claims: list[dict], source: str | None = None) -> None:
+        if source is not None:
+            self.settlement_source = source
         by_id: dict[str, dict] = {}
         for c in claims:
             cid = c.get("claim_id") or uuid4().hex

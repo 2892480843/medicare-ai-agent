@@ -1,16 +1,13 @@
-"""Claude Vision-based OCR.
+"""图片 OCR —— 走 OpenAI 兼容接口调用支持图片输入的 DeepSeek 视觉/OCR 模型。
 
-Why Vision LLM over PaddleOCR for this MVP:
-- Single dependency (anthropic, already required)
-- No 200MB+ model download
-- Handles handwritten prescriptions, table layouts, mixed CJK + numbers well
-- Same model already used for parsing → consistent downstream behavior
-
-For a production deployment that needs to stay on-prem, swap this with PaddleOCR.
+与文本模型解耦：文本走 llm_model（DeepSeek 的 Anthropic 兼容端点），OCR 单独配置
+ocr_model / ocr_base_url / ocr_api_key，可指向 DeepSeek 官方视觉模型、DeepInfra 托管的
+DeepSeek-OCR，或自托管 vLLM/Ollama（离线场景换 base_url 即可）。请求体是标准 OpenAI
+chat/completions + image_url(base64 data-uri)，对绝大多数视觉模型通用。
 """
 import base64
 
-import anthropic
+import httpx
 
 from app.config import settings
 from app.core.exceptions import EvidenceLensError
@@ -24,45 +21,53 @@ _OCR_PROMPT = """请把图中的处方/病历内容**逐字**提取为纯文本�
 5. 仅输出文本本身，不要任何前后说明
 """
 
-_client: anthropic.AsyncAnthropic | None = None
-
-
-def _get_client() -> anthropic.AsyncAnthropic:
-    global _client
-    if _client is None:
-        kwargs: dict = {"api_key": settings.llm_api_key}
-        if getattr(settings, "llm_base_url", ""):
-            kwargs["base_url"] = settings.llm_base_url
-        _client = anthropic.AsyncAnthropic(**kwargs)
-    return _client
-
 
 async def ocr_image(image_bytes: bytes, mime: str = "image/jpeg") -> str:
     if not image_bytes:
         raise EvidenceLensError("empty image")
-    b64 = base64.b64encode(image_bytes).decode()
-    try:
-        message = await _get_client().messages.create(
-            model=settings.llm_model,
-            max_tokens=2048,
-            messages=[{
-                "role": "user",
-                "content": [
-                    {
-                        "type": "image",
-                        "source": {
-                            "type": "base64",
-                            "media_type": mime,
-                            "data": b64,
-                        },
-                    },
-                    {"type": "text", "text": _OCR_PROMPT},
-                ],
-            }],
+
+    api_key = settings.ocr_api_key or settings.llm_api_key
+    if not api_key:
+        raise EvidenceLensError(
+            "OCR 未配置 key：请设置环境变量 OCR_API_KEY（或复用 LLM_API_KEY）"
         )
-        text = message.content[0].text.strip()
-        logger.info(f"OCR extracted {len(text)} chars from {mime}")
+    base_url = (settings.ocr_base_url or "https://api.deepseek.com/v1").rstrip("/")
+    b64 = base64.b64encode(image_bytes).decode()
+
+    payload = {
+        "model": settings.ocr_model,
+        "max_tokens": 2048,
+        "temperature": 0,
+        "messages": [{
+            "role": "user",
+            "content": [
+                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
+                {"type": "text", "text": _OCR_PROMPT},
+            ],
+        }],
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            resp = await client.post(
+                f"{base_url}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+        text = (data["choices"][0]["message"]["content"] or "").strip()
+        logger.info(f"OCR extracted {len(text)} chars via {settings.ocr_model} ({mime})")
         return text
+    except httpx.HTTPStatusError as e:
+        body = e.response.text[:300]
+        logger.error(f"OCR HTTP {e.response.status_code}: {body}")
+        raise EvidenceLensError(f"OCR HTTP {e.response.status_code}: {body}")
+    except EvidenceLensError:
+        raise
     except Exception as e:
         logger.error(f"OCR failed: {e}")
         raise EvidenceLensError(f"OCR failed: {e}")

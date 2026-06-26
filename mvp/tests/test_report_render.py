@@ -12,7 +12,7 @@ class TestHtmlRender(unittest.TestCase):
 
     def test_contains_key_sections(self):
         h = render_html(self.audit)
-        self.assertIn("循证明鉴", h)
+        self.assertIn("医审星云", h)
         self.assertIn("CASE-RPT", h)
         self.assertIn("稽核报告", h)
         self.assertIn("违规判定汇总", h)
@@ -52,21 +52,43 @@ class TestPdfRender(unittest.TestCase):
         self.assertIn(b"/Catalog", data)
         self.assertIn(b"/FlateDecode", data)
 
-    def test_case_id_present(self):
+    def _first_stream_text(self, data: bytes) -> str:
         import zlib
-        data = render_pdf_bytes(self.audit)
-        # the content stream is /FlateDecode-compressed; decompress to assert
         start = data.find(b"stream\n") + len(b"stream\n")
         end = data.find(b"\nendstream", start)
-        stream = data[start:end]
-        text = zlib.decompress(stream).decode("latin-1")
-        self.assertIn("CASE-RPT", text)
+        return zlib.decompress(data[start:end]).decode("latin-1")
+
+    def test_case_id_rendered(self):
+        """case_id 出现在内容流。中文字体路径用 Identity-H GID 十六进制编码，
+        无字体回退路径用字面 ASCII —— 两种都算"已渲染"。"""
+        from app.services.report.pdf_render import _load_font
+        data = render_pdf_bytes(self.audit)
+        text = self._first_stream_text(data)
+        font = _load_font()
+        if font is None:  # ASCII fallback (CI 无中文字体)
+            self.assertIn("CASE-RPT", text)
+        else:             # CJK Identity-H：case_id 各字符的 GID
+            gid_hex = "".join(f"{font.gid(c):04X}" for c in "CASE-RPT")
+            self.assertIn(gid_hex, text)
+            self.assertIn(b"/FontFile2", data)   # 字体确实被嵌入
+            self.assertIn(b"/Identity-H", data)
+
+    def test_chinese_embedded_when_font_available(self):
+        """核心回归：有中文字体时，中文按字形嵌入（不再被 asciiify 成下划线）。"""
+        from app.services.report.pdf_render import _load_font
+        font = _load_font()
+        if font is None:
+            self.skipTest("无中文字体，跳过中文嵌入断言")
+        data = render_pdf_bytes(self.audit)
+        text = self._first_stream_text(data)
+        # 标题里的「医审星云」应以其 GID 出现，且这些 GID 非 .notdef(0)
+        for ch in "医审星云":
+            self.assertNotEqual(font.gid(ch), 0, f"{ch} 未在字体 cmap 命中")
+            self.assertIn(f"{font.gid(ch):04X}", text)
 
     def test_violation_count_present(self):
         data = render_pdf_bytes(self.audit)
-        # "Violations: 1" appears in the decompressed stream — but it's zlib
-        # compressed. Re-compress is lossless; just assert the raw PDF carries
-        # the flate stream and is non-trivially sized.
+        # 非平凡体积：含 flate 内容流（+ 中文字体路径还会嵌入子集字体）
         self.assertGreater(len(data), 400)
 
 

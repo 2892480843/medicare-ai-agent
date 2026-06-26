@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
-  Button, Card, Col, Empty, Popconfirm, Row, Space, Statistic,
-  Table, message,
+  Button, Card, Empty, Popconfirm, Space, Table, message,
 } from 'antd'
 import {
-  DashboardOutlined, DeleteOutlined, ReloadOutlined, ThunderboltOutlined,
+  AlertOutlined, BankOutlined, DashboardOutlined, DatabaseOutlined, DeleteOutlined,
+  DollarOutlined, MedicineBoxOutlined, PieChartOutlined, ReloadOutlined, ThunderboltOutlined,
 } from '@ant-design/icons'
-import { HeroCard, PageHeader } from '../ui'
+import { HeroCard, PageHeader, Panel, SectionTitle, StatCard } from '../ui'
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend,
   Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -166,8 +166,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<><DashboardOutlined /> 监管态势</>}
-        module="F8 监管运行看板"
+        eyebrow={<><DashboardOutlined /> 监管总览</>}
         title="监管运行看板"
         desc="稽核与基金监管的实时态势总览：违规类型与金额、严重程度、TOP 违规药品与高风险机构一屏掌握。"
         actions={
@@ -185,7 +184,8 @@ export default function DashboardPage() {
           </Space>
         }
       />
-      <div style={{ marginBottom: 16 }}>
+
+      <div className="page-stack">
         <HeroCard
           title="稽核运行总览"
           value={stats.total_audits}
@@ -214,125 +214,106 @@ export default function DashboardPage() {
             ) : undefined
           }
         />
-      </div>
-      <div className="metric-row">
-        <SparkCard label="每日稽核量" value={stats.total_audits} unit="笔"
-          data={stats.by_day} dataKey="audits" stroke="#7c6cf6" fill="url(#gAreaPurple)" />
-        <SparkCard label="每日违规数" value={stats.total_violations} unit="项"
-          data={stats.by_day} dataKey="violations" stroke="#ec5e9e" fill="url(#gAreaPink)" />
-        <SparkCard label="每日违规金额" value={`¥${fmtCny(stats.total_amount_cny)}`}
-          data={stats.by_day} dataKey="amount" stroke="#f3a32a" fill="url(#gAreaAmber)" />
-      </div>
 
-      <Row gutter={16} style={{ marginBottom: 16 }}>
-        <Col span={12}>
-          <Card title="违规类型分布" size="small">
-            {stats.by_type.length === 0 ? (
-              <Empty />
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart
-                  data={stats.by_type.map((d) => ({
-                    name: TYPE_LABEL[d.type] || d.type,
-                    count: d.count,
-                  }))}
-                  margin={{ top: 8, right: 8, left: 0, bottom: 50 }}
-                >
-                  <CartesianGrid {...GRID} />
-                  <XAxis dataKey="name" {...AXIS} tick={{ fill: '#9aa3b2', fontSize: 11 }} angle={-25} textAnchor="end" interval={0} />
-                  <YAxis allowDecimals={false} {...AXIS} width={34} />
-                  <Tooltip {...tooltip()} />
-                  <Bar dataKey="count" fill="url(#gBarV)" radius={[6, 6, 0, 0]} barSize={30} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
-        </Col>
-        <Col span={12}>
-          <Card title="严重程度分布" size="small">
-            {stats.by_severity.length === 0 ? (
-              <Empty />
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <PieChart>
-                  <Pie
-                    data={stats.by_severity.map((d) => ({
-                      name: SEV_LABEL[d.severity] || d.severity,
-                      value: d.count,
-                    }))}
-                    cx="50%" cy="50%" innerRadius={58} outerRadius={92}
-                    paddingAngle={3} cornerRadius={6} dataKey="value" stroke="none"
-                    label={{ fontSize: 12, fill: '#6b7180' }}
+        <div className="dash-section">
+          <SectionTitle>稽核运行态势</SectionTitle>
+          <div className="metric-row">
+            <SparkCard label="每日稽核量" value={stats.total_audits} unit="笔"
+              data={stats.by_day} dataKey="audits" stroke="#7c6cf6" fill="url(#gAreaPurple)" />
+            <SparkCard label="每日违规数" value={stats.total_violations} unit="项"
+              data={stats.by_day} dataKey="violations" stroke="#ec5e9e" fill="url(#gAreaPink)" />
+            <SparkCard label="每日违规金额" value={`¥${fmtCny(stats.total_amount_cny)}`}
+              data={stats.by_day} dataKey="amount" stroke="#f3a32a" fill="url(#gAreaAmber)" />
+          </div>
+
+          <div className="grid grid-2">
+            <Panel title="违规类型分布" icon={<AlertOutlined />}>
+              {stats.by_type.length === 0 ? (
+                <Empty />
+              ) : (
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart
+                    data={stats.by_type.map((d) => ({ name: TYPE_LABEL[d.type] || d.type, count: d.count }))}
+                    margin={{ top: 8, right: 8, left: 0, bottom: 50 }}
                   >
-                    {stats.by_severity.map((_, i) => (
-                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip {...tooltip(false)} />
-                  <Legend iconType="circle" />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
-        </Col>
-      </Row>
+                    <CartesianGrid {...GRID} />
+                    <XAxis dataKey="name" {...AXIS} tick={{ fill: '#9aa3b2', fontSize: 11 }} angle={-25} textAnchor="end" interval={0} />
+                    <YAxis allowDecimals={false} {...AXIS} width={34} />
+                    <Tooltip {...tooltip()} />
+                    <Bar dataKey="count" fill="url(#gBarV)" radius={[6, 6, 0, 0]} barSize={30} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </Panel>
+            <Panel title="严重程度分布" icon={<PieChartOutlined />}>
+              {stats.by_severity.length === 0 ? (
+                <Empty />
+              ) : (
+                <ResponsiveContainer width="100%" height={280}>
+                  <PieChart>
+                    <Pie
+                      data={stats.by_severity.map((d) => ({ name: SEV_LABEL[d.severity] || d.severity, value: d.count }))}
+                      cx="50%" cy="50%" innerRadius={58} outerRadius={92}
+                      paddingAngle={3} cornerRadius={6} dataKey="value" stroke="none"
+                      label={{ fontSize: 12, fill: '#6b7180' }}
+                    >
+                      {stats.by_severity.map((_, i) => (
+                        <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip {...tooltip(false)} />
+                    <Legend iconType="circle" />
+                  </PieChart>
+                </ResponsiveContainer>
+              )}
+            </Panel>
+          </div>
 
-      <Row gutter={16}>
-        <Col span={12}>
-          <Card title="TOP10 违规药品" size="small">
-            <Table
-              size="small"
-              dataSource={stats.top_drugs}
-              rowKey="drug"
-              pagination={false}
-              columns={[
-                { title: '药品', dataIndex: 'drug' },
-                {
-                  title: '违规次数', dataIndex: 'count', width: 100,
-                  align: 'right',
-                },
-                {
-                  title: '估算金额', dataIndex: 'amount', width: 120,
-                  align: 'right',
-                  render: (v: number) => `¥${(v || 0).toFixed(2)}`,
-                },
-              ]}
-            />
-          </Card>
-        </Col>
-        <Col span={12}>
-          <Card title="违规数量趋势" size="small">
-            {stats.by_day.length === 0 ? (
-              <Empty />
-            ) : (
-              <ResponsiveContainer width="100%" height={280}>
-                <AreaChart data={stats.by_day} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
-                  <CartesianGrid {...GRID} />
-                  <XAxis dataKey="date" {...AXIS} dy={4} />
-                  <YAxis allowDecimals={false} {...AXIS} width={30} />
-                  <Tooltip {...tooltip(LINE_CURSOR)} />
-                  <Area type="monotone" dataKey="violations" stroke="#ec5e9e" strokeWidth={2.5} fill="url(#gAreaPink)" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </Card>
-        </Col>
-      </Row>
+          <div className="grid grid-2">
+            <Panel title="TOP10 违规药品" icon={<MedicineBoxOutlined />}>
+              <Table
+                size="small"
+                dataSource={stats.top_drugs}
+                rowKey="drug"
+                pagination={false}
+                columns={[
+                  { title: '药品', dataIndex: 'drug' },
+                  { title: '违规次数', dataIndex: 'count', width: 100, align: 'right' },
+                  { title: '估算金额', dataIndex: 'amount', width: 120, align: 'right', render: (v: number) => `¥${(v || 0).toFixed(2)}` },
+                ]}
+              />
+            </Panel>
+            <Panel title="违规数量趋势" icon={<DashboardOutlined />}>
+              {stats.by_day.length === 0 ? (
+                <Empty />
+              ) : (
+                <ResponsiveContainer width="100%" height={280}>
+                  <AreaChart data={stats.by_day} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+                    <CartesianGrid {...GRID} />
+                    <XAxis dataKey="date" {...AXIS} dy={4} />
+                    <YAxis allowDecimals={false} {...AXIS} width={30} />
+                    <Tooltip {...tooltip(LINE_CURSOR)} />
+                    <Area type="monotone" dataKey="violations" stroke="#ec5e9e" strokeWidth={2.5} fill="url(#gAreaPink)" dot={false} activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
+            </Panel>
+          </div>
+        </div>
 
-      {regStats && regStats.claims_total > 0 && (
-        <>
-          <div className="section-title" style={{ marginTop: 8 }}><span className="bar" />基金监管概览</div>
-          <Row gutter={16} style={{ marginBottom: 16 }}>
-            <Col span={4}><Card size="small"><Statistic title="结算记录" value={regStats.claims_total} /></Card></Col>
-            <Col span={5}><Card size="small"><Statistic title="医保支付总额" value={regStats.insurance_paid_cny} prefix="¥" precision={0} /></Card></Col>
-            <Col span={5}><Card size="small"><Statistic title="涉案风险敞口" value={regStats.suspect_exposure_cny} prefix="¥" precision={0} valueStyle={{ color: '#f0476a' }} /></Card></Col>
-            <Col span={4}><Card size="small"><Statistic title="违规线索" value={regStats.leads_total} valueStyle={{ color: '#f3a32a' }} /></Card></Col>
-            <Col span={3}><Card size="small"><Statistic title="风险标记" value={regStats.risk_flags_total} valueStyle={{ color: '#f0476a' }} /></Card></Col>
-            <Col span={3}><Card size="small"><Statistic title="红黄牌机构" value={regStats.red_yellow_orgs} valueStyle={{ color: '#f0476a' }} /></Card></Col>
-          </Row>
-          <Row gutter={16}>
-            <Col span={10}>
-              <Card title="违规分类分布" size="small">
+        {regStats && regStats.claims_total > 0 && (
+          <div className="dash-section">
+            <SectionTitle>基金监管概览</SectionTitle>
+            <div className="grid grid-3">
+              <StatCard label="结算记录" value={regStats.claims_total.toLocaleString()} icon={<DatabaseOutlined />} />
+              <StatCard label="医保支付总额" value={`¥${fmtCny(regStats.insurance_paid_cny)}`} icon={<DollarOutlined />} />
+              <StatCard color="red" label="涉案风险敞口" value={`¥${fmtCny(regStats.suspect_exposure_cny)}`} icon={<DollarOutlined />} />
+              <StatCard color="amber" label="违规线索" value={regStats.leads_total} icon={<AlertOutlined />} />
+              <StatCard color="red" label="风险标记" value={regStats.risk_flags_total} icon={<AlertOutlined />} />
+              <StatCard color="red" label="红黄牌机构" value={regStats.red_yellow_orgs} icon={<BankOutlined />} />
+            </div>
+            <div className="grid-5-7">
+              <Panel title="违规分类分布" icon={<PieChartOutlined />}>
                 {regStats.by_category.length === 0 ? <Empty /> : (
                   <ResponsiveContainer width="100%" height={260}>
                     <PieChart>
@@ -348,10 +329,8 @@ export default function DashboardPage() {
                     </PieChart>
                   </ResponsiveContainer>
                 )}
-              </Card>
-            </Col>
-            <Col span={14}>
-              <Card title="高风险机构 Top" size="small">
+              </Panel>
+              <Panel title="高风险机构 Top" icon={<BankOutlined />}>
                 {regStats.top_risky_orgs.length === 0 ? <Empty /> : (
                   <Table
                     size="small" rowKey="org" pagination={false}
@@ -366,11 +345,11 @@ export default function DashboardPage() {
                     ]}
                   />
                 )}
-              </Card>
-            </Col>
-          </Row>
-        </>
-      )}
+              </Panel>
+            </div>
+          </div>
+        )}
+      </div>
     </>
   )
 }

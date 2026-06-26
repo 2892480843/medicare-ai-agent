@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   Button, Card, Descriptions, Drawer, Dropdown, Select, Space, Table, Tag,
 } from 'antd'
-import { DownOutlined, FilePdfOutlined, FileTextOutlined } from '@ant-design/icons'
+import { DownOutlined, FilePdfOutlined, FileTextOutlined, PrinterOutlined } from '@ant-design/icons'
 import ViolationsPanel from '../components/ViolationsPanel'
 import EvidencePanel from '../components/EvidencePanel'
 import { listAudits, reportUrl } from '../api'
@@ -42,8 +42,7 @@ export default function CasesPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<><FileTextOutlined /> 案例库与反馈学习</>}
-        module="F7 案例反馈"
+        eyebrow={<><FileTextOutlined /> 智能协同</>}
         title="案例反馈"
         desc="历史稽核案例可按违规类型 / 严重度检索，点开查看完整判定与循证依据，标注准确或误判反哺模型迭代。"
       />
@@ -141,10 +140,10 @@ export default function CasesPage() {
               menu={{
                 items: [
                   {
-                    key: 'html',
+                    key: 'print',
                     label: (
                       <Space>
-                        <FileTextOutlined /> HTML 报告
+                        <PrinterOutlined /> 打印 / 另存为 PDF（推荐 · 完整中文）
                       </Space>
                     ),
                   },
@@ -152,17 +151,27 @@ export default function CasesPage() {
                     key: 'pdf',
                     label: (
                       <Space>
-                        <FilePdfOutlined /> PDF 摘要
+                        <FilePdfOutlined /> 下载 PDF（中文）
+                      </Space>
+                    ),
+                  },
+                  {
+                    key: 'html',
+                    label: (
+                      <Space>
+                        <FileTextOutlined /> 查看 HTML 报告
                       </Space>
                     ),
                   },
                 ],
                 onClick: ({ key }: { key: string }) => {
                   if (!drawer) return
-                  if (key === 'html') {
-                    window.open(reportUrl(drawer.case_id, 'html'), '_blank')
-                  } else {
+                  if (key === 'print') {
+                    window.open(reportUrl(drawer.case_id, 'html', { autoprint: true }), '_blank')
+                  } else if (key === 'pdf') {
                     window.location.href = reportUrl(drawer.case_id, 'pdf')
+                  } else {
+                    window.open(reportUrl(drawer.case_id, 'html'), '_blank')
                   }
                 },
               }}

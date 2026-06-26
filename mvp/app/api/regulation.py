@@ -6,6 +6,7 @@ hit a coherent surface. Each module writes Leads/RiskFlags into the store.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field
 
 from app.core.auth import User, get_current_user, require_role
 from app.core.logger import logger
@@ -125,10 +126,10 @@ async def import_settlements(
 
     store = get_store()
     if replace:
-        await store.set_settlements(settlements)
+        await store.set_settlements(settlements, source="import")
     else:
         existing = await store.list_settlements(limit=1_000_000)
-        await store.set_settlements(existing + settlements)
+        await store.set_settlements(existing + settlements, source="import")
     logger.info(f"[import] {len(settlements)} settlements (replace={replace}), {len(errors)} skipped")
     return {
         "imported": len(settlements),
@@ -136,6 +137,47 @@ async def import_settlements(
         "errors": errors[:20],
         "mode": "replace" if replace else "append",
         "next": "调用 /regulation/detect-all 或各 /regulation/*/audit 在真实数据上跑监管",
+    }
+
+
+class ManualSettlementsBody(BaseModel):
+    """手动录入结算记录的请求体。每条最少需「总费用(total_cost_cny)」，其余兜底。"""
+    records: list[dict] = Field(default_factory=list)
+    replace: bool = False  # 默认追加：手动逐条录入通常是往现有数据里加
+
+
+@router.post("/settlements/manual")
+async def add_manual_settlements(
+    body: ManualSettlementsBody,
+    _: User = Depends(require_role("admin")),
+) -> dict:
+    """手动录入结算记录 → 监管层即跑在你录入的数据上（线索/欺诈/DRG/DIP/风险）。
+
+    前端「数据接入 · 手动录入」表单逐条提交累积的结算清单走这里。复用 CSV 导入
+    同一套字段兜底与校验：每条最少需总费用，机构/科室/诊断/药品等缺失自动补默认值。
+    校验失败的条目被跳过并回报，不中断整批。
+    """
+    from app.services.settlement.importer import build_settlements_from_records
+
+    if not body.records:
+        raise HTTPException(400, "未提交任何结算记录")
+    settlements, errors = build_settlements_from_records(body.records)
+    if not settlements:
+        raise HTTPException(400, {"message": "未解析到有效结算记录", "errors": errors[:20]})
+
+    store = get_store()
+    if body.replace:
+        await store.set_settlements(settlements, source="manual")
+    else:
+        existing = await store.list_settlements(limit=1_000_000)
+        await store.set_settlements(existing + settlements, source="manual")
+    logger.info(f"[manual] {len(settlements)} settlements (replace={body.replace}), {len(errors)} skipped")
+    return {
+        "imported": len(settlements),
+        "skipped": len(errors),
+        "errors": errors[:20],
+        "mode": "replace" if body.replace else "append",
+        "total": await store.claims_count(),
     }
 
 
@@ -160,6 +202,7 @@ async def overview() -> dict:
     org_counter = Counter(c["org_name"] for c in claims)
     return {
         "claims_total": len(claims),
+        "data_source": getattr(store, "settlement_source", "demo") if claims else None,
         "planted_anomalies": dict(planted),
         "top_orgs": org_counter.most_common(5),
         "leads_total": len(await store.list_leads(limit=10000)),

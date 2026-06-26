@@ -26,7 +26,7 @@ DEMO_TEXT = """
 
 async def main():
     setup_logging()
-    logger.info("=== 循证明鉴 Demo ===")
+    logger.info("=== 医审星云 Demo ===")
 
     knows = KnowsClient()
     try:

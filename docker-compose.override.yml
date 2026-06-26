@@ -1,0 +1,80 @@
+# 部署覆盖层（生产/公网服务器）
+# 自动与 docker-compose.yml 合并。作用：
+#   1) 新增前端容器 web（nginx 伺服 SPA + 反代 /api → api:8000）
+#   2) 端口策略：web(9768) + 监控面板(grafana 3011 / prometheus 9090 / loki 3100 /
+#      minio 9000-9001) 公网开放(0.0.0.0)；api/pg/redis 仅绑 127.0.0.1（SSH 隧道）。
+#   3) 加固：grafana 强密码+关匿名；minio 强密码（与 api/worker 的 S3 凭据一致）。
+#      ⚠ prometheus/loki 本身无鉴权，公网开放=任何人可读，按用户要求开放。
+# 密钥/开关来自同目录 .env：JWT_SECRET / LLM_* / MINIO_PASS / GRAFANA_PASS。
+services:
+  # ── 前端（新增）─────────────────────────────────────────────
+  web:
+    profiles: ["app"]
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: el-web
+    restart: unless-stopped
+    ports:
+      - "9768:80"          # 对外公开端口（宿主 9768 → 容器 nginx 80）
+    depends_on:
+      - api
+
+  # ── 后端：补齐 base 未透传的 LLM/鉴权配置 + S3 强密码 + 端口仅本机 ──
+  api:
+    restart: unless-stopped
+    # minio 依赖设为可选(required:false)：full 版起 minio 则等待，lean 版不起 minio 也不阻塞。
+    # 对象存储/批量后端由各机 .env 决定（默认 s3+celery=full；lean 机在 .env 设 local+inprocess）。
+    depends_on: !override
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      minio:    { condition: service_started, required: false }
+    environment:
+      JWT_SECRET:     ${JWT_SECRET}
+      LLM_PROVIDER:   ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL:      ${LLM_MODEL:-deepseek-chat}
+      LLM_BASE_URL:   ${LLM_BASE_URL:-https://api.deepseek.com/anthropic}
+      KNOWS_API_BASE: ${KNOWS_API_BASE:-https://api.nullht.com/v1}
+      S3_SECRET_KEY:  ${MINIO_PASS:-minioadmin}   # 与 minio 强密码保持一致
+    ports: !override
+      - "127.0.0.1:8001:8000"   # 宿主 8000 已被其他服务占用，调试端口避让到 8001
+
+  worker:
+    restart: unless-stopped
+    healthcheck:
+      disable: true            # worker 跑 celery 无 HTTP，禁用 api 镜像自带的 :8000 探针(否则误报 unhealthy)
+    environment:
+      JWT_SECRET:     ${JWT_SECRET}
+      LLM_PROVIDER:   ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL:      ${LLM_MODEL:-deepseek-chat}
+      LLM_BASE_URL:   ${LLM_BASE_URL:-https://api.deepseek.com/anthropic}
+      KNOWS_API_BASE: ${KNOWS_API_BASE:-https://api.nullht.com/v1}
+      S3_SECRET_KEY:  ${MINIO_PASS:-minioadmin}
+
+  # ── 依赖：仅绑定本机（SSH 隧道访问）──────────────────────────
+  postgres:
+    ports: !override
+      - "127.0.0.1:5433:5432"
+  redis:
+    ports: !override
+      - "127.0.0.1:6380:6379"
+
+  # ── 监控面板 + 对象存储：公网开放 ───────────────────────────
+  minio:
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_PASS:-minioadmin}   # 改强密码（root 用户仍 minioadmin）
+    ports: !override
+      - "0.0.0.0:9000:9000"
+      - "0.0.0.0:9001:9001"
+  prometheus:
+    ports: !override
+      - "0.0.0.0:9090:9090"
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASS:-admin}   # 强密码
+      GF_AUTH_ANONYMOUS_ENABLED: "false"                   # 关匿名访问
+    ports: !override
+      - "0.0.0.0:3011:3000"   # 3001 被宿主 next-server 占用，避让到 3011
+  loki:
+    ports: !override
+      - "0.0.0.0:3100:3100"

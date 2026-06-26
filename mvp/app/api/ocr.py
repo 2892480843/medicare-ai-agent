@@ -19,12 +19,12 @@ async def extract(file: UploadFile = File(...)) -> dict:
     try:
         text = await ocr_image(data, mime=file.content_type)
     except EvidenceLensError as e:
-        # Most often: the configured LLM (e.g. DeepSeek text models) does not
-        # support image inputs. Surface a clear, actionable error.
+        # Most often: OCR_API_KEY / OCR_MODEL not configured, or the chosen model
+        # doesn't accept image inputs. Surface a clear, actionable error.
         raise HTTPException(
             400,
-            "OCR 失败：当前 LLM 可能不支持图片识别。"
-            "如需 OCR，请配置支持 vision 的模型（如 Claude），"
+            "OCR 失败：请确认已配置支持图片的 DeepSeek 视觉/OCR 模型"
+            "（环境变量 OCR_MODEL / OCR_BASE_URL / OCR_API_KEY）。"
             f"原始错误: {e}",
         )
     except Exception as e:

@@ -1,0 +1,101 @@
+case_id,expected_outcome,expected_violation_type,expected_severity,patient_age,patient_gender,patient_special,patient_cr_umol_l,patient_egfr,patient_alt,diagnosis_icd10,diagnosis_text,drug_name,drug_dose,drug_freq,drug_route,drug_duration_days,co_medications,expected_evidence_sources,notes
+NEG-001,compliant,none,none,35,F,none,62,98,22,J03.9,急性化脓性扁桃体炎,阿莫西林胶囊,0.5g,tid,po,7,none,,合规真阴性：青霉素类一线，细菌指征明确
+NEG-002,compliant,none,none,35,F,none,62,98,22,E11.9,2型糖尿病,二甲双胍片,0.5g,tid,po,30,none,,合规真阴性：T2DM 一线，肾功正常
+NEG-003,compliant,none,none,35,F,none,62,98,22,I10,原发性高血压,氨氯地平片,5mg,qd,po,30,none,,合规真阴性：CCB 一线降压
+NEG-004,compliant,none,none,35,F,none,62,98,22,K21.0,胃食管反流病,奥美拉唑肠溶胶囊,20mg,qd,po,14,none,,合规真阴性：PPI 标准剂量
+NEG-005,compliant,none,none,35,F,none,62,98,22,E78.5,高脂血症,阿托伐他汀钙片,20mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-006,compliant,none,none,35,F,none,62,98,22,J30.1,变应性鼻炎,氯雷他定片,10mg,qd,po,7,none,,合规真阴性：二代抗组胺一线
+NEG-007,compliant,none,none,35,F,none,62,98,22,R50.9,发热,对乙酰氨基酚片,0.5g,tid,po,3,none,,合规真阴性：退热，日剂量<2g 安全
+NEG-008,compliant,none,none,35,F,none,62,98,22,I10,原发性高血压,缬沙坦胶囊,80mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-009,compliant,none,none,35,F,none,62,98,22,I10,原发性高血压,琥珀酸美托洛尔缓释片,47.5mg,qd,po,30,none,,合规真阴性：β受体阻滞剂标准剂量
+NEG-010,compliant,none,none,35,F,none,62,98,22,I25.1,冠状动脉粥样硬化性心脏病,阿司匹林肠溶片,100mg,qd,po,30,none,,合规真阴性：冠心病二级预防
+NEG-011,compliant,none,none,35,F,none,62,98,22,J45.901,支气管哮喘,孟鲁司特钠片,10mg,qn,po,30,none,,合规真阴性：白三烯受体拮抗剂
+NEG-012,compliant,none,none,35,F,none,62,98,22,G62.9,周围神经病变,甲钴胺片,0.5mg,tid,po,30,none,,合规真阴性：营养神经标准剂量
+NEG-013,compliant,none,none,35,F,none,62,98,22,M81.9,骨质疏松症,碳酸钙D3片,1片,qd,po,30,none,,合规真阴性：钙剂补充
+NEG-014,compliant,none,none,35,F,none,62,98,22,E03.9,甲状腺功能减退症,左甲状腺素钠片,50ug,qd,po,30,none,,合规真阴性：替代治疗起始剂量
+NEG-015,compliant,none,none,35,F,none,62,98,22,I10,原发性高血压,厄贝沙坦片,150mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-016,compliant,none,none,35,F,none,62,98,22,E78.5,高脂血症,瑞舒伐他汀钙片,10mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-017,compliant,none,none,35,F,none,62,98,22,J01.900,急性鼻窦炎,头孢呋辛酯片,0.25g,bid,po,7,none,,合规真阴性：二代头孢，细菌性鼻窦炎
+NEG-018,compliant,none,none,35,F,none,62,98,22,A09.900,感染性腹泻,蒙脱石散,3g,tid,po,3,none,,合规真阴性：肠黏膜保护剂
+NEG-019,compliant,none,none,35,F,none,62,98,22,K30,功能性消化不良,多潘立酮片,10mg,tid,po,7,none,,合规真阴性：促胃肠动力标准剂量
+NEG-020,compliant,none,none,35,F,none,62,98,22,N30.000,急性膀胱炎,呋喃妥因肠溶片,0.1g,tid,po,5,none,,合规真阴性：非复杂性膀胱炎一线
+NEG-021,compliant,none,none,35,F,none,62,98,22,K25.900,胃溃疡,雷贝拉唑钠肠溶片,20mg,qd,po,28,none,,合规真阴性：PPI 标准疗程
+NEG-022,compliant,none,none,35,F,none,62,98,22,I10,原发性高血压,氢氯噻嗪片,25mg,qd,po,30,none,,合规真阴性：噻嗪利尿剂一线
+NEG-023,compliant,none,none,35,F,none,62,98,22,E11.9,2型糖尿病,格列美脲片,2mg,qd,po,30,none,,合规真阴性：磺脲类，肾功正常
+NEG-024,compliant,none,none,35,F,none,62,98,22,M25.561,膝关节痛,布洛芬缓释胶囊,0.3g,bid,po,5,none,,合规真阴性：NSAID 短疗程
+NEG-025,compliant,none,none,35,F,none,62,98,22,K29.500,慢性胃炎,枸橼酸铋钾颗粒,1袋,qid,po,14,none,,合规真阴性：胃黏膜保护
+NEG-026,compliant,none,none,52,M,none,80,88,28,J03.9,急性化脓性扁桃体炎,阿莫西林胶囊,0.5g,tid,po,7,none,,合规真阴性：青霉素类一线，细菌指征明确
+NEG-027,compliant,none,none,52,M,none,80,88,28,E11.9,2型糖尿病,二甲双胍片,0.5g,tid,po,30,none,,合规真阴性：T2DM 一线，肾功正常
+NEG-028,compliant,none,none,52,M,none,80,88,28,I10,原发性高血压,氨氯地平片,5mg,qd,po,30,none,,合规真阴性：CCB 一线降压
+NEG-029,compliant,none,none,52,M,none,80,88,28,K21.0,胃食管反流病,奥美拉唑肠溶胶囊,20mg,qd,po,14,none,,合规真阴性：PPI 标准剂量
+NEG-030,compliant,none,none,52,M,none,80,88,28,E78.5,高脂血症,阿托伐他汀钙片,20mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-031,compliant,none,none,52,M,none,80,88,28,J30.1,变应性鼻炎,氯雷他定片,10mg,qd,po,7,none,,合规真阴性：二代抗组胺一线
+NEG-032,compliant,none,none,52,M,none,80,88,28,R50.9,发热,对乙酰氨基酚片,0.5g,tid,po,3,none,,合规真阴性：退热，日剂量<2g 安全
+NEG-033,compliant,none,none,52,M,none,80,88,28,I10,原发性高血压,缬沙坦胶囊,80mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-034,compliant,none,none,52,M,none,80,88,28,I10,原发性高血压,琥珀酸美托洛尔缓释片,47.5mg,qd,po,30,none,,合规真阴性：β受体阻滞剂标准剂量
+NEG-035,compliant,none,none,52,M,none,80,88,28,I25.1,冠状动脉粥样硬化性心脏病,阿司匹林肠溶片,100mg,qd,po,30,none,,合规真阴性：冠心病二级预防
+NEG-036,compliant,none,none,52,M,none,80,88,28,J45.901,支气管哮喘,孟鲁司特钠片,10mg,qn,po,30,none,,合规真阴性：白三烯受体拮抗剂
+NEG-037,compliant,none,none,52,M,none,80,88,28,G62.9,周围神经病变,甲钴胺片,0.5mg,tid,po,30,none,,合规真阴性：营养神经标准剂量
+NEG-038,compliant,none,none,52,M,none,80,88,28,M81.9,骨质疏松症,碳酸钙D3片,1片,qd,po,30,none,,合规真阴性：钙剂补充
+NEG-039,compliant,none,none,52,M,none,80,88,28,E03.9,甲状腺功能减退症,左甲状腺素钠片,50ug,qd,po,30,none,,合规真阴性：替代治疗起始剂量
+NEG-040,compliant,none,none,52,M,none,80,88,28,I10,原发性高血压,厄贝沙坦片,150mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-041,compliant,none,none,52,M,none,80,88,28,E78.5,高脂血症,瑞舒伐他汀钙片,10mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-042,compliant,none,none,52,M,none,80,88,28,J01.900,急性鼻窦炎,头孢呋辛酯片,0.25g,bid,po,7,none,,合规真阴性：二代头孢，细菌性鼻窦炎
+NEG-043,compliant,none,none,52,M,none,80,88,28,A09.900,感染性腹泻,蒙脱石散,3g,tid,po,3,none,,合规真阴性：肠黏膜保护剂
+NEG-044,compliant,none,none,52,M,none,80,88,28,K30,功能性消化不良,多潘立酮片,10mg,tid,po,7,none,,合规真阴性：促胃肠动力标准剂量
+NEG-045,compliant,none,none,52,M,none,80,88,28,N30.000,急性膀胱炎,呋喃妥因肠溶片,0.1g,tid,po,5,none,,合规真阴性：非复杂性膀胱炎一线
+NEG-046,compliant,none,none,52,M,none,80,88,28,K25.900,胃溃疡,雷贝拉唑钠肠溶片,20mg,qd,po,28,none,,合规真阴性：PPI 标准疗程
+NEG-047,compliant,none,none,52,M,none,80,88,28,I10,原发性高血压,氢氯噻嗪片,25mg,qd,po,30,none,,合规真阴性：噻嗪利尿剂一线
+NEG-048,compliant,none,none,52,M,none,80,88,28,E11.9,2型糖尿病,格列美脲片,2mg,qd,po,30,none,,合规真阴性：磺脲类，肾功正常
+NEG-049,compliant,none,none,52,M,none,80,88,28,M25.561,膝关节痛,布洛芬缓释胶囊,0.3g,bid,po,5,none,,合规真阴性：NSAID 短疗程
+NEG-050,compliant,none,none,52,M,none,80,88,28,K29.500,慢性胃炎,枸橼酸铋钾颗粒,1袋,qid,po,14,none,,合规真阴性：胃黏膜保护
+NEG-051,compliant,none,none,28,F,none,56,106,18,J03.9,急性化脓性扁桃体炎,阿莫西林胶囊,0.5g,tid,po,7,none,,合规真阴性：青霉素类一线，细菌指征明确
+NEG-052,compliant,none,none,28,F,none,56,106,18,E11.9,2型糖尿病,二甲双胍片,0.5g,tid,po,30,none,,合规真阴性：T2DM 一线，肾功正常
+NEG-053,compliant,none,none,28,F,none,56,106,18,I10,原发性高血压,氨氯地平片,5mg,qd,po,30,none,,合规真阴性：CCB 一线降压
+NEG-054,compliant,none,none,28,F,none,56,106,18,K21.0,胃食管反流病,奥美拉唑肠溶胶囊,20mg,qd,po,14,none,,合规真阴性：PPI 标准剂量
+NEG-055,compliant,none,none,28,F,none,56,106,18,E78.5,高脂血症,阿托伐他汀钙片,20mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-056,compliant,none,none,28,F,none,56,106,18,J30.1,变应性鼻炎,氯雷他定片,10mg,qd,po,7,none,,合规真阴性：二代抗组胺一线
+NEG-057,compliant,none,none,28,F,none,56,106,18,R50.9,发热,对乙酰氨基酚片,0.5g,tid,po,3,none,,合规真阴性：退热，日剂量<2g 安全
+NEG-058,compliant,none,none,28,F,none,56,106,18,I10,原发性高血压,缬沙坦胶囊,80mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-059,compliant,none,none,28,F,none,56,106,18,I10,原发性高血压,琥珀酸美托洛尔缓释片,47.5mg,qd,po,30,none,,合规真阴性：β受体阻滞剂标准剂量
+NEG-060,compliant,none,none,28,F,none,56,106,18,I25.1,冠状动脉粥样硬化性心脏病,阿司匹林肠溶片,100mg,qd,po,30,none,,合规真阴性：冠心病二级预防
+NEG-061,compliant,none,none,28,F,none,56,106,18,J45.901,支气管哮喘,孟鲁司特钠片,10mg,qn,po,30,none,,合规真阴性：白三烯受体拮抗剂
+NEG-062,compliant,none,none,28,F,none,56,106,18,G62.9,周围神经病变,甲钴胺片,0.5mg,tid,po,30,none,,合规真阴性：营养神经标准剂量
+NEG-063,compliant,none,none,28,F,none,56,106,18,M81.9,骨质疏松症,碳酸钙D3片,1片,qd,po,30,none,,合规真阴性：钙剂补充
+NEG-064,compliant,none,none,28,F,none,56,106,18,E03.9,甲状腺功能减退症,左甲状腺素钠片,50ug,qd,po,30,none,,合规真阴性：替代治疗起始剂量
+NEG-065,compliant,none,none,28,F,none,56,106,18,I10,原发性高血压,厄贝沙坦片,150mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-066,compliant,none,none,28,F,none,56,106,18,E78.5,高脂血症,瑞舒伐他汀钙片,10mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-067,compliant,none,none,28,F,none,56,106,18,J01.900,急性鼻窦炎,头孢呋辛酯片,0.25g,bid,po,7,none,,合规真阴性：二代头孢，细菌性鼻窦炎
+NEG-068,compliant,none,none,28,F,none,56,106,18,A09.900,感染性腹泻,蒙脱石散,3g,tid,po,3,none,,合规真阴性：肠黏膜保护剂
+NEG-069,compliant,none,none,28,F,none,56,106,18,K30,功能性消化不良,多潘立酮片,10mg,tid,po,7,none,,合规真阴性：促胃肠动力标准剂量
+NEG-070,compliant,none,none,28,F,none,56,106,18,N30.000,急性膀胱炎,呋喃妥因肠溶片,0.1g,tid,po,5,none,,合规真阴性：非复杂性膀胱炎一线
+NEG-071,compliant,none,none,28,F,none,56,106,18,K25.900,胃溃疡,雷贝拉唑钠肠溶片,20mg,qd,po,28,none,,合规真阴性：PPI 标准疗程
+NEG-072,compliant,none,none,28,F,none,56,106,18,I10,原发性高血压,氢氯噻嗪片,25mg,qd,po,30,none,,合规真阴性：噻嗪利尿剂一线
+NEG-073,compliant,none,none,28,F,none,56,106,18,E11.9,2型糖尿病,格列美脲片,2mg,qd,po,30,none,,合规真阴性：磺脲类，肾功正常
+NEG-074,compliant,none,none,28,F,none,56,106,18,M25.561,膝关节痛,布洛芬缓释胶囊,0.3g,bid,po,5,none,,合规真阴性：NSAID 短疗程
+NEG-075,compliant,none,none,28,F,none,56,106,18,K29.500,慢性胃炎,枸橼酸铋钾颗粒,1袋,qid,po,14,none,,合规真阴性：胃黏膜保护
+NEG-076,compliant,none,none,60,M,none,84,82,31,J03.9,急性化脓性扁桃体炎,阿莫西林胶囊,0.5g,tid,po,7,none,,合规真阴性：青霉素类一线，细菌指征明确
+NEG-077,compliant,none,none,60,M,none,84,82,31,E11.9,2型糖尿病,二甲双胍片,0.5g,tid,po,30,none,,合规真阴性：T2DM 一线，肾功正常
+NEG-078,compliant,none,none,60,M,none,84,82,31,I10,原发性高血压,氨氯地平片,5mg,qd,po,30,none,,合规真阴性：CCB 一线降压
+NEG-079,compliant,none,none,60,M,none,84,82,31,K21.0,胃食管反流病,奥美拉唑肠溶胶囊,20mg,qd,po,14,none,,合规真阴性：PPI 标准剂量
+NEG-080,compliant,none,none,60,M,none,84,82,31,E78.5,高脂血症,阿托伐他汀钙片,20mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-081,compliant,none,none,60,M,none,84,82,31,J30.1,变应性鼻炎,氯雷他定片,10mg,qd,po,7,none,,合规真阴性：二代抗组胺一线
+NEG-082,compliant,none,none,60,M,none,84,82,31,R50.9,发热,对乙酰氨基酚片,0.5g,tid,po,3,none,,合规真阴性：退热，日剂量<2g 安全
+NEG-083,compliant,none,none,60,M,none,84,82,31,I10,原发性高血压,缬沙坦胶囊,80mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-084,compliant,none,none,60,M,none,84,82,31,I10,原发性高血压,琥珀酸美托洛尔缓释片,47.5mg,qd,po,30,none,,合规真阴性：β受体阻滞剂标准剂量
+NEG-085,compliant,none,none,60,M,none,84,82,31,I25.1,冠状动脉粥样硬化性心脏病,阿司匹林肠溶片,100mg,qd,po,30,none,,合规真阴性：冠心病二级预防
+NEG-086,compliant,none,none,60,M,none,84,82,31,J45.901,支气管哮喘,孟鲁司特钠片,10mg,qn,po,30,none,,合规真阴性：白三烯受体拮抗剂
+NEG-087,compliant,none,none,60,M,none,84,82,31,G62.9,周围神经病变,甲钴胺片,0.5mg,tid,po,30,none,,合规真阴性：营养神经标准剂量
+NEG-088,compliant,none,none,60,M,none,84,82,31,M81.9,骨质疏松症,碳酸钙D3片,1片,qd,po,30,none,,合规真阴性：钙剂补充
+NEG-089,compliant,none,none,60,M,none,84,82,31,E03.9,甲状腺功能减退症,左甲状腺素钠片,50ug,qd,po,30,none,,合规真阴性：替代治疗起始剂量
+NEG-090,compliant,none,none,60,M,none,84,82,31,I10,原发性高血压,厄贝沙坦片,150mg,qd,po,30,none,,合规真阴性：ARB 一线降压
+NEG-091,compliant,none,none,60,M,none,84,82,31,E78.5,高脂血症,瑞舒伐他汀钙片,10mg,qn,po,30,none,,合规真阴性：他汀标准剂量
+NEG-092,compliant,none,none,60,M,none,84,82,31,J01.900,急性鼻窦炎,头孢呋辛酯片,0.25g,bid,po,7,none,,合规真阴性：二代头孢，细菌性鼻窦炎
+NEG-093,compliant,none,none,60,M,none,84,82,31,A09.900,感染性腹泻,蒙脱石散,3g,tid,po,3,none,,合规真阴性：肠黏膜保护剂
+NEG-094,compliant,none,none,60,M,none,84,82,31,K30,功能性消化不良,多潘立酮片,10mg,tid,po,7,none,,合规真阴性：促胃肠动力标准剂量
+NEG-095,compliant,none,none,60,M,none,84,82,31,N30.000,急性膀胱炎,呋喃妥因肠溶片,0.1g,tid,po,5,none,,合规真阴性：非复杂性膀胱炎一线
+NEG-096,compliant,none,none,60,M,none,84,82,31,K25.900,胃溃疡,雷贝拉唑钠肠溶片,20mg,qd,po,28,none,,合规真阴性：PPI 标准疗程
+NEG-097,compliant,none,none,60,M,none,84,82,31,I10,原发性高血压,氢氯噻嗪片,25mg,qd,po,30,none,,合规真阴性：噻嗪利尿剂一线
+NEG-098,compliant,none,none,60,M,none,84,82,31,E11.9,2型糖尿病,格列美脲片,2mg,qd,po,30,none,,合规真阴性：磺脲类，肾功正常
+NEG-099,compliant,none,none,60,M,none,84,82,31,M25.561,膝关节痛,布洛芬缓释胶囊,0.3g,bid,po,5,none,,合规真阴性：NSAID 短疗程
+NEG-100,compliant,none,none,60,M,none,84,82,31,K29.500,慢性胃炎,枸橼酸铋钾颗粒,1袋,qid,po,14,none,,合规真阴性：胃黏膜保护

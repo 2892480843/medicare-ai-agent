@@ -75,8 +75,7 @@ export default function BatchAuditPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<><ThunderboltOutlined /> 循证稽核内核</>}
-        module="F6 批量离线稽核"
+        eyebrow={<><ThunderboltOutlined /> 智能审核</>}
         title="批量稽核"
         desc="对内置黄金集或上传的处方 CSV 跑全量离线稽核，任务化执行、进度可视，支持导出汇总与报告包。"
       />

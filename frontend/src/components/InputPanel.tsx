@@ -10,6 +10,48 @@ import type { Prescription } from '../types'
 
 const { TextArea } = Input
 
+/** 上传前在浏览器内压缩图片：长边降到 ~2200px 并转 JPEG —— 几 MB 的手机拍照可压到
+ *  几百 KB，避免 nginx/后端 413、同时加速 OCR。任何异常都回退原图，绝不阻断用户。 */
+async function downscaleImage(file: File, maxDim = 2200, quality = 0.88): Promise<File> {
+  // 已经较小的 JPEG/WebP 直接放行；PNG 仍走压缩（去透明通道、显著减体积）
+  if (file.size <= 1024 * 1024 && !/png/i.test(file.type)) return file
+  try {
+    const dataUrl: string = await new Promise((res, rej) => {
+      const fr = new FileReader()
+      fr.onload = () => res(fr.result as string)
+      fr.onerror = () => rej(fr.error)
+      fr.readAsDataURL(file)
+    })
+    const img: HTMLImageElement = await new Promise((res, rej) => {
+      const im = new Image()
+      im.onload = () => res(im)
+      im.onerror = () => rej(new Error('image decode failed'))
+      im.src = dataUrl
+    })
+    const longest = Math.max(img.width, img.height)
+    if (longest <= maxDim && file.size <= 1024 * 1024) return file
+    const scale = Math.min(1, maxDim / longest)
+    const w = Math.round(img.width * scale)
+    const h = Math.round(img.height * scale)
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return file
+    ctx.fillStyle = '#fff'                 // 拍平透明通道，避免 JPEG 透明区变黑
+    ctx.fillRect(0, 0, w, h)
+    ctx.drawImage(img, 0, 0, w, h)
+    const blob: Blob | null = await new Promise((res) =>
+      canvas.toBlob((b) => res(b), 'image/jpeg', quality),
+    )
+    if (!blob || blob.size >= file.size) return file   // 压不动就用原图
+    const base = file.name.replace(/\.[^.]+$/, '') || 'scan'
+    return new File([blob], `${base}.jpg`, { type: 'image/jpeg' })
+  } catch {
+    return file
+  }
+}
+
 interface Props {
   text: string
   onChange: (s: string) => void
@@ -27,14 +69,19 @@ export default function InputPanel({
     beforeUpload: async (file) => {
       const hide = message.loading('OCR 识别中…', 0)
       try {
-        const t = await extractFromImage(file)
+        const prepared = await downscaleImage(file)   // 先压缩，避免大图 413、加速 OCR
+        const t = await extractFromImage(prepared)
         onChange(t)
         message.success('OCR 完成')
       } catch (e: any) {
+        const status = e?.response?.status
         const detail = e?.response?.data?.detail || e?.message || String(e)
         // 当前 LLM(如 DeepSeek 文本模型)可能不支持图片识别，给出明确指引
         const isUnsupported = /不支持图片|vision|image/i.test(detail)
-        if (isUnsupported) {
+        if (status === 413) {
+          // 已客户端压缩仍超限：多半是网关 client_max_body_size 太小，或图片极大
+          message.error({ content: '图片过大被服务器拒绝（413）。已尝试压缩仍超限，请换更小/更低分辨率的图片，或联系管理员调高网关上传上限。', duration: 7 })
+        } else if (isUnsupported) {
           message.error(
             { content: '当前模型不支持图片识别，请改用「文本粘贴」录入处方，或配置支持 vision 的模型（如 Claude）', duration: 6 },
           )
@@ -61,12 +108,11 @@ export default function InputPanel({
           <Button icon={<UploadOutlined />} size="small">OCR 上传</Button>
         </Upload>
       }
-      style={{ minHeight: 600 }}
     >
       <TextArea
         value={text}
         onChange={(e) => onChange(e.target.value)}
-        rows={8}
+        rows={10}
         placeholder={
           '粘贴处方/病历文本，例如：\n\n' +
           '患者：女，68 岁，肌酐 132，eGFR 42\n' +

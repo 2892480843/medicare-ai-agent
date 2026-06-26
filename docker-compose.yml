@@ -63,6 +63,10 @@ services:
       S3_SECRET_KEY: minioadmin
       LLM_API_KEY: ${LLM_API_KEY:-}
       KNOWS_API_KEYS: ${KNOWS_API_KEYS:-}
+      # OCR（图片识别）—— 指向支持图片的 DeepSeek 视觉/OCR 模型（OpenAI 兼容接口）
+      OCR_MODEL: ${OCR_MODEL:-deepseek-v4-flash}
+      OCR_BASE_URL: ${OCR_BASE_URL:-https://api.deepseek.com/v1}
+      OCR_API_KEY: ${OCR_API_KEY:-}    # 留空回退到 LLM_API_KEY
     ports:
       - "8000:8000"
     depends_on:

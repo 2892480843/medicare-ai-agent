@@ -23,11 +23,11 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 _VALID_FORMATS = {"json", "html", "pdf"}
 
 
-def _dispatch(audit_dict_or_model, fmt: str, *, filename_stem: str) -> Response:
+def _dispatch(audit_dict_or_model, fmt: str, *, filename_stem: str, autoprint: bool = False) -> Response:
     if fmt == "json":
         return audit_dict_or_model  # FastAPI serializes the model
     if fmt == "html":
-        return HTMLResponse(render_html(audit_dict_or_model))
+        return HTMLResponse(render_html(audit_dict_or_model, autoprint=autoprint))
     if fmt == "pdf":
         data = render_pdf_bytes(audit_dict_or_model)
         return Response(
@@ -54,12 +54,13 @@ async def render_report(
 async def render_audit_by_id(
     case_id: str,
     format: str = Query("html", pattern="^(json|html|pdf)$"),
+    autoprint: bool = Query(False, description="html 格式时注入自动打印脚本（前端「打印为PDF」用）"),
 ):
     """Export a previously-stored audit as a report (路演 C 举证 主入口)."""
     audit = await get_store().get_audit(case_id)
     if not audit:
         raise HTTPException(404, f"audit not found: {case_id}")
-    return _dispatch(audit, format, filename_stem=case_id)
+    return _dispatch(audit, format, filename_stem=case_id, autoprint=autoprint)
 
 
 @router.post("/audit/{case_id}/archive")

@@ -102,7 +102,6 @@ export default function CopilotPage() {
     <>
       <PageHeader
         eyebrow={<><RobotOutlined /> 智能协同</>}
-        module="F3 稽核对话助手"
         title="稽核对话助手"
         desc="基于实时监管数据的自然语言问答：机构风险、医生画像、基金态势、骗保线索一问即答。"
       />

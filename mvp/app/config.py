@@ -24,6 +24,18 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.deepseek.com/anthropic"
     llm_max_tokens: int = 4096
 
+    # —— OCR（图片识别 / 视觉）——
+    # 「OCR 上传」走这里：单独指向一个支持图片输入的 DeepSeek 视觉/OCR 模型，
+    # 与文本模型 llm_model 解耦（“调用不同的 DeepSeek”）。走 OpenAI 兼容接口。
+    # 按你的实际接入改（OCR_MODEL / OCR_BASE_URL / OCR_API_KEY 环境变量）：
+    #   · DeepSeek 官方视觉(V4 多模态) → base_url=https://api.deepseek.com/v1，model=deepseek-v4-flash 或 deepseek-v4-pro
+    #   · DeepInfra 托管(专用 OCR)     → base_url=https://api.deepinfra.com/v1/openai，model=deepseek-ai/DeepSeek-OCR
+    #   · 自托管 vLLM/Ollama(可离线)   → base_url=http://host:port/v1，model=deepseek-ocr
+    # 确切可用模型名以 GET {base_url}/models 为准（不同账号/区域可能不同）。
+    ocr_model: str = "deepseek-v4-flash"
+    ocr_base_url: str = "https://api.deepseek.com/v1"
+    ocr_api_key: str = ""  # 留空则回退到 llm_api_key
+
     # Audit engine selection: "llm" (default, needs LLM key) | "mock" (rule engine, no key)
     agent_mode: str = "llm"
     # When True, the LLM orchestrator falls back to the rule engine on LLMError

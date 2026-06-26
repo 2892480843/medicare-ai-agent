@@ -170,7 +170,7 @@ async def seed_settlements() -> dict:
     store = get_store()
     claims = generate_settlements()
     payload = [c.model_dump() for c in claims]
-    await store.set_settlements(payload)
+    await store.set_settlements(payload, source="demo")
     summary = anomaly_summary(claims)
     logger.info(f"[seed] settled {summary['total_claims']} claims; anomalies={summary['planted']}")
     return {"seeded": summary}

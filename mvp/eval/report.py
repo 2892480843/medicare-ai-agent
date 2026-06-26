@@ -22,21 +22,32 @@ TYPE_LABEL_CN = {
 
 def render(m: Metrics, ts: str) -> str:
     lines: list[str] = []
-    lines.append(f"# 循证明鉴 黄金集评测报告\n\n")
+    lines.append(f"# 医审星云 黄金集评测报告\n\n")
     lines.append(f"运行时间: {ts}\n\n")
+
+    lines.append("## 〇、口径说明\n\n")
+    lines.append("- **二元召回率** = 检出 ≥1 条违规的真违规用例占比（不论类型是否命中）；**按类型召回率** = 连违规类型也判对的占比，是更严口径，应优先引用后者。\n")
+    lines.append("- **特异度 / 误报率** 在合规（阴性）用例上计算；**精确率** 需正负混合用例才有统计意义。\n")
+    lines.append("- 本报告为 **orchestrator 实跑**结果；`eval.project_merge` 的「LLM∪规则」是**离线投影（非实跑）**，二者请勿混引。\n\n")
 
     lines.append("## 一、整体指标\n\n")
     lines.append("| 指标 | 值 |\n|---|---|\n")
-    lines.append(f"| 总用例数 | {m.total} |\n")
+    lines.append(f"| 总用例数 | {m.total}（违规/可疑 {m.positives_total} · 合规 {m.negatives_total}） |\n")
     lines.append(f"| 评测错误 | {m.errors} |\n")
     lines.append(f"| TP（真违规 & 检出） | {m.binary_tp} |\n")
     lines.append(f"| FP（合规 & 误判违规） | {m.binary_fp} |\n")
     lines.append(f"| FN（真违规 & 漏判） | {m.binary_fn} |\n")
     lines.append(f"| TN（合规 & 正确放行） | {m.binary_tn} |\n")
-    lines.append(f"| **二元召回率** | **{m.binary_recall:.1%}** |\n")
-    lines.append(f"| **二元精确率** | **{m.binary_precision:.1%}** |\n")
-    lines.append(f"| **二元 F1** | **{m.binary_f1:.1%}** |\n")
-    lines.append(f"| **按类型召回率** | **{m.type_recall:.1%}** |\n")
+    if m.positives_total:
+        lines.append(f"| **二元召回率** | **{m.binary_recall:.1%}** |\n")
+        lines.append(f"| **按类型召回率**（严口径） | **{m.type_recall:.1%}** |\n")
+        lines.append(f"| 二元精确率 | {m.binary_precision:.1%} |\n")
+        lines.append(f"| 二元 F1 | {m.binary_f1:.1%} |\n")
+    else:
+        lines.append("| 二元召回率 / 精确率 | N/A（纯阴性集，无正例） |\n")
+    if m.negatives_total:
+        lines.append(f"| **特异度（合规放行率）** | **{m.specificity:.1%}** |\n")
+        lines.append(f"| **误报率（FP rate）** | **{m.fp_rate:.1%}** |\n")
     lines.append(f"| P50 耗时 | {m.p50_ms:.0f} ms |\n")
     lines.append(f"| P95 耗时 | {m.p95_ms:.0f} ms |\n\n")
 

@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { Input, Button, Checkbox, message } from 'antd'
 import {
   SafetyCertificateOutlined, UserOutlined, LockOutlined, LoginOutlined,
-  CheckCircleFilled,
+  CheckCircleFilled, CrownOutlined, FileSearchOutlined, AlertOutlined, RadarChartOutlined,
 } from '@ant-design/icons'
 import { login, type AuthInfo } from '../api'
 
 const DEMO = [
-  { u: 'admin', p: 'admin123', label: '系统管理员' },
-  { u: 'auditor', p: 'audit123', label: '稽核员' },
-  { u: 'inspector', p: 'inspect123', label: '飞检员' },
-  { u: 'analyst', p: 'analyst123', label: '分析员' },
+  { u: 'admin', p: 'admin123', label: '系统管理员', icon: <CrownOutlined /> },
+  { u: 'auditor', p: 'audit123', label: '稽核员', icon: <FileSearchOutlined /> },
+  { u: 'inspector', p: 'inspect123', label: '飞检员', icon: <AlertOutlined /> },
+  { u: 'analyst', p: 'analyst123', label: '分析员', icon: <RadarChartOutlined /> },
 ]
 const FEATURES = [
   '循证判定链 · 每条违规可回溯原文出处',
@@ -18,10 +18,17 @@ const FEATURES = [
   '骗保 / DRG / 基金风险 全流程闭环',
   'KnowS 实时循证检索 · 规则引擎兜底',
 ]
+const STATS = [
+  { v: '6', l: '监管方向' },
+  { v: '100%', l: '黄金集召回' },
+  { v: '4', l: '智能体协同' },
+]
 
 export default function LoginPage({ onSuccess }: { onSuccess: (me: AuthInfo) => void }) {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  // 演示便捷：默认预填管理员账号(全权限)，密码明文显示，打开即可直接点「登录」
+  const [username, setUsername] = useState('admin')
+  const [password, setPassword] = useState('admin123')
+  const [pwVisible, setPwVisible] = useState(true)
   const [remember, setRemember] = useState(true)
   const [loading, setLoading] = useState(false)
 
@@ -42,24 +49,34 @@ export default function LoginPage({ onSuccess }: { onSuccess: (me: AuthInfo) => 
 
   return (
     <div className="login-shell">
-      <div className="login-brand">
-        <div className="login-mark"><SafetyCertificateOutlined /></div>
-        <div className="login-bname">循证明鉴</div>
-        <div className="login-bsub">医保基金监管智能体</div>
-        <div className="login-tagline">循证医学判定链驱动 —— 用药合规稽核 · 骗保筛查 · 基金风险研判</div>
-        <ul className="login-feats">
-          {FEATURES.map((f) => (
-            <li key={f}><CheckCircleFilled />{f}</li>
-          ))}
-        </ul>
+      <aside className="login-brand">
+        <div className="login-brand-inner">
+          <div className="login-mark"><SafetyCertificateOutlined /></div>
+          <div className="login-bname">医审星云</div>
+          <div className="login-bsub">医保基金监管智能体</div>
+          <div className="login-tagline">循证医学判定链驱动 —— 用药合规稽核 · 骗保筛查 · 基金风险研判</div>
+          <ul className="login-feats">
+            {FEATURES.map((f) => (
+              <li key={f}><CheckCircleFilled />{f}</li>
+            ))}
+          </ul>
+          <div className="login-stats">
+            {STATS.map((s) => (
+              <div className="login-stat" key={s.l}>
+                <div className="v">{s.v}</div>
+                <div className="l">{s.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="login-brand-foot">EvidenceLens · v1.0</div>
-      </div>
+      </aside>
 
-      <div className="login-form-wrap">
+      <main className="login-form-wrap">
         <div className="login-card">
           <div className="login-card-mark"><SafetyCertificateOutlined /></div>
-          <h2 className="login-title">登录</h2>
-          <p className="login-subtitle">欢迎回到循证明鉴监管平台</p>
+          <h2 className="login-title">欢迎登录</h2>
+          <p className="login-subtitle">医审星云 · 医保基金监管平台</p>
 
           <div className="login-field">
             <label>用户名</label>
@@ -69,6 +86,7 @@ export default function LoginPage({ onSuccess }: { onSuccess: (me: AuthInfo) => 
           <div className="login-field">
             <label>密码</label>
             <Input.Password size="large" prefix={<LockOutlined />} value={password} placeholder="请输入密码"
+              visibilityToggle={{ visible: pwVisible, onVisibleChange: setPwVisible }}
               onChange={(e) => setPassword(e.target.value)} onPressEnter={submit} />
           </div>
 
@@ -80,19 +98,27 @@ export default function LoginPage({ onSuccess }: { onSuccess: (me: AuthInfo) => 
             icon={<LoginOutlined />} className="login-btn">登 录</Button>
 
           <div className="login-demo">
-            <div className="login-demo-hint">演示账号 · 点选快速填充</div>
+            <div className="login-demo-hint"><span>演示账号</span> 点选即填充，再点登录</div>
             <div className="login-demo-chips">
               {DEMO.map((d) => (
-                <button key={d.u} type="button" onClick={() => { setUsername(d.u); setPassword(d.p) }}>
-                  <span className="dl">{d.label}</span>
-                  <span className="du">{d.u}</span>
+                <button
+                  key={d.u}
+                  type="button"
+                  className={username === d.u ? 'active' : ''}
+                  onClick={() => { setUsername(d.u); setPassword(d.p) }}
+                >
+                  <span className="ic">{d.icon}</span>
+                  <span className="meta">
+                    <span className="dl">{d.label}</span>
+                    <span className="du">{d.u}</span>
+                  </span>
                 </button>
               ))}
             </div>
           </div>
         </div>
-        <div className="login-foot">© 2026 循证明鉴 · 医保基金监管智能体 · 仅供演示</div>
-      </div>
+        <div className="login-foot">© 2026 医审星云 · 医保基金监管智能体 · 仅供演示</div>
+      </main>
     </div>
   )
 }

@@ -57,9 +57,8 @@ export default function ProfilesPage() {
   return (
     <>
       <PageHeader
-        eyebrow={<><TeamOutlined /> 违规线索挖掘</>}
-        module="F9 机构 / 医生风险画像"
-        title="风险画像"
+        eyebrow={<><TeamOutlined /> 专项与研判</>}
+        title="机构风险画像"
         desc="按统计画像刻画机构与医生的违规风险：多维风险雷达、机构横向对比、医生开药画像与涉案风险排序。"
       />
       <Card title={<Space><BankOutlined style={{ color: 'var(--primary)' }} />机构风险画像</Space>} style={{ marginBottom: 16 }}>

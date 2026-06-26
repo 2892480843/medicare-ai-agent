@@ -72,7 +72,7 @@ def _med_line(m: dict) -> str:
     )
 
 
-def render_html(audit: Any, *, auditor_name: str = "") -> str:
+def render_html(audit: Any, *, auditor_name: str = "", autoprint: bool = False) -> str:
     a = _as_dict(audit)
     rx = a.get("prescription") or {}
     patient = rx.get("patient") or {}
@@ -150,6 +150,13 @@ def render_html(audit: Any, *, auditor_name: str = "") -> str:
     </section>""")
     detail_html = "".join(detail_blocks)
 
+    # autoprint：报告加载后自动弹出打印对话框（前端「打印为PDF」走这条；普通查看不带）
+    print_script = (
+        "<script>window.addEventListener('load',function(){"
+        "setTimeout(function(){window.print();},350);});</script>"
+        if autoprint else ""
+    )
+
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <title>稽核报告 · {_esc(a.get('case_id'))}</title>
@@ -199,7 +206,7 @@ def render_html(audit: Any, *, auditor_name: str = "") -> str:
 </style></head>
 <body>
   <div class='cover'>
-    <h1>循证明鉴 · 医保用药合规稽核报告</h1>
+    <h1>医审星云 · 医保用药合规稽核报告</h1>
     <div class='sub'>EvidenceLens — 处方循证合规稽核与证据链举证</div>
     <div class='meta'>
       <div>病例编号 <b>{_esc(a.get('case_id'))}</b></div>
@@ -237,7 +244,8 @@ def render_html(audit: Any, *, auditor_name: str = "") -> str:
   </div>
 
   <div class='footer'>
-    本报告由「循证明鉴」智能稽核 Agent 自动生成，所有违规判定均附循证证据出处，仅作辅助参考，
+    本报告由「医审星云」智能稽核 Agent 自动生成，所有违规判定均附循证证据出处，仅作辅助参考，
     最终扣款判定须由医保稽核员复核签字。· EvidenceLens v1.0
   </div>
+  {print_script}
 </body></html>"""

@@ -2,6 +2,13 @@
 .env
 *.env.local
 mvp/.env
+# SSH / private keys — never commit
+id_rsa
+id_rsa.pub
+*.pem
+*.key
+id_ed25519
+id_ed25519.pub
 
 # ── Python ────────────────────────────────────────────────
 __pycache__/

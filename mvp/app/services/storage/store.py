@@ -63,7 +63,7 @@ class StoreProtocol(Protocol):
     async def regulation_stats(self) -> dict: ...
 
     # ---------- settlements (F9-F13 claims data) ----------
-    async def set_settlements(self, claims: list[dict]) -> None: ...
+    async def set_settlements(self, claims: list[dict], source: str | None = None) -> None: ...
     async def list_settlements(
         self, org_id: str | None = None, visit_type: str | None = None,
         limit: int = 10000,
@@ -98,6 +98,7 @@ class AuditStore:
         self.feedback: list[dict] = []
         self.batches: dict[str, dict] = {}
         self.settlements: list[dict] = []      # F9-F13 claims data
+        self.settlement_source: str = "demo"   # demo(演示) | import(上传CSV) | manual(手动录入)
         self.leads: list[dict] = []            # mined leads (F9/F10/F11/F12)
         self.risk_flags: list[dict] = []       # risk indicators (F13)
         self.promoted_rules: list[dict] = []   # F12 self-evolved rules
@@ -113,6 +114,7 @@ class AuditStore:
             self.feedback = data.get("feedback", [])
             self.batches = data.get("batches", {})
             self.settlements = data.get("settlements", [])
+            self.settlement_source = data.get("settlement_source", "demo")
             self.leads = data.get("leads", [])
             self.risk_flags = data.get("risk_flags", [])
             self.promoted_rules = data.get("promoted_rules", [])
@@ -130,6 +132,7 @@ class AuditStore:
             "feedback": self.feedback,
             "batches": self.batches,
             "settlements": self.settlements,
+            "settlement_source": self.settlement_source,
             "leads": self.leads,
             "risk_flags": self.risk_flags,
             "promoted_rules": self.promoted_rules,
@@ -283,9 +286,11 @@ class AuditStore:
 
     # ---------- settlements (F9-F13 claims data) ----------
 
-    async def set_settlements(self, claims: list[dict]):
+    async def set_settlements(self, claims: list[dict], source: str | None = None):
         async with self._lock:
             self.settlements = claims
+            if source is not None:
+                self.settlement_source = source
             await self._persist()
 
     async def list_settlements(

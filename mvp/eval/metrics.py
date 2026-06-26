@@ -70,6 +70,26 @@ class Metrics:
         return self.type_tp / positive_total if positive_total else 0.0
 
     @property
+    def specificity(self) -> float:
+        """合规用例被正确放行的比例 = TN/(TN+FP)。阴性集上 = 1 − 误报率。"""
+        d = self.binary_tn + self.binary_fp
+        return self.binary_tn / d if d else 0.0
+
+    @property
+    def fp_rate(self) -> float:
+        """误报率 = FP/(TN+FP)，即合规用例被误判为违规的占比。"""
+        d = self.binary_tn + self.binary_fp
+        return self.binary_fp / d if d else 0.0
+
+    @property
+    def negatives_total(self) -> int:
+        return self.binary_tn + self.binary_fp
+
+    @property
+    def positives_total(self) -> int:
+        return self.binary_tp + self.binary_fn
+
+    @property
     def p50_ms(self) -> float:
         return statistics.median(self.durations_ms) if self.durations_ms else 0.0
 
