@@ -45,6 +45,8 @@ class Settlement(BaseModel):
     # inpatient-only
     drg_code: str | None = None        # DRG 组编码（住院）
     drg_weight: float | None = None    # DRG 权重/CMI
+    dip_score: float | None = None     # DIP 病种分值（点数，住院）
+    dip_payment_cny: float | None = None  # DIP 应付 = 分值 × 分值单价
     los_days: int | None = None        # 住院天数 length of stay
     readmit_within_15d: bool = False   # 15天内再入院（分解住院信号）
     # ground truth for evaluation (synthetic data only)

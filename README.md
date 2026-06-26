@@ -105,7 +105,8 @@ cd frontend && npm run build                     # 前端 tsc + vite build
 - ✅ **真实语义嵌入**：`APIEmbedder`（OpenAI 兼容），`EMBEDDING_PROVIDER=api` + key 即用
 - ✅ **CI**：后端 unittest + 前端 build（`.github/workflows/ci.yml`）
 - ⬜ 外部密钥管理：K8s Secret 为占位，生产接 Sealed Secrets / External Secrets / SOPS（已留说明）
-- ⬜ Redis Streams 消费组/重放/死信（当前广播为 best-effort 实时；批量 durability 由 Celery 保证）
+- ✅ **持久事件投递**：`DurableConsumer` 消费组(XREADGROUP)实现至少一次 + 崩溃重放 + 死信(DLQ)；广播总线仍管实时 feed
+- ✅ **DIP 真实病种分值**：结算含 `dip_score`/`dip_payment_cny`，分值密度检测不再用 DRG 权重代理
 - ⬜ 分布式追踪（OTel）+ 日志聚合（Loki）+ Sentry
 - ⬜ 前端单测 / E2E
-- ⬜ DIP 接入真实病种分值字段（现以 DRG 权重代理）
+- ⬜ 外部密钥实际接入（见 `k8s/secrets/` 清单，需集群装 ESO/sealed-secrets controller）

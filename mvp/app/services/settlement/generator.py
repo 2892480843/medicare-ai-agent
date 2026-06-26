@@ -36,6 +36,7 @@ ORGS = [
 _PROBLEM_ORG = "ORG-06"
 
 DOCTORS_PER_ORG = 3
+_DIP_POINT_PRICE = 8.0   # DIP 分值单价 (元/点)，区域统筹下的结算系数
 DEPARTMENTS = ["内科", "呼吸科", "内分泌科", "心内科", "外科", "急诊", "肿瘤科"]
 
 # High-cost auxiliary drugs prone to swap/overuse (swap targets).
@@ -194,6 +195,18 @@ def generate_settlements(seed: int = 2026) -> list[Settlement]:
             else:
                 total_cost = round(drug_cost + rng.uniform(20, 150), 2)
 
+            # DIP 病种分值（住院）：基准随病种(权重)，问题院/高编案例套高分值
+            dip_score = None
+            dip_payment = None
+            if visit_type == "inpatient" and drg_weight:
+                base_points = drg_weight * 1000.0
+                if org_id == _PROBLEM_ORG or tag in ("drg_upcoding", "low_bar_admission"):
+                    inflate = rng.uniform(1.3, 1.6)   # 分值相对成本虚高
+                else:
+                    inflate = rng.uniform(0.92, 1.12)
+                dip_score = round(base_points * inflate, 1)
+                dip_payment = round(dip_score * _DIP_POINT_PRICE, 2)
+
             insurance_paid = round(total_cost * rng.uniform(0.55, 0.85), 2)
 
             out.append(Settlement(
@@ -212,6 +225,8 @@ def generate_settlements(seed: int = 2026) -> list[Settlement]:
                 insurance_paid_cny=insurance_paid,
                 drg_code=drg_code,
                 drg_weight=drg_weight,
+                dip_score=dip_score,
+                dip_payment_cny=dip_payment,
                 los_days=los,
                 readmit_within_15d=False,
                 fraud_tag=tag,
