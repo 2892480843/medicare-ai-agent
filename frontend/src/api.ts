@@ -9,6 +9,32 @@ const client = axios.create({
   timeout: 60000,
 })
 
+// ===== Auth (P6/P12): JWT in localStorage, attached on every request =====
+const TOKEN_KEY = 'el_token'
+export function getToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY)
+}
+export function setToken(t: string | null): void {
+  if (t) localStorage.setItem(TOKEN_KEY, t)
+  else localStorage.removeItem(TOKEN_KEY)
+}
+
+client.interceptors.request.use((cfg) => {
+  const t = getToken()
+  if (t) cfg.headers.Authorization = `Bearer ${t}`
+  return cfg
+})
+client.interceptors.response.use(
+  (r) => r,
+  (err) => {
+    if (err?.response?.status === 401) {
+      setToken(null)
+      window.dispatchEvent(new Event('el-unauthorized'))
+    }
+    return Promise.reject(err)
+  },
+)
+
 export async function auditFromText(
   text: string,
   caseId?: string,
@@ -228,4 +254,53 @@ export async function renderReport(
     { responseType: 'blob' },
   )
   return data as Blob
+}
+
+// ===== Auth / Agents / Archive (P6/P9/P12) =====
+
+export interface AuthInfo {
+  username: string
+  role: string
+  permissions: string[]
+}
+
+export async function login(username: string, password: string): Promise<AuthInfo> {
+  const { data } = await client.post('/auth/login', { username, password })
+  setToken(data.access_token as string)
+  return { username: data.username, role: data.role, permissions: data.permissions }
+}
+
+export async function getMe(): Promise<AuthInfo> {
+  const { data } = await client.get('/auth/me')
+  return data as AuthInfo
+}
+
+export function logout(): void {
+  setToken(null)
+}
+
+export interface AgentSpec {
+  name: string
+  role: string
+  input: string
+  output: string
+  entrypoint: string
+}
+
+export async function listAgents(): Promise<AgentSpec[]> {
+  const { data } = await client.get('/agents')
+  return data.agents as AgentSpec[]
+}
+
+export interface ArchiveResult {
+  case_id: string
+  key: string
+  url: string
+  storage_uri: string
+  bytes: number
+}
+
+export async function archiveReport(caseId: string): Promise<ArchiveResult> {
+  const { data } = await client.post(`/reports/audit/${caseId}/archive`)
+  return data as ArchiveResult
 }

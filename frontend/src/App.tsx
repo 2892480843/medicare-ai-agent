@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  AppstoreOutlined, DashboardOutlined, FileSearchOutlined,
+  AppstoreOutlined, ControlOutlined, DashboardOutlined, FileSearchOutlined,
   MessageOutlined, RadarChartOutlined, RobotOutlined, SafetyCertificateOutlined,
   SearchOutlined, TeamOutlined,
 } from '@ant-design/icons'
@@ -12,6 +12,8 @@ import RegulationPage from './pages/RegulationPage'
 import CopilotPage from './pages/CopilotPage'
 import ProfilesPage from './pages/ProfilesPage'
 import InsightPage from './pages/InsightPage'
+import SystemPage from './pages/SystemPage'
+import AuthBar from './components/AuthBar'
 import { ChartDefs } from './chart'
 
 type NavItem = { key: string; label: string; icon: JSX.Element }
@@ -39,6 +41,12 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { key: 'cases', label: '案例反馈', icon: <MessageOutlined /> },
     ],
   },
+  {
+    label: '系统',
+    items: [
+      { key: 'system', label: '系统运维', icon: <ControlOutlined /> },
+    ],
+  },
 ]
 
 const PAGES: Record<string, JSX.Element> = {
@@ -50,6 +58,7 @@ const PAGES: Record<string, JSX.Element> = {
   dashboard: <DashboardPage />,
   copilot: <CopilotPage />,
   cases: <CasesPage />,
+  system: <SystemPage />,
 }
 export default function App() {
   const [page, setPage] = useState('single')
@@ -100,6 +109,15 @@ export default function App() {
       </aside>
 
       <main className="app-main">
+        <div
+          style={{
+            display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
+            gap: 12, padding: '10px 18px',
+            borderBottom: '1px solid rgba(0,0,0,0.06)',
+          }}
+        >
+          <AuthBar />
+        </div>
         <div className="app-content">
           <div className="page">{PAGES[page]}</div>
         </div>
