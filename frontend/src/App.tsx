@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Button, Spin } from 'antd'
 import {
   AppstoreOutlined, ControlOutlined, DashboardOutlined, FileSearchOutlined,
-  MessageOutlined, RadarChartOutlined, RobotOutlined, SafetyCertificateOutlined,
-  SearchOutlined, TeamOutlined,
+  LogoutOutlined, MessageOutlined, RadarChartOutlined, RobotOutlined,
+  SafetyCertificateOutlined, SearchOutlined, TeamOutlined,
 } from '@ant-design/icons'
 import SingleAuditPage from './pages/SingleAuditPage'
 import BatchAuditPage from './pages/BatchAuditPage'
@@ -13,8 +14,9 @@ import CopilotPage from './pages/CopilotPage'
 import ProfilesPage from './pages/ProfilesPage'
 import InsightPage from './pages/InsightPage'
 import SystemPage from './pages/SystemPage'
-import AuthBar from './components/AuthBar'
+import LoginPage from './pages/LoginPage'
 import { ChartDefs } from './chart'
+import { getMe, getToken, logout, type AuthInfo } from './api'
 
 type NavItem = { key: string; label: string; icon: JSX.Element }
 const GROUPS: { label: string; items: NavItem[] }[] = [
@@ -63,6 +65,18 @@ const PAGES: Record<string, JSX.Element> = {
 export default function App() {
   const [page, setPage] = useState('single')
   const [q, setQ] = useState('')
+  const [me, setMe] = useState<AuthInfo | null>(null)
+  const [checking, setChecking] = useState(true)
+
+  useEffect(() => {
+    if (!getToken()) { setChecking(false); return }
+    getMe().then(setMe).catch(() => setMe(null)).finally(() => setChecking(false))
+  }, [])
+  useEffect(() => {
+    const onUnauth = () => setMe(null)
+    window.addEventListener('el-unauthorized', onUnauth)
+    return () => window.removeEventListener('el-unauthorized', onUnauth)
+  }, [])
 
   const groups = useMemo(() => {
     if (!q.trim()) return GROUPS
@@ -70,6 +84,15 @@ export default function App() {
       .map((g) => ({ ...g, items: g.items.filter((it) => it.label.includes(q.trim())) }))
       .filter((g) => g.items.length)
   }, [q])
+
+  if (checking) {
+    return (
+      <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Spin size="large" />
+      </div>
+    )
+  }
+  if (!me) return <LoginPage onSuccess={setMe} />
 
   return (
     <div className="app-shell">
@@ -109,14 +132,16 @@ export default function App() {
       </aside>
 
       <main className="app-main">
-        <div
-          style={{
-            display: 'flex', justifyContent: 'flex-end', alignItems: 'center',
-            gap: 12, padding: '10px 18px',
-            borderBottom: '1px solid rgba(0,0,0,0.06)',
-          }}
-        >
-          <AuthBar />
+        <div className="app-topbar">
+          <span className="topbar-spacer" />
+          <span className="topbar-user">
+            <span className="avatar">{me.username.slice(0, 1).toUpperCase()}</span>
+            <span style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
+              <span className="u-name">{me.username}</span>
+              <span className="u-role">{me.role}</span>
+            </span>
+          </span>
+          <Button size="small" icon={<LogoutOutlined />} onClick={() => { logout(); setMe(null) }}>退出</Button>
         </div>
         <div className="app-content">
           <div className="page">{PAGES[page]}</div>
