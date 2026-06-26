@@ -73,9 +73,13 @@ class Settings(BaseSettings):
 
     # ── Semantic flywheel (P3, needs STORE_BACKEND=postgres + pgvector) ──
     rag_enabled: bool = False          # 开启后新案例注入 Top-K 相似历史判例 few-shot
-    embedding_provider: str = "hashing"  # hashing(默认,无依赖) | (api/st 可扩展)
-    embedding_dim: int = 256
+    embedding_provider: str = "hashing"  # hashing(默认,零依赖) | api(OpenAI 兼容 /embeddings, 真语义)
+    embedding_dim: int = 256           # api 模式须匹配模型维度(如 text-embedding-3-small=1536)并重建索引
     rag_top_k: int = 3
+    # 真实语义嵌入 (EMBEDDING_PROVIDER=api)：任意 OpenAI 兼容 /embeddings 服务
+    embedding_api_base: str = "https://api.openai.com/v1"
+    embedding_api_key: str = ""
+    embedding_model: str = "text-embedding-3-small"
 
     # ── Decision routing (P0) ─────────────────────────────────
     # "ensemble" (default, proven recall: LLM ∪ rule-engine) |

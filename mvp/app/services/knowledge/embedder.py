@@ -54,6 +54,37 @@ class HashingEmbedder:
         return [v / norm for v in vec]
 
 
+class APIEmbedder:
+    """Real semantic embeddings via any OpenAI-compatible /embeddings endpoint.
+
+    POST {base}/embeddings {model, input} → {data:[{embedding:[...]}]}. Works with
+    OpenAI, Azure, or self-hosted (vLLM/Ollama/TEI) gateways. ``dim`` must match
+    the model (e.g. text-embedding-3-small = 1536) and the pgvector column.
+    """
+
+    def __init__(self, base: str, key: str, model: str, dim: int, timeout: float = 20.0) -> None:
+        self.base = base.rstrip("/")
+        self.key = key
+        self.model = model
+        self.dim = dim
+        self._timeout = timeout
+
+    def embed(self, text: str) -> list[float]:
+        import httpx
+
+        resp = httpx.post(
+            f"{self.base}/embeddings",
+            headers={
+                "Authorization": f"Bearer {self.key}",
+                "Content-Type": "application/json",
+            },
+            json={"model": self.model, "input": text or " "},
+            timeout=self._timeout,
+        )
+        resp.raise_for_status()
+        return resp.json()["data"][0]["embedding"]
+
+
 _embedder: Embedder | None = None
 
 
@@ -61,7 +92,20 @@ def get_embedder() -> Embedder:
     global _embedder
     if _embedder is None:
         provider = (settings.embedding_provider or "hashing").lower()
-        # future: provider == "api" / "sentence-transformers"
-        _embedder = HashingEmbedder(dim=settings.embedding_dim)
-        logger.info(f"[embedder] provider={provider} dim={settings.embedding_dim}")
+        if provider == "api" and settings.embedding_api_key:
+            _embedder = APIEmbedder(
+                settings.embedding_api_base,
+                settings.embedding_api_key,
+                settings.embedding_model,
+                settings.embedding_dim,
+            )
+            logger.info(
+                f"[embedder] provider=api model={settings.embedding_model} "
+                f"dim={settings.embedding_dim}"
+            )
+        else:
+            if provider == "api":
+                logger.warning("[embedder] provider=api but no key; using hashing")
+            _embedder = HashingEmbedder(dim=settings.embedding_dim)
+            logger.info(f"[embedder] provider=hashing dim={settings.embedding_dim}")
     return _embedder

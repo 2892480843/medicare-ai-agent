@@ -12,6 +12,8 @@ even without the LLM they power a "similar cases" panel and precision review.
 """
 from __future__ import annotations
 
+import asyncio
+
 from app.config import settings
 from app.core.logger import logger
 from app.services.events.bus import EventBus
@@ -53,7 +55,7 @@ class Flywheel:
         if not audit:
             return
         text = case_text_from_audit(audit)
-        emb = self.embedder.embed(text)
+        emb = await asyncio.to_thread(self.embedder.embed, text)
         await self.store.upsert(
             event.case_id, emb, text,
             meta={"engine": event.engine, "violations": event.violations_count},
@@ -67,7 +69,7 @@ class Flywheel:
     async def retrieve_similar(
         self, text: str, k: int | None = None, exclude: str | None = None
     ) -> list[dict]:
-        emb = self.embedder.embed(text)
+        emb = await asyncio.to_thread(self.embedder.embed, text)
         return await self.store.search(
             emb, k=k or settings.rag_top_k, exclude_case_id=exclude
         )
