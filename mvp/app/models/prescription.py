@@ -1,6 +1,11 @@
+import re
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+_FREQS = {"qd", "bid", "tid", "qid", "qn", "qod", "prn",
+          "q2h", "q4h", "q6h", "q8h", "q12h", "qw"}
+_ROUTES = {"po", "iv", "im", "sc", "topical", "inhale", "sublingual", "other"}
 
 Route = Literal[
     "po", "iv", "im", "sc", "topical", "inhale", "sublingual", "other"
@@ -28,9 +33,20 @@ class Patient(BaseModel):
 
 
 class Diagnosis(BaseModel):
-    icd10: str
-    text: str
+    icd10: str = "R69"
+    text: str = ""
     order: int = 0
+
+    @field_validator("icd10", mode="before")
+    @classmethod
+    def _coerce_icd10(cls, v):
+        # LLM sometimes omits the code → null; default to R69 (未特指)
+        return str(v) if v else "R69"
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def _coerce_text(cls, v):
+        return "" if v is None else str(v)
 
 
 class Medication(BaseModel):
@@ -38,11 +54,37 @@ class Medication(BaseModel):
     name_en: str | None = None
     atc_code: str | None = None
     spec: str | None = None
-    dose: str
-    frequency: Frequency
-    route: Route
-    duration_days: int = Field(ge=0)
+    dose: str = ""
+    frequency: Frequency = "qd"
+    route: Route = "po"
+    duration_days: int = Field(default=0, ge=0)
     total_amount: float | None = None
+
+    @field_validator("dose", mode="before")
+    @classmethod
+    def _coerce_dose(cls, v):
+        # LLM may return a number (500) → require str
+        return "" if v is None else str(v)
+
+    @field_validator("duration_days", mode="before")
+    @classmethod
+    def _coerce_duration(cls, v):
+        if isinstance(v, str):
+            m = re.search(r"\d+", v)  # "5天" → 5
+            return int(m.group()) if m else 0
+        return 0 if v is None else v
+
+    @field_validator("frequency", mode="before")
+    @classmethod
+    def _coerce_freq(cls, v):
+        s = str(v).strip().lower() if v is not None else "qd"
+        return s if s in _FREQS else "qd"
+
+    @field_validator("route", mode="before")
+    @classmethod
+    def _coerce_route(cls, v):
+        s = str(v).strip().lower() if v is not None else "po"
+        return s if s in _ROUTES else "po"
 
 
 class Prescription(BaseModel):
