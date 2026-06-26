@@ -29,6 +29,7 @@ _ENDPOINTS: dict[str, str] = {
     "paper_en": "/evidences/ai_search_paper_en",
     "paper_cn": "/evidences/ai_search_paper_cn",
     "trial": "/evidences/ai_search_trial",
+    "meeting": "/evidences/ai_search_meeting",
 }
 
 
@@ -155,6 +156,10 @@ class KnowsClient:
 
     async def search_trial(self, query: str, limit: int = 5) -> list[Evidence]:
         return await self._safe_search("trial", query, limit=limit)
+
+    async def search_meeting(self, query: str, limit: int = 5) -> list[Evidence]:
+        """会议/共识证据 (学术会议摘要、专家共识) — 新型用法的循证补充。"""
+        return await self._safe_search("meeting", query, limit=limit)
 
     @staticmethod
     def _to_evidences(

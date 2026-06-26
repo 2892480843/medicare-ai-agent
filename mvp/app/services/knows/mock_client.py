@@ -146,3 +146,6 @@ class MockKnowsClient:
 
     async def search_trial(self, query: str, limit: int = 5) -> list[Evidence]:
         return []
+
+    async def search_meeting(self, query: str, limit: int = 5) -> list[Evidence]:
+        return []

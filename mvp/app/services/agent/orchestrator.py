@@ -150,9 +150,10 @@ class AuditOrchestrator:
         if h.type == "off_label_use":
             tasks.append(self.knows.search_guide(diagnosis_text))
             # 超适应症 ≠ 必然违规：高值/国谈药品常有 RCT 支撑的循证用法。
-            # 取临床试验证据，让证据闸门识别"有据可循"的超说明书用药，压低误报。
+            # 取临床试验 + 会议/共识证据，让证据闸门识别"有据可循"的超说明书用药，压低误报。
             if settings.enable_trial_evidence:
                 tasks.append(self.knows.search_trial(f"{h.drug} {diagnosis_text}"))
+            tasks.append(self.knows.search_meeting(f"{h.drug} {diagnosis_text}"))
         elif h.type == "interaction":
             for other in h.related_drugs:
                 tasks.append(
@@ -177,9 +178,10 @@ class AuditOrchestrator:
             tasks.append(
                 self.knows.search_paper_cn(f"{h.drug} {diagnosis_text}")
             )
-            # 缺乏循证依据的核心裁决证据就是临床试验/RCT，直接取试验证据。
+            # 缺乏循证依据的核心裁决证据就是临床试验/RCT + 会议/专家共识，直接取。
             if settings.enable_trial_evidence:
                 tasks.append(self.knows.search_trial(f"{h.drug} {diagnosis_text}"))
+            tasks.append(self.knows.search_meeting(f"{h.drug} {diagnosis_text}"))
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
         evidences: list[Evidence] = []
