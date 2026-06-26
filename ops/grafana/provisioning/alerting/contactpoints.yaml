@@ -1,0 +1,12 @@
+# Grafana 告警联系点 (P11). Webhook 占位——生产替换为真实通道(钉钉/企业微信/PagerDuty)。
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: ops-webhook
+    receivers:
+      - uid: ops_webhook
+        type: webhook
+        settings:
+          url: http://host.docker.internal:5001/grafana-alert
+          httpMethod: POST
+        disableResolveMessage: false

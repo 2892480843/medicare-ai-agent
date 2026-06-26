@@ -1,0 +1,77 @@
+# Grafana 告警规则 (P11). 基于 /metrics 的 el_ 指标。
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: evidence-lens-rules
+    folder: EvidenceLens
+    interval: 1m
+    rules:
+      # 外部依赖熔断断开（LLM/KnowS）→ 系统正在降级运行
+      - uid: el_breaker_open
+        title: 外部依赖熔断断开
+        condition: C
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: LLM/KnowS 熔断器处于 open 状态，系统正降级运行
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              datasource: { type: prometheus, uid: prometheus }
+              expr: max(el_circuit_breaker_state)
+              instant: true
+              refId: A
+          - refId: C
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.9] }
+                  operator: { type: and }
+                  query: { params: [C] }
+                  reducer: { type: last }
+                  type: query
+              refId: C
+
+      # HTTP 5xx 速率偏高
+      - uid: el_http_5xx
+        title: HTTP 5xx 错误率偏高
+        condition: C
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 近 5 分钟 5xx 速率 > 0.2/s
+        noDataState: OK
+        execErrState: Error
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              datasource: { type: prometheus, uid: prometheus }
+              expr: sum(rate(el_http_requests_total{status=~"5.."}[5m]))
+              instant: true
+              refId: A
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              datasource: { type: __expr__, uid: __expr__ }
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0.2] }
+                  operator: { type: and }
+                  query: { params: [C] }
+                  reducer: { type: last }
+                  type: query
+              refId: C
