@@ -414,3 +414,6 @@ textarea.ant-input { font-family: 'SF Mono', Menlo, Consolas, 'PingFang SC', mon
   .login-brand { display: none; }
   .login-card-mark { display: inline-flex; }
 }
+
+.login-row { display: flex; align-items: center; margin: 2px 0 8px; }
+.login-row .ant-checkbox-wrapper { font-size: 13.5px; color: var(--ink-2); }

@@ -12,11 +12,13 @@ const client = axios.create({
 // ===== Auth (P6/P12): JWT in localStorage, attached on every request =====
 const TOKEN_KEY = 'el_token'
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY)
+  return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY)
 }
-export function setToken(t: string | null): void {
-  if (t) localStorage.setItem(TOKEN_KEY, t)
-  else localStorage.removeItem(TOKEN_KEY)
+// remember=true → 存 localStorage（跨会话保持登录）；false → sessionStorage（关闭页面即失效）
+export function setToken(t: string | null, remember = true): void {
+  localStorage.removeItem(TOKEN_KEY)
+  sessionStorage.removeItem(TOKEN_KEY)
+  if (t) (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t)
 }
 
 client.interceptors.request.use((cfg) => {
@@ -269,9 +271,9 @@ export interface AuthInfo {
   permissions: string[]
 }
 
-export async function login(username: string, password: string): Promise<AuthInfo> {
+export async function login(username: string, password: string, remember = true): Promise<AuthInfo> {
   const { data } = await client.post('/auth/login', { username, password })
-  setToken(data.access_token as string)
+  setToken(data.access_token as string, remember)
   return { username: data.username, role: data.role, permissions: data.permissions }
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Input, Button, message } from 'antd'
+import { Input, Button, Checkbox, message } from 'antd'
 import {
   SafetyCertificateOutlined, UserOutlined, LockOutlined, LoginOutlined,
   CheckCircleFilled,
@@ -22,13 +22,14 @@ const FEATURES = [
 export default function LoginPage({ onSuccess }: { onSuccess: (me: AuthInfo) => void }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(true)
   const [loading, setLoading] = useState(false)
 
   const submit = async () => {
     if (!username || !password) { message.warning('请输入用户名和密码'); return }
     setLoading(true)
     try {
-      const info = await login(username, password)
+      const info = await login(username, password, remember)
       message.success(`欢迎，${info.username}`)
       onSuccess(info)
     } catch (e: any) {
@@ -69,6 +70,10 @@ export default function LoginPage({ onSuccess }: { onSuccess: (me: AuthInfo) => 
             <label>密码</label>
             <Input.Password size="large" prefix={<LockOutlined />} value={password} placeholder="请输入密码"
               onChange={(e) => setPassword(e.target.value)} onPressEnter={submit} />
+          </div>
+
+          <div className="login-row">
+            <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>记住我（保持登录）</Checkbox>
           </div>
 
           <Button type="primary" size="large" block loading={loading} onClick={submit}
