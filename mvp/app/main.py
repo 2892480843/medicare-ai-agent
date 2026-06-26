@@ -24,7 +24,7 @@ from app.services.storage.store import init_store, shutdown_store
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
-    logger.info("循证明鉴启动中…")
+    logger.info("医审星云启动中…")
 
     # storage backend (json | postgres) — fails fast at startup if misconfigured
     await init_store()
@@ -60,24 +60,26 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        logger.info("循证明鉴关闭中…")
+        logger.info("医审星云关闭中…")
         await bus.aclose()
         await knows.aclose()
         await shutdown_store()
 
 
 app = FastAPI(
-    title="循证明鉴 EvidenceLens",
+    title="医审星云 EvidenceLens",
     version="1.0.0",
     description="医保用药合规智能稽核 Agent",
     lifespan=lifespan,
 )
 
-# Rate limiting (P2): per-client-IP token bucket, protects the API + downstream.
+# Rate limiting (P2/P21): per-client-IP token bucket, protects the API + downstream.
+# storage_uri=redis → counts shared across API replicas (P21 多副本一致); else in-process.
 limiter = Limiter(
     key_func=get_remote_address,
     default_limits=[f"{settings.rate_limit_per_minute}/minute"],
     enabled=settings.rate_limit_enabled,
+    storage_uri=(settings.redis_url if settings.rate_limit_redis else "memory://"),
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

@@ -4,11 +4,20 @@ metadata:
   name: el-ingress
   namespace: evidence-lens
   annotations:
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    # WebSocket (/api/v1/ws/alerts) 需要较长读/写超时
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # 自动签发 TLS 证书（需集群装 cert-manager + ClusterIssuer）
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
+  tls:
+    - hosts:
+        - evidence-lens.example.com
+      secretName: el-tls    # cert-manager 自动填充
   rules:
-    - host: evidence-lens.local
+    - host: evidence-lens.example.com
       http:
         paths:
           - path: /

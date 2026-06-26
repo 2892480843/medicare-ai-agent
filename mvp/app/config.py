@@ -97,6 +97,7 @@ class Settings(BaseSettings):
     audit_timeout_seconds: int = 15    # 单笔稽核总超时预算 (PRD P95)
     rate_limit_per_minute: int = 120   # API 限流 (slowapi)
     rate_limit_enabled: bool = True    # 可关掉以便压测/调试
+    rate_limit_redis: bool = False     # True=限流计数走 Redis(多副本共享)，False=进程内
 
     log_level: str = "INFO"
 

@@ -1,4 +1,4 @@
-# 循证明鉴 · 医保基金监管智能体 (EvidenceLens)
+# 医审星云 · 医保基金监管智能体 (EvidenceLens)
 
 医保用药合规 AI 稽核 + 基金监管全流程闭环。覆盖竞赛「基金监管」六大方向：
 **医保费用 AI 辅助审核 · 违规线索自动挖掘 · 欺诈骗保智能筛查 · DRG/DIP 监管 ·
@@ -98,11 +98,14 @@ cd frontend && npm run build                     # 前端 tsc + vite build
 
 ## Roadmap（尚未做的生产硬化）
 
-功能与六大监管方向已完整。剩余为纯上线硬化：
+功能与六大监管方向已完整。生产硬化进展：
 
-- 外部密钥管理（现为 dev 默认值）、TLS/HTTPS
-- 多副本一致性：slowapi 限流改 Redis 共享存储（WebSocket 已经 Redis 广播，天然多副本）
-- Redis Streams 消费组 / 重放 / 死信
-- 分布式追踪（OTel）+ 日志聚合（Loki）+ Sentry
-- 前端单测、E2E
-- DIP 接入真实病种分值字段（现以 DRG 权重代理）、嵌入接生产语义模型
+- ✅ **多副本一致性**：限流计数 Redis 共享（`RATE_LIMIT_REDIS=true`）；WebSocket 每副本 Redis 广播
+- ✅ **TLS**：K8s ingress 已配 cert-manager 自动签发（集群需装 cert-manager + ClusterIssuer）
+- ✅ **真实语义嵌入**：`APIEmbedder`（OpenAI 兼容），`EMBEDDING_PROVIDER=api` + key 即用
+- ✅ **CI**：后端 unittest + 前端 build（`.github/workflows/ci.yml`）
+- ⬜ 外部密钥管理：K8s Secret 为占位，生产接 Sealed Secrets / External Secrets / SOPS（已留说明）
+- ⬜ Redis Streams 消费组/重放/死信（当前广播为 best-effort 实时；批量 durability 由 Celery 保证）
+- ⬜ 分布式追踪（OTel）+ 日志聚合（Loki）+ Sentry
+- ⬜ 前端单测 / E2E
+- ⬜ DIP 接入真实病种分值字段（现以 DRG 权重代理）

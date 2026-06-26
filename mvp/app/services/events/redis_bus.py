@@ -7,6 +7,18 @@ need no consumer loop.
 
 Swapped in by ``EVENT_BUS_BACKEND=redis``; falls back to in-process if the
 import/connection fails (see factory).
+
+Reliability (P21): this is a **best-effort live fan-out** — each consumer starts
+at ``$`` (only new events), so an API replica that's down misses events emitted
+while offline. That's intentional for a live dashboard. **Durability where it
+matters (batch work) is handled by Celery's Redis broker** (at-least-once with
+acks), not this bus. For guaranteed delivery / replay, switch to Redis consumer
+groups (XREADGROUP + XACK + pending-list reclaim) — noted as future work.
+
+Multi-replica: WebSocket fan-out is already correct across replicas — every API
+replica runs its own consumer + WebSocketHub, so each pushes the full stream to
+its own connected clients. (Rate-limit counters use Redis storage when
+RATE_LIMIT_REDIS=true, so they're shared too.)
 """
 from __future__ import annotations
 

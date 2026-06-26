@@ -1,4 +1,6 @@
-# 非机密配置 (ConfigMap) + 机密 (Secret)。生产请用真实值 / 外部密钥管理替换 Secret。
+# 非机密配置 (ConfigMap) + 机密 (Secret)。
+# ⚠️ Secret 中为占位值——生产切勿提交真实密钥到仓库，改用外部密钥管理：
+#    Sealed Secrets / External Secrets Operator / SOPS / 云厂商 KMS。此处仅作部署骨架。
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -14,6 +16,8 @@ data:
   AUTO_CREATE_TABLES: "false"        # schema 由 alembic migrate Job 管理
   AGENT_MODE: "llm"
   KNOWS_MODE: "live"
+  RATE_LIMIT_REDIS: "true"           # 多副本共享限流计数 (P21)
+  EMBEDDING_PROVIDER: "api"          # 真实语义嵌入 (key 见 Secret)
   REDIS_URL: "redis://redis:6379/0"
   S3_ENDPOINT: "http://minio:9000"
   S3_BUCKET: "evidence-lens"
@@ -32,3 +36,4 @@ stringData:
   S3_SECRET_KEY: "minioadmin-change-me"
   LLM_API_KEY: ""
   KNOWS_API_KEYS: ""
+  EMBEDDING_API_KEY: ""              # 真实语义嵌入 key (EMBEDDING_PROVIDER=api)
